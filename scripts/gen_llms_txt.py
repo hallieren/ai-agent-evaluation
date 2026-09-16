@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TITLE = "AI Agent Evaluation"
-SUMMARY = ("Score the endpoint, attribute the path, account for the side effects. Eval before you build. "
+SUMMARY = ("How Do You Know Your Agent Actually Got Better? "
            "A free book on evaluating LLM agents, with one template per chapter and zero-dependency labs.")
 SITE = "https://hallieren.github.io/ai-agent-evaluation/"
 RAW = "https://raw.githubusercontent.com/hallieren/ai-agent-evaluation/main/docs/"

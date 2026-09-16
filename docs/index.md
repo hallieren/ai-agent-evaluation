@@ -1,6 +1,6 @@
 # AI Agent Evaluation
 
-> **Score the endpoint, attribute the path, account for the side effects. Eval before you build.** (That line is the book's through-line; Chapter 2 unpacks it.)
+> **How Do You Know Your Agent Actually Got Better?**
 
 Written for engineers pushing agents toward production, the ones asked "can we ship?" with no evidence in hand. No eval set, no dashboard, no list of failures, nothing. This book starts from a two-hour Pocket Eval and, across 16 chapters, takes you all the way to release gates and eval culture. Each chapter hits one real wall and leaves you one template (44 in all, compiled in [Appendix A](appendices/appendix-a-template-pack.md)).
 

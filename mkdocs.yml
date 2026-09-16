@@ -1,5 +1,5 @@
 site_name: AI Agent Evaluation
-site_description: Score the endpoint, attribute the path, account for the side effects. Eval before you build
+site_description: How Do You Know Your Agent Actually Got Better?
 site_url: https://hallieren.github.io/ai-agent-evaluation/
 repo_url: https://github.com/hallieren/ai-agent-evaluation
 repo_name: hallieren/ai-agent-evaluation
