@@ -2,6 +2,8 @@
 
 [![smoke](https://github.com/hallieren/ai-agent-evaluation/actions/workflows/smoke.yml/badge.svg)](https://github.com/hallieren/ai-agent-evaluation/actions/workflows/smoke.yml) [![docs](https://github.com/hallieren/ai-agent-evaluation/actions/workflows/docs.yml/badge.svg)](https://github.com/hallieren/ai-agent-evaluation/actions/workflows/docs.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22543653.svg)](https://doi.org/10.5281/zenodo.22543653)
 
+<p align="center"><img src="docs/assets/cover.png" alt="AI Agent Evaluation book cover" width="320"></p>
+
 > **How Do You Know Your Agent Actually Got Better?**
 
 Written for engineers pushing agents toward production, the ones asked "can we ship?" with no evidence in hand. Sixteen chapters, one wall and one template each; the companion repo runs with zero dependencies (pure stdlib, Python ≥ 3.10).
