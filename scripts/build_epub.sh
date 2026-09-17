@@ -7,5 +7,6 @@ files=(docs/chapters/ch*.md docs/appendices/appendix-*.md docs/appendices/ch*-te
 pandoc "${files[@]}" \
   --metadata title="AI Agent Evaluation" --metadata author="Hallie Ren" --metadata lang=en \
   --toc --toc-depth=2 --resource-path=docs:docs/chapters:docs/appendices \
+  --epub-cover-image docs/assets/cover.png \
   -o build/ai-agent-evaluation.epub
 echo "OK: build/ai-agent-evaluation.epub"
