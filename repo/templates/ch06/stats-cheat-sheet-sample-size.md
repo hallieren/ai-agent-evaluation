@@ -4,12 +4,14 @@
 
 ## Sample-size quick check (95% interval half-width, rough cut: ≈ 1/√n)
 
-| Gap you want to distinguish | Cases needed |
-|---|---|
-| ±10 percentage points | ≈ 100 cases |
-| ±5 percentage points | ≈ 400 cases |
+| Cases | Half-width of one pass rate | Gap between two versions you can distinguish, unpaired |
+|---|---|---|
+| ≈ 50 | ±14 percentage points | ≈ 20 points |
+| ≈ 100 | ±10 percentage points | ≈ 14 points |
+| ≈ 400 | ±5 percentage points | ≈ 7 points |
+| ≈ 800 | ±3.5 percentage points | ≈ 5 points |
 
-Derivation: half-width ≈ 1/√n → to distinguish a 5-point improvement, you need about 400 cases. "How big an eval set is enough": half the answer is content, the coverage matrix (ch4); half is size, here.
+Derivation: one pass rate's half-width ≈ 1/√n. Two versions each carry an interval, so compared unpaired the difference has a half-width ≈ 1.4/√n. A paired comparison (McNemar) counts only the cases that flip, and distinguishes a smaller gap on the same case count. "How big an eval set is enough": half the answer is content, the coverage matrix (ch4); half is size, here.
 **n is the case count, not the verdict count**: merged multi-run clusters by case (each case first folds its k runs into one pass rate); repeated runs cannot press case-layer variance. 50 cases × 5 runs ≈ ±11, not 1/√250 ≈ ±6.
 
 ## Flip rate

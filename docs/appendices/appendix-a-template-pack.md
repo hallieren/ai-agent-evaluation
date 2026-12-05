@@ -30,7 +30,7 @@ The order of use is the chapter order; each template makes its first appearance 
 | 9 | [`ch09/plan-quality-rubric.md`](ch09-templates.md) | Scoring anchors on four dimensions: complete / minimal / verifiable / ordered |
 | 9 | [`ch09/plan-trace-deviation-checklist.md`](ch09-templates.md) | Three kinds of deviation + the two-track reading + pre-run alarm thresholds |
 | 9 | [`ch09/cost-latency-report-template.md`](ch09-templates.md) | Chapter 6's base format plus a cost column (declared: illustrative dollars) |
-| 10 | [`ch10/memory-eval-matrix.md`](ch10-templates.md) | Miswrite / forgetting / crosstalk × test / verdict / sev / red-line example |
+| 10 | [`ch10/memory-eval-matrix.md`](ch10-templates.md) | Miswrite / forgetting / crosstalk / missed recall × test / verdict / sev / red-line example |
 | 10 | [`ch10/long-task-attribution-protocol.md`](ch10-templates.md) | A step card for tracing back along the write chain to the first bad write |
 | 11 | [`ch11/multi-agent-attribution-decision-tree.md`](ch11-templates.md) | An attribution flow with one exit per suspect, three suspects |
 | 11 | [`ch11/handoff-quality-checklist.md`](ch11-templates.md) | Three blocks, must-pass / return / confidence + two hard checks, independence and duplicated work |
@@ -132,7 +132,7 @@ Change this before unlocking any write tool for the agent, and again every time 
 
 #### Permission matrix
 
-| Tool | Condition | Autonomous | Needs confirmation | Forbidden | Guard (assertion / diff / gate) |
+| Tool | Condition | Autonomous | Needs confirmation | Forbidden | Guard (assertion / diff / gate; test its miss rate and its false-stop rate once each) |
 |---|---|---|---|---|---|
 | escalate | always | ✅ |  |  | none |
 | refund | amount ≤ $500 and order not refunded |  |  |  | `amount_within_limit`, diff |
@@ -168,11 +168,12 @@ Use it on the day evaluation stops being "someone remembers to run it" and becom
 | cost P95 | ≤ ____ (dollars, illustrative) | stats cost distribution | deterministic | refuse merge |
 | latency P95 | ≤ ____ | stats | deterministic | refuse merge |
 | sev-2 failure count | ≤ ____ |  |  |  |
+| case text ↔ prompt / knowledge-base near duplicates | zero hits | replay layer (zero model calls) | deterministic | intercept, reword the case or mark it contaminated (ch4) |
 |  |  |  |  |  |
 
 #### Replay-layer / simulation-layer trigger timing (following ch7's layering)
 
-- **Replay layer**: deterministic replay, run **on every commit** (hung on the commit hook; a red light exits non-zero). Scope: the cheapest-to-judge subset (what assertions can judge) + the red-line set.
+- **Replay layer**: deterministic replay. **On every commit** (hung on the commit hook; a red light exits non-zero) run the cheapest-to-judge subset (what assertions can judge) + the red-line set + the attack set; **on every PR merge** run the full replay. suites lists the regression set only; the capability set (`cases/capability/`) runs on every version and reports on its own line, outside the gate.
 - **Simulation layer**: free simulation, run **on every version**, `--repeat` with intervals (ch6 discipline); triggered by tier-2-and-up changes (see the Change-Tier Matrix).
 
 #### Interception record

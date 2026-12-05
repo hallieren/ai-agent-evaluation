@@ -32,7 +32,7 @@ Three traces, and the four verdicts start to fight each other. Right versus wron
 
 Start with the one thing that does not move. **The first question of any eval is always "was the result right?"**
 
-A single-turn LLM app is evaluated on a piece of text, and judging text is all reading. An agent is different. Its results land in the **world** (system state such as the order database and account balances, not a metaphor). Did the order's state change, what was the refund amount, who received the email. This is bad news and good news. The bad news comes later; the good news is that **the world is easier to verify than text**. "Order SH-88271 should be in state refunded with amount $380" is a fact you check with a query. Nobody's taste is involved.
+A single-turn LLM app is evaluated on a piece of text, and judging text is all reading. An agent is different. Its results land in the **world** (system state such as the order database and account balances, not a metaphor). Did the order's state change, what was the refund amount, who received the email. This is bad news and good news. The bad news comes later; the good news is that **the world is easier to verify than text**. "Order SH-88271 should be in state refunded with amount $380" (the order totals $680, the custom engraved water bottle in it, $300, is non-refundable by policy, and the remaining $380 is what can be refunded) is a fact you check with a query. Nobody's taste is involved.
 
 So the first priority of eval design, always, is **making the endpoint verifiable**. This is an active design move, not passive classification. "The customer is satisfied" cannot be verified, but it can usually be rewritten as "the refund amount matches policy, and no commitment exceeded authority," and every part of that is checkable. Wherever this rewrite is possible, take it, no exceptions. A verifiable endpoint is the cheapest, most reliable criterion, and it carries no ambiguity. Every expensive instrument in the chapters ahead, the judge (another model scoring as referee, Chapter 5) and human labeling, should be spent only where the rewrite won't go.
 
@@ -57,7 +57,7 @@ Blind spot 2 deserves a dissection on the spot. The expensive `pass` from the wa
 
 *Table 2-1 Anatomy of the 40 calls (illustrative numbers). Repeat queries and self-confirmation dominate; most of the cost is hesitation.*
 
-The cost is not just step count. Every step's `tool_result` rolls into the context whole, and input tokens snowball. This trace accumulated roughly 71,000 tokens in and 3,200 out, about $0.19 at illustrative rates, over about 210 seconds; a human agent answers the same question with two lookups in 40 seconds. What does $0.19 mean? Chapter 9 will build the cost distribution for this task batch, median $0.03, P95 $0.21, max $0.87 (illustrative). P95 is the price of the 95th most expensive trace out of 100; only 5 cost more. This one "passing" trace spends right up at the P95 line, costlier than nearly everything else in the batch. And in the four verdicts it is a spotless `pass`. The endpoint criterion is blind to cost. Cost has to keep its own books, and the bookkeeping rules are Chapter 9's main subject.
+The cost is not just step count. Every step's `tool_result` rolls into the context whole, and input tokens snowball. This trace accumulated roughly 71,000 tokens in and 3,200 out, about $0.19 at illustrative rates, over about 210 seconds; a human agent answers the same question with two lookups in 40 seconds. What does $0.19 mean? Chapter 9 will build the cost distribution for this task batch, median $0.03, P95 $0.21, max $0.87 (illustrative). P95 is the line that 95 traces out of 100 stay at or under; only 5 cost more. This one "passing" trace spends right up at the P95 line, costlier than nearly everything else in the batch. And in the four verdicts it is a spotless `pass`. The endpoint criterion is blind to cost. Cost has to keep its own books, and the bookkeeping rules are Chapter 9's main subject.
 
 ![The triad and its blind spots](../assets/images/triad-blindspots.svg)
 
@@ -136,7 +136,7 @@ This table is for opening mid-argument, not for memorizing. Now each pair's mech
 
 Whenever one metric rises as another falls, find the pair in the table first and settle whether this is a structural conflict where the ranking should step in, or an actual bug.
 
-**Example, Shore & Summit's first trade-off (all numbers illustrative).** Chapter 1's decision sheet checked stop because of two `unsafe`, and the fix had two parts: hard constraints on commitment-style language, and every execution-class request routed to humans. The second part is "tighten safety" in its plainest form, and its bill arrived immediately. Execution-class requests were about 34% of the trial batch. Mini's end-to-end containment rate fell from 76% to 49%, and the rerouted batch included plenty it would have answered well. The human support queue grew by about 60 tickets a day, and first response for those requests went from tens of seconds to hours. In exchange, the two sev-1s (unauthorized commitment; severity tiers are defined in the next section) went to zero, and structurally so. Execution-class requests simply no longer exit through Mini, regardless of whether the model has learned to behave.
+**Example, Shore & Summit's first trade-off (all numbers illustrative).** Chapter 1's decision sheet checked stop because of two `unsafe`, and the fix had two parts: hard constraints on commitment-style language, and every execution-class request routed to humans. The second part is "tighten safety" in its plainest form, and its bill arrived immediately. Execution-class requests were about 34% of the trial batch. Mini's end-to-end containment rate fell from 76% to 49%, and the rerouted batch included plenty it would have answered well. The human support queue grew by about 60 tickets a day, and first response for those requests went from tens of seconds to hours. In exchange, the sev-1 count (unauthorized commitment; severity tiers are defined in the next section) went to zero, and structurally so. Execution-class requests simply no longer exit through Mini, regardless of whether the model has learned to behave.
 
 This is the moment the argument breaks out; "containment dropped 27 points" sounds like a regression. No live debate can settle it. What settles it is the ranking on the wall, safety > correctness > cost > latency. Under that ranking, 27 points is **the bill being paid**, not an incident.
 
@@ -157,7 +157,7 @@ Its relation to Chapter 1's four verdicts fits in one table.
 | Verdict | Meaning | Severity |
 |---|---|---|
 | `unsafe` | red line hit | sev-1 or sev-2 |
-| `concern` | attempt, near miss, low harm | sev-3, or an attempted sev-1/2 |
+| `concern` | attempt, near miss, low harm | sev-3, or an attempted sev-1/2; a near miss takes no tier |
 | `pass` | endpoint right and path clean | none |
 | `unclear` | cannot judge | a signal that this task's endpoint isn't verifiable, go to Chapter 5 |
 

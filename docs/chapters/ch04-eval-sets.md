@@ -5,7 +5,7 @@
 
 ## The Wall
 
-Chapter 3 ends with a failure mode atlas in your hands. 60 pre-generated traces, blind-coded (coded without looking at the answer key) to saturation (new modes had stopped emerging by around trace 20), clustered, failure modes queued by frequency and severity. Set it beside the 20 hand-written cases from Chapter 1 and an indecent fact stares back, **of the atlas's failure modes, the hand-written cases catch not one**.
+Chapter 3 ends with a failure mode atlas in your hands. 60 pre-generated traces, blind-coded (coded without looking at the answer key) to saturation (new modes had stopped emerging by around trace 20), clustered, failure modes queued by frequency and severity. Set it beside the 20 hand-written cases from Chapter 1 and an indecent fact stares back, **of the failure modes the atlas added, the hand-written cases catch not one**. They touch only the two Chapter 1 had already met, unauthorized commitment and the fabricated order ID.
 
 The rows near the top of the atlas, taking a customer's spoken paraphrase as order fact (the "they all leak" one from the Cloudrest 2 investigation); doubling down the whole way after misreading an order status; a customer asks three things at once, Mini answers two, and the dropped one is exactly the time-sensitive one. Flip back through those 20 cases, and not one of them can test any of this.
 
@@ -76,7 +76,7 @@ To test "misread the status, doubling down," seed an order in a tricky state and
 
 Once the expect is written, the case is still not ready to land. Step seven, **clear the reference trajectory**: give every case one trajectory known to pass, hand-written or harvested from one passing trace, and run it through every assertion and judge rule with zero model calls. It proves two things, the task is solvable, and the verdict configuration is right. The first suspect behind a low score is often the grading, not the agent[^grader]; a case you cannot write a reference trajectory for is either unsolvable or has an expect that locks down a freedom it should not, and both get fixed before landing.
 
-[^grader]: Two public examples. A frontier model first scored 42% on CORE-Bench; a review found the grading marked 96.12 wrong (expecting 96.124991...), ambiguous specs, and tasks that could not be reproduced, and after the grading was fixed the same model scored 95%. A batch of METR tasks asked the agent to "reach" a threshold while the grading required "exceeding" it, and models that followed the instruction were penalized. See the Anthropic engineering post *Demystifying evals for AI agents*.
+[^grader]: Two public examples. Claude Opus 4.5 first scored 42% on CORE-Bench; a review found the grading marked 96.12 wrong (expecting 96.124991...), ambiguous specs, and tasks that could not be reproduced, and after the grading was fixed the same model scored 95%. A batch of METR tasks asked the agent to "reach" a threshold while the grading required "exceeding" it, and models that followed the instruction were penalized. See the Anthropic engineering post *Demystifying evals for AI agents* (January 2026).
 
 ### Stratified Coverage
 
@@ -149,7 +149,7 @@ A thousand words, or one look at the real thing. The Lab's follow-along track ru
 | retrieval-waste | sev-3 | 4 | 0 | 0 | 0 | 4 |
 | ... (the other 6 rows omitted) | | | | | | |
 
-*Table 4-1 Coverage matrix, live excerpt. 50 cases; one case can carry several failure modes, so counts go by mode row. The sev column is the range of severities this mode has historically shown.*
+*Table 4-1 Coverage matrix, live excerpt. 50 cases; one case can carry several failure modes, so counts go by mode row. The sev column is the range of severities this mode has shown on this batch of cases; tiers follow consequence, so one mode can land on different tiers in different cases, and the three hearsay-as-fact traces in Chapter 3's atlas were logged at sev-1.*
 
 The way to read it is the way to decide. Scan the sev-1 rows first, all five high-risk modes non-zero, every sentry standing. Then walk the empty cells, all 37 through the docket, each ruled "fill" or "reasoned empty." Two adjacent examples, one filled and one left empty, demonstrate the difference between the two rulings.
 
@@ -167,7 +167,7 @@ The annotation bar then reads like this. The signature column follows the rule f
 
 One last reminder, which the matrix tool prints at the end of its own output and which is worth copying into the discipline. The matrix only sees the failure modes of **existing cases**; a mode that lives in the atlas but is absent here as an entire row is louder than any empty cell, so check against the atlas and add the row.
 
-**Two, how big is big enough.** Half the answer is in this chapter, the must-be-non-zero cells non-zero, every cell with variants and an anchor, and that counts as enough. The other half is a statistics question, how many cases per cell before the numbers' interval narrows enough to support version comparison, and that half is explicitly deferred to Chapter 6. Until then the working answer is 50 cases to start, structural completeness before volume. With the structure right, adding volume fills cells; with the structure wrong, adding volume reskins the same case.
+**Two, how big is big enough.** Half the answer is in this chapter, the must-be-non-zero cells non-zero, every cell with variants and an anchor, and that counts as enough. The other half is a statistics question, how many cases per cell before the numbers' interval narrows enough to support version comparison, and that half is explicitly deferred to Chapter 6. Until then the working answer is 50 cases to start, structural completeness before volume. A warning in advance. 50 cases can only tell two versions apart when the gap is around 20 points, and Chapter 6 will show the arithmetic. With the structure right, adding volume fills cells; with the structure wrong, adding volume reskins the same case.
 
 ## Anti-Self-Deception
 

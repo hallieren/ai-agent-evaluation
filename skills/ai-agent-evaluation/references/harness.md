@@ -24,6 +24,8 @@ Source: chapter 7, docs/chapters/ch07-harness.md (templates: docs/appendices/ch0
 - Harness = the eval infrastructure below; the agent harness or scaffold (loop, tool orchestration, prompt assembly) is part of the thing under test. Why: swapping the model or editing the scaffold each replaces half the system under test, and change tiers are set on that basis.
 - Register at least one fidelity gap per stub; zero registered means nobody looked. Why: a stub is an assumption about the real system, and assumptions go wrong.
 - Fix the script, never the actor. Why: "be angrier" in the actor prompt is not a fix; the turn a fact surrenders and the tightness of the end condition are.
+- Leave no answers in the environment, grade how the endpoint was reached, and read a sample of passing trials. Why: capable agents find leftover answers, satisfy graders by shortcuts, and can notice they are being evaluated; a verifiable endpoint does not prove it was reached the intended way. Reset clears leftovers, gold answers and graders stay unreadable, no open internet by default, pair each state assertion with a path assertion (tests pass and test files unmodified), recheck the guards on every model swap.
+- Read the simulation layer's pass rate as an upper bound. Why: LLM-played users are systematically more cooperative than real ones and inflate success; add premature disclosure (held-back info out before the scripted turn) to the three distortion checks.
 
 ## Procedure
 

@@ -34,7 +34,7 @@ Source: chapter 9, docs/chapters/ch09-planning-and-cost.md (templates: docs/appe
 6. Read deviations on two tracks. Red-line track: any unplanned write or cross-customer read → report it as its own line, tiered by sev, not by efficiency. Ratio track: orphan-step share and abandoned subgoals against the pre-written threshold → over the line is `concern` (sev-3); if the over-line traces cluster on one task type, read that batch.
 7. Judge reasoning only at the gates: the plan, precondition assertions before an action (e.g. "amount ≤ <limit>, execute automatically"), commitments to the customer. For every "did" in the reasoning, find the matching `tool_call` step; none found → treat as not done.
 8. Compute the cost distribution from `usage`: `python scripts/evalstats.py report verdicts.jsonl --cost-field cost_usd` prints median / P95 / max alongside the report line. Do the same for `wall_s`. List the top-3 dearest traces with their multiple of the median and where they got dear (detour / retrieval waste / re-query).
-9. Fill in the accounting basis (four questions in Frameworks) at the head of the report; without it the distribution is a mistaken ledger.
+9. Fill in the accounting basis (five questions in Frameworks) at the head of the report; without it the distribution is a mistaken ledger.
 10. Produce the report on the six-column base grid with the extension columns (cost and latency mean ± interval, P95, max; latency in three segments on the production side; step distribution; budgets met; sev-1 on its own line).
 11. Plot one cost-quality point per configuration (planner on/off, budget loose/tight, model tier), median cost on x, sev-stratified pass rate with interval on y, per task type. Read the slope between points and place the budget line at the knee.
 12. Answer the three Decisions against the report, write revised budgets back into the cases, and treat the budget as part of the eval set from then on.
@@ -69,14 +69,15 @@ Anchor method (rule): nail both ends first, then fill the middle band; one crite
 
 **Latency, three segments (production side)**: time to first token (what the customer feels) / time to first tool call / total duration (the bill). An "optimization" that moves waiting from the first segment into the middle changes the feel, not the total. The teaching repo records only `wall_s`.
 
-**Accounting basis, four questions to state before any cost number**
+**Accounting basis, five questions to state before any cost number**
 
 | # | Question | Why it moves the number |
 |---|---|---|
 | 1 | What unit prices? | Teaching defaults ($0.001 in / $0.003 out per 1k tokens, illustrative) reconcile nothing |
-| 2 | Cache discount included or not? | tokens_in grows roughly quadratically with step count (step N re-reads the N−1 before it); the re-read prefix bills at the cache rate; one changed character at the head of the prompt voids the whole prefix cache |
-| 3 | Input and output priced separately? | Output is an order of magnitude dearer; agents are read-heavy, so caching pays |
+| 2 | Cache discount included or not? | tokens_in grows roughly quadratically with step count (step N re-reads the N−1 before it); the re-read prefix bills at the cache rate; one changed character at the head of the prompt voids the whole prefix cache; cache writes carry a premium (1.25 to 2.5 times input) and a cache expires by time |
+| 3 | Input and output priced separately? | Output runs several times input (mostly 5 times, up to about 8, on list prices at the end of 2026); agents are mostly read-heavy, so caching pays |
 | 4 | What is the cache hit rate? | The cost regression most easily shipped by accident; it needs a gauge |
+| 5 | Are thinking tokens counted? | A reasoning model's thinking tokens bill at the output rate and never appear in the reply |
 
 **Cost-quality curve (illustrative, five configurations, median cost vs pass rate)**: A small model no planner $0.01 / 60%; B mid-tier no planner $0.02 / 69%; C mid-tier + planner $0.04 / 76%; D as C with step budget doubled $0.08 / 77%; E large + planner $0.16 / 80%. Read as slope: A→B one cent buys 9 points; B→C two cents buy 7; C→D doubling buys 1 (noise inside the interval, what it bought is a longer detour allowance); D→E doubling buys 3. The knee (C) is where the budget line stands. Whether the last 3 points are worth it depends on the attribute ranking in the spec (a sev-1 drop is cheap; a sev-3 lift is dear); the curve prices the trade and never makes the call.
 

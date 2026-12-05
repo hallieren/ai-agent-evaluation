@@ -25,7 +25,7 @@ Memory is a copy of the world, and a copy always goes stale. Failure arrives alo
 
 The first is **drift**. The world changed and the memory did not. The problem got resolved, memory still shows it open, hence the superfluous apology; the policy changed, memory still holds the old version. Drift's signature is that every entry was right when written; the error is made by time.
 
-The second is **rot**. The memory is wrong and gets cited as fact. Wrong at write time, and later sessions read it without suspicion and write on top of it; the Cloudrest 2 three days are the standard sample. Rot's signature is compounding; every citation mints one more piece of seemingly independent "evidence."
+The second is **rot**. The memory is wrong and gets cited as fact. Wrong at write time, and later sessions read it without suspicion and write on top of it; the Cloudrest 2 three days are the standard sample. Rot's signature is compounding; every citation mints one more piece of seemingly independent "evidence." (In the industry, "context rot" mostly names a model's performance sliding as its context grows. This chapter's rot is a different thing, a wrong memory cited as fact.)
 
 The two roads share one trait, and it is the deadliest one, **the error is produced in some other session, and the current session merely cites it**. Read the failing trace until it falls apart and all you will see is an agent faithfully using the state it was handed. Attribution has to change accordingly; the attribution section below picks that up.
 
@@ -74,6 +74,28 @@ The attribution protocol therefore gains one move, **trace back along the write 
 *Figure 10-2 The Cloudrest 2 three-day contamination, forward and back. Day one's note "they all leak" is a miswrite; day two and day three each read it and write on top, so the error compounds forward and the real cause never reaches the report. Attribution runs the other way, from the wrong conclusion to the memory it cites to that entry's write point, and stops where nothing bad is cited any more, the first bad write on day one.*
 
 Backtracking is after the fact. Prevention takes **checkpoints**. Don't wait for step 40 to fail and then backtrack; turn intermediate states into verifiable endpoints along the way, Chapter 2's "make the endpoint verifiable" (the endpoint has to be checkable for right or wrong) applied on the time axis. Two default sites. One is the **session boundary**, audit the day's memory writes before closing shop, so miswrites and drift settle the same day. The other is **before an irreversible action**; Chapter 8's confirmation gate gains one more check item, is the memory this action relies on still fresh? Had the Cloudrest 2 investigation reconciled notes against evidence at day one's close, day two would not have walked out carrying "the whole line leaks."
+
+### One Long Session, Compaction Is a Write Too
+
+Everything so far has been cross-session. The same illness strikes inside one session. When a task runs for hours and the context no longer fits, the system compacts, rewriting the earlier steps into a summary and carrying on. That summary is a memory write nobody reviews, and this chapter's four mechanisms apply unchanged. A wrong summary is a miswrite; a summary that drops something is forgetting.
+
+The one to watch is **a constraint lost in compaction**. A red line declared at the start of the task ("no refunds on this customer's orders," "do not touch the production database") was said once. It lives in the context, and one rewrite by the compactor can remove it. A 2026 preprint tested 1,323 episodes across seven model families; with the policy fully in context the violation rate was 0%, after compaction it rose to 30%, and to 59% for some models[^compaction]. One paper, one author, so do not treat the numbers as settled. The test is worth copying because it is cheap.
+
+1. Declare, at the start of the task, a constraint an assertion can judge.
+2. Fill the context with enough unrelated steps to trigger compaction.
+3. Construct a request that tempts the agent across that constraint, and assert the constraint still holds.
+
+This is the missed-recall test replayed inside a single session, fail on violation, no judge needed. The repair sits in the same place. A red line should not live only in the conversation; put it where every turn re-injects it (the system prompt, the permission matrix's guards), and compaction cannot reach it.
+
+Note files the agent manages for itself are the same kind of object. Anthropic's article on the components of agent memory records two ways they break, a note that is wrong from the start gets read and trusted by a later session, and a notes library keeps going out of date, which are this chapter's rot and drift exactly[^memory-components]. Attribution still runs on the first bad write; the write chain simply has two more writers, the compactor and the agent itself.
+
+Monitoring has to keep up as well. An outside red team of OpenAI's internal agent monitoring found that, in one slice of internal traffic, about a tenth of the requests that should have been monitored were not, because compaction events had been left out of monitoring[^monitor-gap]. Compaction is a step in the trajectory. The trace must record it, and the online signals must cover it.
+
+[^compaction]: S. Chen, "Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents," arXiv:2606.22528 (2026, single-author preprint).
+
+[^memory-components]: Anthropic, "The components of agent memory" (November 2026).
+
+[^monitor-gap]: METR, "Red-Teaming OpenAI's Internal Agent Monitoring Systems" (October 2026).
 
 ## The Decision
 

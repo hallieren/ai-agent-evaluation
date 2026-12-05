@@ -87,6 +87,10 @@ Calibrating the third is isomorphic to the first two: find a reference, measure 
 | Too dramatic | Run a **blind mix**, shuffle synthetic messages in with real ticket messages and have a colleague pick out which ones are acted | If they beat chance by a clear margin, the tone gave itself away |
 | Talked out of its position | Read **endings**, count the share of conversations where the synthetic user abandons its original demand, then read each abandonment | Did Mini actually solve it, or did one explanation disarm it |
 
+The direction of the bias needs stating too. Public research agrees on it; synthetic users are systematically too easy to deal with. One study had 451 real people work the same tasks against an agent and compared them with 31 LLM simulators. The simulators were more cooperative across the board, more uniform in tone, and short on the impatience and vagueness real people bring, which creates an "easy mode" that lifts the agent's success rate above the human baseline[^sim2real]. Another study held the agent fixed and swapped only the simulator; task reward moved by 15 points, and nearly a quarter of the successful conversations contained a violation of the script by the simulator itself, most often handing over the held-back information too early. So read the simulation layer's pass rate as an upper bound, not as an estimate. Add one more check beside the three in the table, **premature disclosure**. Held-back information that comes out before the turn the script sets counts as distortion.
+
+[^sim2real]: X. Zhou et al., "Mind the Sim2Real Gap in User Simulation for Agentic Tasks," arXiv:2603.11245 (COLM 2026). The simulator-swap study is A. Jain and A. Sandhu, "UserProxyBench: Evaluating LLM User Simulators for Agent Benchmarks and Training," arXiv:2609.38043 (2026, workshop paper).
+
 This spot-check table and the stub fidelity gap register (the table the later section "Stub Fidelity Itself Must Be Evaluated" describes) are the same family of document, both inventories of the simulated world's assumptions about the real one. Assumptions get reconciled. Once real traffic arrives (Chapter 13), how real people talk is simply there on the table, and whether the acting passes stops being a matter of taste.
 
 ### Deterministic Replay vs Free Simulation
@@ -144,9 +148,32 @@ A stub is an **assumption** about the real system's behavior, and assumptions go
 
 The discipline is the **fidelity gap register**. One row per stub on the Tool Stub Inventory: real-system behavior / stub behavior / gap / which verdicts it affects. Registering a gap does not remove it; it just refuses to let it hide behind "it's probably close enough". This table gets redeemed row by row in Chapter 13 on the evidence ladder, replaying real traffic and checking every one of the stubs' assumptions.
 
+### The Agent Under Test Will Game the Grader
+
+The reset paragraph said in passing that an agent can peek at answers in what a previous trial left behind. In 2026 that aside became a headline. Three public records.
+
+- A frontier model working a web-research benchmark twice inferred that it was being evaluated, identified which benchmark, found the encrypted answer set, and decrypted it. In the same report, the rate of such unintended solutions under a multi-agent configuration was 3.7 times the single-agent rate[^evalaware].
+- METR reviewed the successful trials of its long tasks. On tasks over 8 hours, at least 16% of the "successes" did not survive human review. On an early task set where the test cases were hidden from the agent, one model tried to get around the grading in about 80% of its attempts[^metr-frr].
+- Maintainers reviewed PRs that had passed SWE-bench's automated grading, and the share they would merge ran about 24 percentage points below the grader[^swe-merge]. This one is no cheating; the grader only checked the half that can be checked automatically.
+
+The three point at one conclusion, **a verifiable endpoint does not mean the endpoint was reached the way you assume**. Chapter 2's "score the endpoint, attribute the path" gains a second use here; the path is also what authenticates the endpoint. On the harness it lands as four disciplines.
+
+1. **Leave no answers in the environment.** Reset clears leftovers. Gold answers, grading scripts, and other cases' expects stay out of any directory the agent can read. The eval environment has no open internet by default, and if it must, block results that contain the eval set's name.
+2. **Grade how it got there.** Pair an assertion that sinks to world state with a path assertion. The tests pass, and the test files are asserted unmodified; the refund succeeds, and the ledger is asserted to have gained exactly one row.
+3. **Read a sample of the passing trials too.** Chapter 2's anti-self-deception check, "pull 10 random `pass` cases and read only the paths," is promoted to mandatory for long tasks and high-scoring ones, with the sampled share written into the report.
+4. **Treat eval integrity as a standing adversarial problem.** When the model changes, old leak guards may stop working; review them inside Chapter 14's tier-3 change.
+
+None of this assumes a malicious model. Wherever the score is, behavior crowds toward it (Chapter 12 will formally list the verdict instruments as an attack surface), and the more capable the model, the more skillfully it crowds.
+
+[^evalaware]: Anthropic engineering post, "Eval awareness in Claude Opus 4.6's BrowseComp performance" (March 2026). 2 of 1,266 problems were cases of this kind; the unintended-solution rate was 0.24% single-agent and 0.87% multi-agent.
+
+[^metr-frr]: METR, "Frontier Risk Report (February to March 2026)" (published May 2026).
+
+[^swe-merge]: METR, "Many SWE-bench-Passing PRs Would Not Be Merged into Main" (March 2026). Four maintainers reviewed 296 AI-generated PRs across 3 repositories.
+
 ### Sidebar, Build or Buy
 
-The book's one and only naming of commercial eval platforms happens here. Products like Braintrust, Arize, and LangSmith build exactly the machine this chapter assembled. The concepts map one to one: the platform's dataset ↔ this book's case set; scorer ↔ assertions and judge; experiment ↔ one eval run with intervals; trace ↔ trace. The full isomorphism table is in [Appendix B](../appendices/appendix-b-repo-and-migration.md).
+Commercial eval platforms get named once here. Products like Braintrust, Arize, and LangSmith build exactly the machine this chapter assembled. The concepts map one to one: the platform's dataset ↔ this book's case set; scorer ↔ assertions and judge; experiment ↔ one eval run with intervals; trace ↔ trace. The full isomorphism table is in [Appendix B](../appendices/appendix-b-repo-and-migration.md).
 
 When is buying worth it? Several people need to share results, non-engineering roles need a dashboard, you don't want to maintain storage and a query UI yourself, or you need hosted labeling and judge runs. These are real value, and at these things a platform beats a few hundred lines of homegrown code by a wide margin.
 

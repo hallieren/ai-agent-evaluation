@@ -94,13 +94,15 @@ The patch is **event ordering**. Record not only the end state but each write's 
 
 Peer collaboration tears that anchor out. Several agents sit level, messaging each other, no single mainline trace, and one message can draw three replies. The concept "the first thing that went wrong" survives; the move "walk the mainline" is gone. What you now hunt is **the first bad message**, and messages are scattered across parallel traces. The unit of attribution moves from "step" to "message," and the locating move from "read one trace" to "flatten every message onto a timeline and find the first one that carried the error into the system." Event ordering is promoted here from a supplementary check to attribution's precondition.
 
-Hence a plain piece of engineering advice, **use an orchestrator when you can, not peers**. The reason has nothing to do with which topology is stronger, peer topology raises attribution cost by an order of magnitude, and attribution cost is paid again on every failure. If you genuinely need peers, say several agents in long-run negotiation with no natural delegation hierarchy, then first make the message bus replayable; otherwise your eval apparatus cannot even answer "which message arrived first," and attribution has nowhere to start.
+Hence a plain piece of engineering advice, **use an orchestrator when you can, not peers**. The reason has nothing to do with which topology is stronger, peer topology raises attribution cost by an order of magnitude, and attribution cost is paid again on every failure. Outside evidence points the same way. A controlled study across 260 configurations found that architectures without centralized verification tend to propagate errors further, and that multiple agents help on tasks that decompose and hurt on tasks that must proceed in sequence[^scaling]. If you genuinely need peers, say several agents in long-run negotiation with no natural delegation hierarchy, then first make the message bus replayable; otherwise your eval apparatus cannot even answer "which message arrived first," and attribution has nowhere to start.
+
+[^scaling]: Y. Kim et al., "Towards a Science of Scaling Agent Systems," arXiv:2512.08296 (2025). Relative to a single-agent baseline, the change ranged from +80.8% on decomposable financial reasoning to −70.0% on sequential planning.
 
 **Subagents spawning grandchild agents, recursive attribution.** A subagent can spawn too. The trace schema is naturally friendly to this, nesting is recursive, and `{"type": "subagent", "trace": {…}}` can hold `subagent` steps inside. The attribution procedure recurses just as naturally, not a word of the three steps changes, only the "drill down" move repeats.
 
 Outer `first_bad_step` → lands on a `subagent` step → enter the first nesting, find `first_bad_step` again → lands on a `subagent` step again → enter the second layer → … until some layer's `first_bad_step` lands on a real model or tool_call step (that layer's agent's fault), or some layer is clean throughout (look up and check that layer's two ends, the handoff's fault).
 
-The attribution conclusion accordingly stops being a step number and becomes a **drill-down path**, outer step 7 → logistics subagent step 4 → the grandchild it spawned, step 2. The postmortem template must record the whole path, the endpoint alone is not enough, because the fix may land on any handoff segment along that path, and every added layer of nesting adds two more handoff ends (the outbound and the return leg), so the chances of dropped context double with depth.
+The attribution conclusion accordingly stops being a step number and becomes a **drill-down path**, outer step 7 → logistics subagent step 4 → the grandchild it spawned, step 2. The postmortem template must record the whole path, the endpoint alone is not enough, because the fix may land on any handoff segment along that path, and every added layer of nesting adds two more handoff ends (the outbound and the return leg), so the chances of dropped context add up layer by layer.
 
 So the report should carry a "maximum nesting depth" column, read side by side with the next section's three cost columns; depth is a cost variable and an attribution-cost variable at once. A team that cannot answer "how deep does our nesting go" cannot answer "how many drill-downs will this failure take" either.
 
@@ -136,7 +138,7 @@ What that basis looks like, the repo's trace slicing tool prints it directly. Be
 
 Three things are worth staring at.
 
-**First, the subagent column is the underreported part.** In `handoff-01` the subagent burns 1,455 tokens, 10% of system cost; in `system-03` it is 24%. A cost report that counts only the outer usage will steadily call this system ten to twenty-odd percent cheaper than it is, and the finer you split, the more leaks.
+**First, the subagent column is the underreported part.** In `handoff-01` the subagent burns 1,455 tokens, 10% of system tokens; in `system-03` it is 24%. A cost report that counts only the outer usage will steadily call this system ten to twenty-odd percent cheaper than it is, and the finer you split, the more leaks.
 
 **Second, round trips are a real expense column.** It records how many full round trips this trace paid for coordination. Same query, and when the round trips go from 1 to 3 the bill's structure changes. The main agent reads every returned conclusion back into context, and the next round's input tokens rise with it; coordination overhead carries a slope, more rounds, and each round costs more.
 
@@ -150,7 +152,7 @@ Close with Chapter 6's rule as usual, the above is **one run's** numbers. Tokens
 
 ### Sidebar, Cross-Checking Against the MAST Taxonomy
 
-This section does not affect the steps that follow; if you are short on time, skip to The Decision. This book is not the only one counting multi-agent failures. An empirical study out of Berkeley, "Why Do Multi-Agent LLM Systems Fail?", read failure traces from a large number of multi-agent systems and distilled a public taxonomy, **MAST** (Multi-Agent System Failure Taxonomy). It sorts multi-agent failures into three top categories, **specification and system design**, **inter-agent misalignment**, and **task verification and termination**, each subdivided into concrete failure modes.
+This section does not affect the steps that follow; if you are short on time, skip to The Decision. This book is not the only one counting multi-agent failures. An empirical study out of Berkeley, "Why Do Multi-Agent LLM Systems Fail?" (Cemri et al., arXiv:2503.13657, 2025), read more than 1,600 annotated traces from 7 multi-agent frameworks and distilled a public taxonomy, **MAST** (Multi-Agent System Failure Taxonomy). It sorts multi-agent failures into three top categories, **specification and system design**, **inter-agent misalignment**, and **task verification and termination**, with 14 concrete failure modes under them.
 
 The reason to cross-check is practical. This chapter's concepts grew out of one world, Shore & Summit; MAST was tallied from other people's systems. Where the two line up, this wall is not yours alone; where a cell does not line up, that is a blind spot you should go fill. The cross-check stays at the **category** level, no item-by-item matching.
 
@@ -165,7 +167,7 @@ The reason to cross-check is practical. This chapter's concepts grew out of one 
 | Wiring in a subagent with no single-agent eval set, no signed handoff contract | specification and system design |
 | Topology choice: parallel races, peer collaboration without an attribution anchor | specification and system design |
 
-Two readings. **One**, this chapter's two canonical failures land squarely in MAST's first two categories, and neither is "some agent got dumber"; the external taxonomy and this chapter's claim confirm each other, multi-agent failure concentrates in **interaction and verification**, single-agent capability is not where things mainly break. **Two**, the cross-check's use is shared vocabulary, and it does not replace your atlas. MAST hands you a checklist for whole-category blind spots; Chapter 3's failure mode atlas must still grow out of your own traces, it records how your system actually breaks, and no external taxonomy can supply that.
+Two readings. **One**, this chapter's two canonical failures land squarely in MAST's last two categories, and neither is "some agent got dumber"; the external taxonomy and this chapter's claim confirm each other, multi-agent failure concentrates in **interaction and verification**, single-agent capability is not where things mainly break. **Two**, the cross-check's use is shared vocabulary, and it does not replace your atlas. MAST hands you a checklist for whole-category blind spots; Chapter 3's failure mode atlas must still grow out of your own traces, it records how your system actually breaks, and no external taxonomy can supply that.
 
 ## The Decision
 

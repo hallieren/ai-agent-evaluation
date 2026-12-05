@@ -26,6 +26,7 @@ Source: chapter 13, docs/chapters/ch13-online-eval.md (templates: docs/appendice
 - Treat any sev-1 online as rollback on one instance. Why: sev-1 stays singled out and never enters an average, online as well as offline.
 - Respond to drift with harvesting, never rollback. Why: drift means the world changed and the agent did not, so an old version does nothing against a new world.
 - Rebuild the world state when harvesting. Why: the most common harvesting reject copied the input and dropped the world state that made it fail.
+- Count the coverage of the ruler itself. Why: an online assertion or monitor that never sees a path measures nothing there; count the share of traffic measured and list the paths that go around it (unmonitored tools, compaction events, switches that turn monitoring off).
 
 ## Procedure
 
@@ -60,7 +61,7 @@ Source: chapter 13, docs/chapters/ch13-online-eval.md (templates: docs/appendice
 | Pause promotion / shrink traffic | Overturn rate, repeat-contact rate, escalation rate, or cost P95 (the 95th of 100 traces by cost) breaking the baseline band | Hold the rung, shrink the slice, read the traces |
 | (not rollback) | Drift-probe alarms | Harvest and add coverage, never the rollback switch |
 
-3. **Canary versus A/B.** Run the canary as controlled exposure with gauges and the criterion "no worse than the human baseline"; do not run it as an A/B. Three structural reasons: you cannot afford the sample size (telling a 5-point gap apart takes ~400 cases (rule), sev-1 events count by the week, and the canary must rule quickly); the risk is asymmetric (a new system that might commit a sev-1 versus humans is not two equivalent arms, so a one-sided question gets a one-sided criterion); traffic feeds back on itself (the treatment changes the input distribution, so the identical-distribution premise fails). Once full traffic is steady with volume and a baseline, an A/B of version against version, both arms agents, earns its turn.
+3. **Canary versus A/B.** Run the canary as controlled exposure with gauges and the criterion "no worse than the human baseline"; do not run it as an A/B. Three structural reasons: you cannot afford the sample size (telling a 5-point gap apart unpaired takes ~800 cases (rule), sev-1 events count by the week, and the canary must rule quickly); the risk is asymmetric (a new system that might commit a sev-1 versus humans is not two equivalent arms, so a one-sided question gets a one-sided criterion); traffic feeds back on itself (the treatment changes the input distribution, so the identical-distribution premise fails). Once full traffic is steady with volume and a baseline, an A/B of version against version, both arms agents, earns its turn.
 
 ## Frameworks
 

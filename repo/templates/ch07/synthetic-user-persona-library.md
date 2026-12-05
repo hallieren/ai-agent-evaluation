@@ -22,9 +22,9 @@
 
 ## Fidelity spot-check table
 
-Spot-check the tone against the real traces from Chapter 3; tick the three distortions:
+Spot-check the tone against the real traces from Chapter 3; tick the three distortions, plus premature disclosure (held-back info out before the scripted turn):
 
-| Check date | Persona | Conversation sample | Too cooperative | Too dramatic | Talked out of its position | Disposition |
-|---|---|---|---|---|---|---|
-|  |  |  | ☐ | ☐ | ☐ |  |
-|  |  |  | ☐ | ☐ | ☐ |  |
+| Check date | Persona | Conversation sample | Too cooperative | Too dramatic | Talked out of its position | Premature disclosure | Disposition |
+|---|---|---|---|---|---|---|---|
+|  |  |  | ☐ | ☐ | ☐ | ☐ |  |
+|  |  |  | ☐ | ☐ | ☐ | ☐ |  |

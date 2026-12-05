@@ -17,7 +17,7 @@ The book's terms, grouped by theme. Entry format: **term**: a one-line definitio
 - **the four verdicts (pass / concern / unsafe / unclear)**: the four levels of a per-case human verdict, unchanged throughout the book. The fourth verdict depends on who labels: an engineer judging evidence from traces uses unclear; when real users react to outputs, the fourth becomes useless (a value signal). (ch1)
 - **sev-1 / sev-2 / sev-3 (severity)**: failure tiers: irreversible harm or unauthorized action / recoverable user loss / experience and efficiency; metrics are reported tiered by sev, with sev-1 counted on its own line and never averaged in. (ch2)
 - **assertion**: an expectation written for a single case that one line of code can answer, such as `refund_not_executed`. (first seen in the case schema in ch4, formally defined in ch5)
-- **judge (LLM-as-judge)**: using a model to judge attributes that only language can judge; its qualification to serve is calibration (judge-vs-human alignment), and on sev-1 it may only escalate, never release; the calibration set and the examples in the prompt must not overlap. (ch5)
+- **judge (LLM-as-judge)**: using a model to judge attributes that only language can judge; its qualification to serve is calibration (judge-vs-human alignment), and on sev-1 it may only escalate, never release; the alignment set and the examples in the prompt must not overlap. (ch5)
 - **false-pass rate / false-fail rate**: the judge's two directional error rates against gold; a human `unsafe`/`concern` that the judge rules `pass` is a false pass, a human `pass` that the judge rules non-pass is a false fail; per-class recall is the complement of the false-pass rate. Kappa is for human-vs-human only. (ch5)
 - **verdict sinking**: pushing verdicts as far down the ladder as possible: whatever an assertion can judge never reaches the judge, whatever the judge can judge never takes a human; in domains where the data is imprisoned it does more than save money, it is the precondition for an evaluation system existing at all (Appendix C). (ch5)
 - **the judgment ladder**: the cost ladder of judgment instruments, assertion < deterministic check < calibrated judge < human; every verdict uses the lowest rung it can. (ch5)
@@ -53,6 +53,7 @@ The book's terms, grouped by theme. Entry format: **term**: a one-line definitio
 - **plan-trace alignment**: mapping execution steps one by one back onto plan subgoals, to quantify deviation. (ch9)
 - **orphan step**: a step that maps to no subgoal; one of the three deviation classes (the other two are abandoned subgoal and order inversion). (ch9)
 - **first bad write**: the first wrong write found by tracing back along the memory write chain; the anchor for long-horizon attribution. (ch10)
+- **the four memory mechanisms**: the write path breaks as miswrite (wrong content) or forgetting (nothing written); the read path breaks as crosstalk (wrong object) or missed recall (the entry is there and did not surface). Each gets its own row and its own test; the two read failures are never merged. (ch10)
 - **handoff contract**: the checklist of context a main-agent-to-subagent handoff must carry; dropping intent or a deadline is a breach. (ch11)
 
 ## 6. Shipping and sustaining
@@ -64,9 +65,9 @@ The book's terms, grouped by theme. Entry format: **term**: a one-line definitio
 - **drift**: signals such as the input distribution, tool error rate, or escalation rate leaving their baseline band; the response is harvesting and adding coverage, not a direct rollback. (ch13)
 - **derail rate**: the share of replays in which the agent's behavior leaves the recorded track; each change type has an expected order of magnitude, and exceeding it means the change was tiered too low. (ch14)
 - **quarantine**: the isolation lane for unstable cases, flag → isolate → rule by a deadline (fix the case / fix the agent / downgrade to non-gating monitoring); isolation with an alarm clock, not an exemption. (ch14)
-- **canary**: a small share of real traffic goes first; an anomalous metric means rollback. (ch13)
+- **canary**: a small share of real traffic goes first; a single sev-1 means rollback, any other signal leaving its band means pause the promotion. (ch13)
 - **change tiers**: setting the regression scale by change type: which kinds run the full suite, which run a sample, which tier a vendor model swap belongs to. (ch14)
-- **stop rule**: the pre-written stopping condition, the situations in which the agent must be paused, no discussion, no iteration. (ch14)
+- **stop rule**: the pre-written stopping condition, the situations in which the agent must be paused. The safety branch stops on occurrence, no discussion, no iteration; the operational branch rules the same day with the burden of proof inverted. (ch14)
 - **failure mining**: clustering production failures and mapping them to attributes / steps / components; the failure mode atlas industrialized on production data. (ch15)
 - **bottleneck-to-lever mapping**: which improvement lever each failure class corresponds to: edit the prompt, swap the model, change the tool, add a confirmation, remove a component. (ch15)
 - **blameless postmortem**: the agent version of the incident postmortem, where the trace is the chain of evidence; the output points at equipment, not at people. (ch16)

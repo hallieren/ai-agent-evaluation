@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "ai-agent-evaluation",
-      "description": "Evaluate AI agents and LLM systems — define what good means, read traces, build eval sets, calibrate LLM judges, trust the numbers, and gate releases.",
+      "description": "Evaluate AI agents and LLM systems. Define what good means, read traces, build eval sets, calibrate LLM judges, trust the numbers, and gate releases.",
       "source": "./",
       "category": "productivity"
     }

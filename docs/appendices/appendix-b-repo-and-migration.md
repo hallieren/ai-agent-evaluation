@@ -12,8 +12,9 @@ repo/
   world/       the Shore & Summit sandbox: seeded SQLite DB + outbox stub + reset. world.py alone is the
                whole world; web/ is the "internet" behind fetch_url.
   harness/     the six components of the eval machine: runner / trace / assertions / judge / stats / report,
-               plus differ (before/after diff) and caseyaml (a 60-line parser).
-  cases/       seed-20 (Chapter 1), cases-50 (Chapter 4), redline (red lines), attacks (attack samples).
+               plus differ (before/after diff) and caseyaml (a parser of about 100 lines).
+  cases/       seed-20 (Chapter 1), cases-50 (Chapter 4), redline (red lines), attacks (attack samples),
+               capability (the capability set, reported on its own line, outside the gate).
   traces/      t-0007 and pregen-60 (regenerated deterministically by generate.py, an offline script
                driving the real loop).
   synth/       the three synthetic-user personas (four-element scripts).
@@ -26,7 +27,7 @@ repo/
 
 *Figure B-1 The repo directory map. The eval machine lives in `harness/`; world knowledge lives only in `world/` and `synth/`, and those two are exactly what a migration rewrites.*
 
-Pure stdlib throughout (about 3,100 lines of Python), no file over 200 lines, no framework. The machine is small enough to read in an afternoon. That is deliberate; it is itself the course.
+Pure stdlib throughout (about 3,300 lines of Python), no file much over 200 lines, no framework. The machine is small enough to read in an afternoon. That is deliberate; it is itself the course.
 
 ## 2. The module-by-module migration guide (paying off Chapter 7's migration box)
 
@@ -74,5 +75,7 @@ Field names follow the interface contract; when exporting to any OTel-compatible
 | `case_id`, `plan`, `memory_write` | custom attributes |
 
 *Table B-3 Trace schema ↔ OTel GenAI semantic conventions mapping. `inbound` and `cost_usd` have no standard counterpart and go out as custom attributes.*
+
+This table is written against the GenAI semantic conventions v0.1.0 of November 2026. The GenAI conventions have moved out of the main OTel repository into their own, `open-telemetry/semantic-conventions-genai`, and v0.1.0 is the first release since the move. It carries a batch of breaking renames. The tool-execution span is now `gen_ai.execute_tool`, agent invocation splits into the in-process `gen_ai.invoke_agent.internal` and the cross-process `gen_ai.client.invoke_agent`, and cache-write tokens are now `gen_ai.usage.cache_write.input_tokens`. The conventions as a whole have not been declared stable. Pin the convention version in your exporter, and revise this table against the release notes when you upgrade.
 
 The value of this mapping table is **no lock-in**. Chapter 7 promised "build first, and buying later is not locked out"; this is how the promise is kept.

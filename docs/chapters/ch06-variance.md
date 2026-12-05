@@ -59,9 +59,11 @@ Where between them, you do not guess. There is an algorithm that does not lie, *
 
 *Figure 6-1 Two layers of variance, and why clustering by case is the honest denominator. Read across a row (the five runs of one case) and the verdict barely moves; that is the run layer, the small between-run swing of about ±3 points. Read down the rows and case means run the whole range from 0.0 to 1.0; that is the case layer, where most of the variance lives. Cluster-by-case folds each row into a single rate first, so the 250 verdicts collapse to n = 50 and the interval lands at ±11; counting the 250 as independent would fake a ±6 the data cannot support.*
 
-Walk it through with this example's numbers, units unified to proportions, 3.2 percentage points = 0.032. The logic is that the variance of a mean is the sum of the variances of its layers, so subtracting the run-layer variance from the total leaves the case-layer variance. Run-layer variance = between-run variance × case count = 0.032² × 50 ≈ 0.05. Total variance by the binomial rough cut is 0.74 × 0.26 ≈ 0.19. Take out the run layer, and the case layer keeps about 0.14, close to three times the run layer. The clustered standard error (the standard deviation of the mean itself, measuring how much the estimate wobbles rather than the data) ≈ 5.5 percentage points, a 95% interval of about **±11**. The tempting ±6 is not on offer. Five repeated runs pressed the interval from ±12 only to ±11; the bulk of the variance sits in the case layer, and repeated runs cannot press it.
+Walk it through with this example's numbers, units unified to proportions, 3.2 percentage points = 0.032. The logic is that the variance of a mean is the sum of the variances of its layers, so subtracting the run-layer variance from the total leaves the case-layer variance. Run-layer variance = between-run variance × case count = 0.032² × 50 ≈ 0.05. Total variance by the binomial rough cut is 0.74 × 0.26 ≈ 0.19. Take out the run layer, and the case layer keeps about 0.14, close to three times the run layer. Each case mean is folded from 5 runs, so its variance is the case layer's 0.14 plus a fifth of the run layer, 0.01, about 0.15 in all; divide by 50, take the square root, and the clustered standard error (the standard deviation of the mean itself, measuring how much the estimate wobbles rather than the data) ≈ 5.5 percentage points, a 95% interval of about **±11**. The tempting ±6 is not on offer. Five repeated runs pressed the interval from ±12 only to ±11; the bulk of the variance sits in the case layer, and repeated runs cannot press it.
 
-Reporting ±6 by treating 250 verdicts as independent samples has a name in statistics, **pseudo-replication**. An ugly name, but accurate. Report the interval half as wide and you will declare improvements twice as often. The convention is fixed from here on. For merged multi-run numbers, the denominator is the case count and the algorithm is cluster-by-case; the harness's `interval95_clustered` implements exactly that, ten lines in all. 250 appears in the cost ledger, never in the interval.
+Reporting ±6 by treating 250 verdicts as independent samples has a name in statistics, **pseudo-replication**[^pseudorep]. An ugly name, but accurate. Report the interval half as wide and you will declare improvements twice as often. The convention is fixed from here on. For merged multi-run numbers, the denominator is the case count and the algorithm is cluster-by-case; the harness's `interval95_clustered` implements exactly that, ten lines in all. 250 appears in the cost ledger, never in the interval.
+
+[^pseudorep]: The term is from S. H. Hurlbert, "Pseudoreplication and the Design of Ecological Field Experiments," *Ecological Monographs* 54, no. 2 (1984). For a systematic treatment of clustered standard errors applied to model evaluation, see E. Miller, "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations," arXiv:2411.00640 (2024).
 
 **Step 4, land it as a report line.** All the arithmetic folds into one line, following the two disciplines from Chapter 2 and this chapter, never report only the average, always carry the interval.
 
@@ -84,7 +86,7 @@ Comparing two versions, keep two rules.
 
     **Overlapping intervals do not equal not significant.** If two 95% intervals do not overlap, the difference is certainly significant; the converse does not hold, and two overlapping versions can still separate under a formal test. The reason is that non-overlap is only a sufficient condition for significance; the test looks at the interval of the difference between the two versions itself, which is more sensitive than comparing two separate intervals. The simplification errs on the safe side (fewer victories declared); when you need the precise conclusion, run the test itself.
 
-    The threshold is negotiable. The timing of writing it down is not; it must come before the run (researchers call this discipline of fixing the rules before the run preregistration). Pick the standard after the run and any number can be made "significant."
+    The threshold is negotiable. The timing of writing it down is not; it must come before the run (researchers call this discipline of fixing the rules before the run preregistration, and Anthropic's November 2026 guidance "Building strong safety evaluations" lists it as required). Pick the standard after the run and any number can be made "significant."
 
 One more warning, and its rule. Look at 10 metrics in one comparison and one of them will cross the line on luck alone. The rule belongs inside the rejection rule, written before the run, and you pick one of two roads.
 
@@ -93,17 +95,23 @@ One more warning, and its rule. Look at 10 metrics in one comparison and one of 
 
 Which road you take is negotiable. When you choose is not, before the run.
 
+A paired comparison has one more source to guard against, outside the two layers of variance, the environment the eval runs in. On a terminal coding benchmark Anthropic changed only the container's resource configuration, and the same model's score moved by 6 percentage points[^infra-noise]. So the old and new versions run under one resource configuration, and the configuration goes into the report line. When two numbers come from configurations that do not match, a gap under 3 points deserves no weight yet.
+
+[^infra-noise]: Anthropic engineering post, "Quantifying infrastructure noise in agentic coding evals" (February 2026).
+
 ### How Big an Eval Set Is Enough (Reclaiming Chapter 4)
 
-Chapter 4 answered only half. The eval set's **content** is decided by the coverage matrix. The other half lives here, its **size** is decided by the gap you want to distinguish. To reliably distinguish a 5-point improvement, the interval half-width must be pressed to ±5, which is on the order of 400 cases; a 50-case set can only distinguish gaps on the order of 20 points.
+Chapter 4 answered only half. The eval set's **content** is decided by the coverage matrix. The other half lives here, its **size** is decided by the gap you want to distinguish. Keep two numbers apart. One pass rate's own interval has a half-width of about 1/√n, ±5 at 400 cases. The gap between two versions is a different thing. Each side carries an interval, and compared unpaired the difference has a half-width of about 1.4/√n. So a 50-case set can only distinguish gaps on the order of 20 points, 400 cases distinguish about 7, and distinguishing a 5-point improvement unpaired takes about 800.
 
-If you cannot afford 400 cases, two roads. Paired comparison plus multiple runs presses the distinguishable gap smaller; or admit that your eval set can only answer coarse questions and leave the fine ones until you have volume.
+If you cannot afford that volume, two roads. Paired comparison plus multiple runs presses the distinguishable gap smaller; or admit that your eval set can only answer coarse questions and leave the fine ones until you have volume.
 
 While we are at it, the full reach of this ruler. 1/√n governs everything that arrives in the shape of a proportion, not just pass rates. Chapter 5's alignment-set disagreement rates by layer (a sev layer that matched only 4 cases yields a 0.25 that is a direction, not a scale), flip rates, any layered statistic, all the same; with the denominator short of three digits, the reading carries ±10-plus points of built-in wobble. See a proportion with no denominator attached, ask for the denominator first, then decide how much to believe. One thing stays out of this ledger, **sev-1 does not belong to statistics**. One wrongful refund is one incident; it must not be diluted into "a 2% failure rate." sev-1 is counted in its own column and never averaged in, Chapter 2's discipline, and here it is immune to every interval discussion.
 
 ### pass@k and pass^k
 
-Run the same case k times. **pass@k** is at least one success; **pass^k** is success every single time. A mnemonic, @ means at least once, one success in k is enough; ^ means every time, like a product, every run has to succeed. The two metrics tell entirely different stories.
+Run the same case k times. **pass@k** is at least one success; **pass^k** is success every single time. A mnemonic, @ means at least once, one success in k is enough; ^ means every time, like a product, every run has to succeed. The two metrics tell entirely different stories[^passk].
+
+[^passk]: The pass^k metric comes from S. Yao et al., "τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains," arXiv:2406.12045 (2024).
 
 pass@k fits scenarios with a human backstop, candidates generated, retries allowed, failure cheap. A customer-facing agent has no such luxury. The customer does not run you 5 times and pick the best; what they get is one random draw from your behavior distribution, and every draw counts.
 
@@ -157,7 +165,7 @@ Then why buy repeated runs at all? They buy two things added cases cannot, the f
 This chapter makes two rulings, both written into report discipline.
 
 1. **What interval every metric reports.** The convention is fixed, mean + interval (merged multi-run clustered by case) + case count + run count, with sev-layer counts in their own column. Chapter 2 said never report only the average; this chapter says always carry the interval. Stack the two disciplines, and only a line like "pass rate 74% ± 11 (50 cases × 5 runs, clustered by case), sev-1 count 0" qualifies to enter a report.
-2. **How big an improvement earns belief.** The rejection rule goes on paper in advance, paired, 5 runs, intervals separated (or the stats test passing), and an improvement needs all three. Missing any one, it is called "an observation awaiting reproduction," not an improvement.
+2. **How big an improvement earns belief.** The rejection rule goes on paper in advance, paired, 5 runs, the paired test written into that rule passing, and an improvement needs all three. Missing any one, it is called "an observation awaiting reproduction," not an improvement. When you cannot run the test, separated intervals stand in for it; the stand-in is conservative, so it under-declares and never over-declares.
 
 ## Anti-Self-Deception
 
@@ -169,7 +177,7 @@ Before comparing two numbers, ask how much each of them moves on its own. The ex
 
 The **Statistics Cheat Sheet** (see the repo's [`templates/ch06/`](../appendices/ch06-templates.md)), one sheet, two sides.
 
-1. **The sample-size quick check**, the gap you want to distinguish ↔ the case count you need (±10 → 100 cases, ±5 → 400 cases, rough derivation included); the flip-rate algorithm and its reading (high → add runs and book it as a product defect, low → add cases); the pass@k / pass^k chooser (human backstop, take the former; customer-facing, watch the latter).
+1. **The sample-size quick check**, case count ↔ interval half-width ↔ the gap between two versions you can distinguish (100 cases → ±10 → about 14 points, 400 cases → ±5 → about 7 points, rough derivation included); the flip-rate algorithm and its reading (high → add runs and book it as a product defect, low → add cases); the pass@k / pass^k chooser (human backstop, take the former; customer-facing, watch the latter).
 2. **The always-carry-an-interval report template**, metric, mean, interval, case count, run count, sev-layer counts, six columns and not one may be dropped. From this chapter on, this template is the base grid of every eval report in the book. The interval column's convention is printed in the template's footnote, merged multi-run clustered by case, denominator the case count, not the verdict count.
 
 ## Lab

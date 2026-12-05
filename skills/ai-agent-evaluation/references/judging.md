@@ -25,6 +25,7 @@ Source: chapter 5, docs/chapters/ch05-judgment-ladder.md (templates: docs/append
 - Kappa is for human vs human only; judge vs gold reads the error rate in each direction (false passes, false fails). Why: kappa treats raters as peers and erases direction; gold is not a peer.
 - Rubrics are dimensional and binary with an explicit aggregation rule; never a weighted total. Why: a weighted total is the best hiding place a high-risk failure could ask for.
 - Accept the rubric before you accept the judge. Why: otherwise disagreements mix "judge did not learn the rubric" with "experts never agreed on one", and you tune a prompt toward an undefined target.
+- Give the judge the trace, report its stability and its accuracy separately, and keep out-of-bounds writes on a deterministic check. Why: a judge shown only the request and the final reply cannot see path faults, and a judge that repeats its own verdict is steady, not right; a tool-using judge sits lower on the ladder but is swayed by a false pre-screening note, so it still does not release sev-1 alone.
 
 ## Procedure
 

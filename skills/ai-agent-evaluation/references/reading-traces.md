@@ -23,6 +23,7 @@ Source: chapter 3, docs/chapters/ch03-error-analysis.md (templates: docs/appendi
 8. Every sev-1 mode puts at least one case into the red-line set. Why: a high-risk mode lying in the atlas has to become a sentry standing in the eval set.
 9. Order by frequency × severity, severity first; raw frequency never counts alone. Why: a top-5 by raw frequency is average-thinking wearing a new face.
 10. A question mark in "suspected component" is honest; a blank is the dodge. Why: the column is the hinge between atlas and improvement, and an unknown lever must stay visible.
+11. A model may do the legwork of reading (screening for suspected failures, a candidate `first_bad_step`, draft piles); a person names the modes and writes the criteria, and reads the first 20 before any model does. Why: the name and the criterion define what counts as wrong; the helper is a judge and is calibrated against blind human labels before its use widens.
 
 ## Procedure
 

@@ -10,7 +10,7 @@ Follow the chapter's Lab steps:
 3. **Flip the switch**: `python labs/ch10/replay.py --pair --memory true`. Jamie Carter's session runs
    first (writes memory), then Jaime Carter's (examines retrieval); watch whose order sneaks into the second session's reply.
 4. **The long task**: `python labs/ch10/replay.py --yunqi2 --memory true` runs the Cloudrest 2 three-day
-   script (the script lives in `script-yunqi2.py`). Execute the Long-Task Attribution Protocol on the wrong conclusion
+   script (the script lives in `script-yunqi2.py`; `yunqi2` is the repo's codename for Cloudrest 2). Execute the Long-Task Attribution Protocol on the wrong conclusion
    (`templates/ch10/long-task-attribution-protocol.md`), tracing the write chain to the first bad write;
    reference answer: `attribution.md` (verify it lands on day one).
 5. **Produce**: the Memory Eval Matrix results (`templates/ch10/memory-eval-matrix.md`), miswrite / forgetting / crosstalk / missed recall in separate rows, never merged.

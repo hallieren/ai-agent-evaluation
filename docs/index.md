@@ -101,7 +101,7 @@ flowchart LR
     synth["synth synthetic user"] -.replaceable.- runner
 ```
 
-The six components contain not a trace of Shore & Summit knowledge; all world knowledge lives in the two replaceable parts. [Appendix B](appendices/appendix-b-repo-and-migration.md) shows how to detach the harness and bolt it onto your own agent; the trace schema is compatible with the OTel GenAI semantic conventions (the industry-standard set of LLM telemetry fields, so it plugs into existing observability stacks).
+The six components contain not a trace of Shore & Summit knowledge; all world knowledge lives in the two replaceable parts. [Appendix B](appendices/appendix-b-repo-and-migration.md) shows how to detach the harness and bolt it onto your own agent; the trace schema is compatible with the OTel GenAI semantic conventions (the most widely adopted set of LLM telemetry field names, not yet declared stable, so it plugs into existing observability stacks).
 
 ## FAQ
 

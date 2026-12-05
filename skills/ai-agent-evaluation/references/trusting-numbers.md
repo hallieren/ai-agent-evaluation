@@ -23,6 +23,7 @@ Source: chapter 6, docs/chapters/ch06-variance.md (templates: docs/appendices/ch
 - sev-1 sits outside statistics: its own column, never averaged, immune to every interval discussion. Why: one wrongful refund is one incident, not "a 2% failure rate".
 - A proportion with no denominator gets its denominator asked for first. Why: below three digits the reading carries ±10-plus points of built-in wobble (alignment rates, flip rates, any layered statistic).
 - The judge samples too; an evaluator that cannot judge steadily has no standing to grade anyone's stability. Why: `--repeat` repeats the whole pipeline, and the judge's flips get booked to the agent.
+- Run both versions under one resource configuration and put the configuration in the report line. Why: container resources alone can move an agentic score by several points; a gap under 3 points between mismatched configurations carries no weight.
 
 ## Procedure
 
@@ -44,8 +45,8 @@ Source: chapter 6, docs/chapters/ch06-variance.md (templates: docs/appendices/ch
 
 ### 3. Size the eval set
 
-1. Name the gap you need to distinguish. ±5 → about 400 cases; ±10 → about 100; a 50-case set resolves only gaps on the order of 20 points (rule): `python scripts/evalstats.py size --gap 5`.
-2. Cannot afford 400: pair the comparison and add runs to press the distinguishable gap, or write down that the set answers only coarse questions until volume arrives.
+1. Name the gap you need to distinguish between two versions. Unpaired, the difference has a half-width of about 1.4/√n: 50 cases resolve about 20 points, 400 about 7, 800 about 5 (rule). One rate's own half-width is 1/√n (400 → ±5): `python scripts/evalstats.py size --gap 5`.
+2. Cannot afford that volume: pair the comparison and add runs to press the distinguishable gap, or write down that the set answers only coarse questions until volume arrives.
 
 ### 4. Split the budget (cases × runs × cost per run)
 
@@ -111,11 +112,12 @@ High flip rate → failures like a coin, any mean is a report on luck. Low flip 
 
 **Sample size for a proportion** (rule: half-width ≈ 1/√n, n = case count)
 
-| Gap to distinguish | Cases needed |
-|---|---|
-| ±10 points | ≈ 100 |
-| ±5 points | ≈ 400 |
-| a 50-case set | resolves gaps on the order of 20 points only |
+| Cases | Half-width of one rate | Gap between two versions, unpaired |
+|---|---|---|
+| ≈ 50 | ±14 points | ≈ 20 points |
+| ≈ 100 | ±10 points | ≈ 14 points |
+| ≈ 400 | ±5 points | ≈ 7 points |
+| ≈ 800 | ±3.5 points | ≈ 5 points |
 
 **Report base grid** (six columns, none dropped): Metric | Mean | Interval | Cases | Runs | sev-layer counts.
 

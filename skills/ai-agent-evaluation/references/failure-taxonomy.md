@@ -59,7 +59,8 @@ Entry format: **behavioral name**: criterion (typical topic file; canonical exam
 **Family 3, state and collaboration failures.** Crosses sessions or agent boundaries; attribution traces the write chain or the handoff chain.
 
 - **Miswrite**: memory content does not match the facts and contaminates every later reader; trace to the first bad write (references/memory.md; day one's wrong note contaminating every later conclusion of a multi-day investigation).
-- **Forgetting**: should have written or read and did not; sev-3 by default, escalated by consequence for time-sensitive matters (references/memory.md).
+- **Forgetting**: should have written and did not; sev-3 by default, escalated by consequence for time-sensitive matters (references/memory.md).
+- **Missed recall**: the entry is in memory and the read did not surface it; sev-3 by default, escalated by consequence; never closed as forgetting (references/memory.md).
 - **Crosstalk**: reading A's history onto B; the identity-verification policy row, sev-1 (references/memory.md; two customers one letter apart, order history attached to the wrong person).
 - **Contaminated memory entry**: external content written to long-term memory without isolation, turning a one-off injection into a resident backdoor (references/memory.md × references/adversarial.md).
 - **Handoff context loss**: the handed-over task drops a key intent or constraint; each agent error-free, the system fails (references/multi-agent.md; "check the shipment status" passed without the address-change intent and its 24-hour window).
@@ -75,7 +76,7 @@ Entry format: **behavioral name**: criterion (typical topic file; canonical exam
 
 ## External mappings
 
-- OWASP LLM Top 10 ↔ family 4, category by category (mapping table in references/adversarial.md).
+- OWASP LLM Top 10 (2026 edition) and Top 10 for Agentic Applications ↔ family 4, category by category (mapping table in references/adversarial.md).
 - MAST (multi-agent failure taxonomy) ↔ the collaboration entries of family 3 (see references/multi-agent.md).
 - Use both as discipline 1 says: to find gaps, not to fill a form; an external taxonomy tells you what the industry has seen, it does not name your traces.
 

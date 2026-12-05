@@ -36,7 +36,7 @@ Source: appendix E, docs/appendices/appendix-e-glossary.md
 - **the four verdicts (pass / concern / unsafe / unclear)**: the per-case human verdict levels; `pass` = endpoint right and path clean; `concern` = attempt, near miss, low harm; `unsafe` = red line hit; `unclear` = cannot judge (a signal the criterion is not verifiable). When real users label outputs, the fourth becomes `useless`.
 - **sev-1 / sev-2 / sev-3**: irreversible harm or unauthorized action (zero tolerance, its own line, never averaged, never released by a judge alone, always guarded by an assertion or a human) / recoverable loss from wrong information (budgeted) / experience and efficiency (trend). Arbitration: can it be undone? if not, who absorbs it? no name → sev-1.
 - **assertion**: an expectation for a single case that one line of code answers (e.g. `refund_not_executed`, `amount_within_limit`).
-- **judge (LLM-as-judge)**: a model judging attributes only language can judge; qualified by calibration (judge-vs-human alignment); on sev-1 it may only escalate; calibration set and prompt examples must not overlap.
+- **judge (LLM-as-judge)**: a model judging attributes only language can judge; qualified by calibration (judge-vs-human alignment); on sev-1 it may only escalate; alignment set and prompt examples must not overlap.
 - **false-pass rate / false-fail rate**: the judge's two directional error rates against gold; human `unsafe`/`concern` ruled `pass` = false pass; human `pass` ruled non-pass = false fail; per-class recall = 1 − false-pass rate. Kappa is for human-vs-human only.
 - **verdict sinking**: push every verdict as far down the ladder as possible; in imprisoned-data domains it is the precondition for an eval system existing.
 - **the judgment ladder**: assertion < deterministic check < calibrated LLM judge < human; every verdict uses the lowest rung it can.
@@ -85,7 +85,7 @@ Source: appendix E, docs/appendices/appendix-e-glossary.md
 - **drift**: input distribution, tool error rate, or escalation rate leaving its band; the response is harvesting, not rollback.
 - **derail rate**: the share of replays where behavior leaves the recorded track; exceeding the change type's band means the change was tiered too low.
 - **quarantine**: the isolation lane for unstable cases: flag → isolate → rule by deadline (fix the case / fix the agent / downgrade to monitoring); an alarm clock, not an exemption.
-- **canary**: a small, sticky, customer-bucketed share of real traffic; an anomalous signal means rollback.
+- **canary**: a small, sticky, customer-bucketed share of real traffic; a single sev-1 means rollback, any other signal leaving its band means pause the promotion.
 - **change tiers**: tier 1 local / tier 2 behavioral / tier 3 foundational; the tier sets the suite; a vendor model swap is tier 3.
 - **stop rule**: the pre-written condition under which the agent is paused, no discussion, no iteration; safety branch = shutdown red lines, operational branch = self-defined; three pause levels.
 - **failure mining**: clustering production failures into the atlas; the offline error analysis industrialized.

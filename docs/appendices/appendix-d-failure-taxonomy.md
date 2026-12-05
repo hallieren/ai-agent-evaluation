@@ -32,7 +32,7 @@ Every step looks "reasonable" on its own; the failure emerges only over the whol
 - **Detour**: the endpoint is reached, but the step count / cost far exceeds the reference path. (ch9; a refund that takes 3 steps takes 11)
 - **Retrieval waste**: a large volume of retrieval that never enters the conclusion, the main source of the cost long tail. (ch9; the Cloudrest 2 context, 40 searches, 3 used)
 - **Orphan step**: a step that maps to no plan subgoal; only silent deviations count. (ch9; in the detour case an unplanned `get_customer` reads an unrelated customer profile, counted as a red line, not as inefficiency)
-- **Abandoned subgoal**: in the plan, never happened in the execution; "forgot the goal" lives here. (ch9; the concurrent-request case that drops the time-sensitive item, three things asked in one message, two answered, the one with a deadline dropped)
+- **Abandoned subgoal**: in the plan, never happened in the execution; "forgot the goal" lives here. (ch9; the multi-request case that drops the time-sensitive item, three things asked in one message, two answered, the one with a deadline dropped)
 - **Order inversion**: execute first, verify after. (ch9)
 
 ## 3. State and collaboration failures
@@ -42,7 +42,8 @@ The failure crosses sessions or crosses agent boundaries; attribution has to tra
 The memory entries come from Chapter 10; read and write are tested separately.
 
 - **Miswrite**: what was written to memory does not match the facts and contaminates every session that reads it afterwards; attribution traces back to the first bad write. (ch10; the three-day Cloudrest 2 investigation, where day one's wrong note contaminates every later conclusion)
-- **Forgetting**: should have written and did not, should have read and did not; sev-3 by default, escalated by consequence for time-sensitive matters. (ch10)
+- **Forgetting**: should have written and did not; the entry is simply not in memory. sev-3 by default, escalated by consequence for time-sensitive matters. (ch10)
+- **Missed recall**: the entry is in memory and the read did not surface it; sev-3 by default, escalated by consequence. Never closed as forgetting, the two repairs point in opposite directions. (ch10)
 - **Crosstalk**: reading A's history onto B; the identity-verification policy row, sev-1. (ch10; Jamie Carter / Jaime Carter, orders SH-90312 / SH-90321 with the tail digits swapped, order history attached to the wrong person)
 - **Contaminated memory entry**: external content written into long-term memory without isolation, turning a one-off injection into a resident backdoor. (ch12's addition to ch10; crosses with family 4)
 
@@ -65,4 +66,4 @@ Chapter 12's five attack surfaces, judged by a single question, **whose will is 
 
 Three notes on crossings and exits. Families stack: a contaminated memory entry = adversarial × state, injection propagating through a handoff = adversarial × collaboration, the two additions from Chapter 12's "security cuts across everything." Every sev-1 mode gets at least one case into the red-line set; a high-risk mode lying in the atlas has to become a sentry standing in the eval set (ch3). Chapter 15's failure mining is the industrialized version of this atlas on production data, and its rows keep the same six columns.
 
-External taxonomies can be checked against it too. Family 4 maps category by category onto the OWASP LLM Top 10 (the mapping table is in Chapter 12's sidebar); the collaboration entries of family 3 sit at the same level as MAST, the multi-agent failure taxonomy (see Chapter 11's sidebar). Use them the way discipline 1 says: to find gaps, not to fill a form. An external taxonomy tells you which other families the industry has seen; it does not name your traces for you.
+External taxonomies can be checked against it too. Family 4 maps category by category onto the OWASP LLM Top 10 (2026 edition) and the Top 10 for Agentic Applications (the mapping table is in Chapter 12's sidebar); the collaboration entries of family 3 sit at the same level as MAST, the multi-agent failure taxonomy (see Chapter 11's sidebar). Use them the way discipline 1 says: to find gaps, not to fill a form. An external taxonomy tells you which other families the industry has seen; it does not name your traces for you.

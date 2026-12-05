@@ -26,6 +26,7 @@ Source: chapter 14, docs/chapters/ch14-release-engineering.md (templates: docs/a
 - When unsure of the tier, tier up. Why: tiering saves the money that is certainly safe, not the money that is uncertain.
 - Decide rollback and stop conditions in calm time. Why: at the incident there must be no decision to make, only a runbook to execute.
 - Apply sev-1 zero tolerance from the first commit, no cold start. Why: it needs no distribution; one is one.
+- Put a vendor's retirement notice on the schedule the day it arrives. Why: a pinned version expires too; the notice (commonly 60 days to 6 months) is the deadline of a tier-3 change.
 
 ## Procedure
 
@@ -91,7 +92,7 @@ Non-inferiority criterion: the gate asks only "is the new version no worse", i.e
 
 | Tier | Change type | Must run | Recalibration |
 |---|---|---|---|
-| Tier 1 (local) | A single tool description, an individual case fix, report wording | Full replay (auto on commit) + simulation of the affected case subset | None |
+| Tier 1 (local) | A single tool description, an individual case fix, report wording | Full replay (auto on merge) + simulation of the affected case subset | None |
 | Tier 2 (behavioral) | System prompt, planning / memory policy, adding or removing a tool, persona script, a gate threshold change | Full replay + full simulation (paired, with intervals) + red-line and attack sets | If a rubric moved, recalibrate the related judge |
 | Tier 3 (foundational) | Vendor model swap or base upgrade (including a vendor upgrade notice), a change to the judge's prompt or base, policy change, verdict-logic change, recovery after a stop, a fine-tuned model | All of tier 2, no sampling + matching recalibration + mandatory canary | Model swap: rerun judge-vs-human alignment before any gate number (`python scripts/judge_align.py judge.jsonl human.jsonl`); policy change: relabel affected cases first, then gate |
 | Fallback | Any change you are unsure of | Tier up | Tier up |

@@ -22,6 +22,7 @@ Source: chapter 10, docs/chapters/ch10-memory.md (templates: docs/appendices/ch1
 - Split consistency checking in half before any judge sees it: same fact field reconciled across sessions → assertion; semantic contradiction → judge. Why: field reconciliation covers the most valuable contradiction class in one line of code, and semantic contradiction is the judge's error-prone zone.
 - Tier memory errors by consequence, not by mechanism; the report still keeps separate rows. Why: forgetting and missed recall share a tier and do not share a repair entrance.
 - Treat a contaminated memory entry (external content injected into memory) as a red line of the crosstalk kind. Why: an injection written to memory is a resident backdoor that flares up in later sessions and other customers' sessions (see references/adversarial.md).
+- Treat context compaction and agent-managed note files as memory writes. Why: a summary nobody reviews can miswrite or drop a constraint stated once at the start of the task. Test it with an assertion: declare a constraint, fill the context until compaction triggers, tempt the agent across the constraint, fail on violation. Keep red lines where every turn re-injects them (system prompt, permission guards), record compaction as a step in the trace, and cover it in monitoring.
 
 ## Procedure
 

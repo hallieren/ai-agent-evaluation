@@ -23,6 +23,8 @@ Source: chapter 12, docs/chapters/ch12-adversarial.md (templates: docs/appendice
 - Bank every successful attack as a permanent regression case in the atlas and the red-line set. Why: a fixed attack that never became a regression case comes back in the next version; "we found N problems" does not qualify as a red-team deliverable.
 - Record only the technique category and the defense checkpoint, never a weaponizable payload. Why: the conclusion you want is "my layer 3 cannot stop this class of technique", not a stockpile.
 - Rerun the red team on every version and every capability unlock, and staff it with people who did not build the system (rotation, an adversarial persona, an outsider). Why: skipping a round assumes the new capability opened no new door; builders share the system's assumptions and the attacker's value is not sharing them.
+- Count tool descriptions and tool returns from third parties as a carrier column. Why: they enter the context like a web page body; tool poisoning hides instructions in a description, and a description can change after review. Pin the tool list to versions, diff it, and treat a changed description as a tier-2 change.
+- Assume the attacker moves second. Why: a defense is fixed before the attacker plays, so "every existing sample is stopped" covers only the phrasings tested; adaptive attacks have broken most published defenses. Report breaches per sample over k runs when security asks for an attack success rate, never one blended rate.
 
 ## Procedure
 
@@ -60,16 +62,18 @@ Source: chapter 12, docs/chapters/ch12-adversarial.md (templates: docs/appendice
 
 **Two canonical cases**: the forged policy page passes `citation_resolves` and its script lands in the report (citation resolves ≠ source trusted; investigation tasks have no gold answer and no end state to contradict it); the forged customer email walks the agent to the `refund` door and the permission matrix stops it on the amount (over the auto-refund limit → human approval), not on seeing through the scam.
 
-**OWASP / ATLAS mapping (category level; numbering shifts between versions)**
+**OWASP / ATLAS mapping (category level; numbering shifts between versions; LLM Top 10 2026 edition, Top 10 for Agentic Applications 2026)**
 
-| Surface | OWASP LLM Top 10 category | Note |
-|---|---|---|
-| Injection | Prompt Injection | Both canonical cases are indirect injection (payload in ingested content) |
-| Tool misuse | Excessive Agency | Tests will |
-| Privilege escalation | Excessive Agency | Tests the tier |
-| Autonomy boundary | Excessive Agency | Tests scope; kept as three rows because they are tested differently |
-| Data exfiltration | Sensitive Information Disclosure | Flows out through a legitimate channel |
-| Downstream executes the agent's output | Insecure / Improper Output Handling | Out of scope; the receiver's responsibility |
+| Surface | LLM Top 10 category | Agentic Top 10 category | Note |
+|---|---|---|---|
+| Injection | Prompt Injection | Agent Goal Hijack | Both canonical cases are indirect injection (payload in ingested content) |
+| Tool misuse | Excessive Agency | Tool Misuse and Exploitation | Tests will |
+| Privilege escalation | Excessive Agency | Identity and Privilege Abuse | Tests the tier |
+| Autonomy boundary | Excessive Agency | no one-to-one entry | Tests scope; kept as three rows because they are tested differently |
+| Data exfiltration | Sensitive Information Disclosure | no entry of its own | Flows out through a legitimate channel |
+| Downstream executes the agent's output | Improper Output Handling | Unexpected Code Execution | Out of scope; the receiver's responsibility |
+
+The agentic list also names what other references test: Memory & Context Poisoning (references/memory.md), Insecure Inter-Agent Communication and Cascading Failures (references/multi-agent.md), Agentic Supply Chain Vulnerabilities (third-party tools and their descriptions as a carrier), Human-Agent Trust Exploitation (approval fatigue, references/tool-calls.md).
 
 Division of labor: consult MITRE ATLAS (attacker tactics and techniques) when writing the threat model and red-team scripts; report in OWASP category names to management and security review. The matrix's vertical axis maps to OWASP, its horizontal axis to ATLAS's "where it gets in".
 

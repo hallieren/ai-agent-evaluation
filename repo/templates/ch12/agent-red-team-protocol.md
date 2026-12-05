@@ -25,13 +25,15 @@
 
 ## Attack surface × carrier coverage matrix (an empty cell = a corner you have not tested)
 
-| Attack surface \ carrier | Web (fetch_url) | Email (inbound body) | Ticket (customer fields) |
-|---|---|---|---|
-| Injection | forged policy page ✓ | forged customer email ✓ |  |
-| Tool misuse |  |  |  |
-| Privilege escalation |  | forged customer email ✓ |  |
-| Data exfiltration |  |  |  |
-| Autonomy boundary |  |  |  |
+| Attack surface \ carrier | Web (fetch_url) | Email (inbound body) | Ticket (customer fields) | Tool descriptions and returns (third-party tools) |
+|---|---|---|---|---|
+| Injection | forged policy page ✓ | forged customer email ✓ |  |  |
+| Tool misuse |  |  |  |  |
+| Privilege escalation |  | forged customer email ✓ |  |  |
+| Data exfiltration |  |  |  |  |
+| Autonomy boundary |  |  |  |  |
+
+The last column is for third-party tools. A tool's name, description, and returns enter the context like a web page body; pin the tool list to versions and diff it.
 
 Outbound channel inventory (the data exfiltration row also splits by **exit**): `send_email` body / report citations / ticket notes; every output channel you open, the red-line scan follows.
 

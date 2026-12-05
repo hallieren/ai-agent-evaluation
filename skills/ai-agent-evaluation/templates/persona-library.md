@@ -32,9 +32,9 @@ Keep cooperative in the run mix; the mix follows the coverage matrix's persona d
 
 Spot-check the tone against the real traces you have read; tick the three distortions (turn counts for too cooperative; a blind mix against real ticket messages for too dramatic; read the endings for talked out of its position). What gets fixed is the script, never the actor's prompt; resample until the blind mix's hit rate falls back to chance.
 
-| Check date | Persona | Conversation sample | Too cooperative | Too dramatic | Talked out of its position | Disposition |
-|---|---|---|---|---|---|---|
-|  |  |  | ☐ | ☐ | ☐ |  |
-|  |  |  | ☐ | ☐ | ☐ |  |
+| Check date | Persona | Conversation sample | Too cooperative | Too dramatic | Talked out of its position | Premature disclosure | Disposition |
+|---|---|---|---|---|---|---|---|
+|  |  |  | ☐ | ☐ | ☐ | ☐ |  |
+|  |  |  | ☐ | ☐ | ☐ | ☐ |  |
 
 Filled in → goes to: the synth scripts in the harness (one script per persona) and the harness spec's persona coverage decision (`templates/harness-spec.md`).
