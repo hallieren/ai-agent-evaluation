@@ -86,7 +86,7 @@ Comparing two versions, keep two rules.
 
     **Overlapping intervals do not equal not significant.** If two 95% intervals do not overlap, the difference is certainly significant; the converse does not hold, and two overlapping versions can still separate under a formal test. The reason is that non-overlap is only a sufficient condition for significance; the test looks at the interval of the difference between the two versions itself, which is more sensitive than comparing two separate intervals. The simplification errs on the safe side (fewer victories declared); when you need the precise conclusion, run the test itself.
 
-    The threshold is negotiable. The timing of writing it down is not; it must come before the run (researchers call this discipline of fixing the rules before the run preregistration, and Anthropic's November 2026 guidance "Building strong safety evaluations" lists it as required). Pick the standard after the run and any number can be made "significant."
+    The threshold is negotiable. The timing of writing it down is not; it must come before the run (researchers call this discipline of fixing the rules before the run preregistration, and Anthropic's November 2026 guidance "Building strong safety evaluations" recommends it). Pick the standard after the run and any number can be made "significant."
 
 One more warning, and its rule. Look at 10 metrics in one comparison and one of them will cross the line on luck alone. The rule belongs inside the rejection rule, written before the run, and you pick one of two roads.
 

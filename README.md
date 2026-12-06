@@ -10,7 +10,7 @@ Written for engineers pushing agents toward production, the ones asked "can we s
 
 *Shore & Summit is a synthetic teaching world assembled from common enterprise scenarios; it does not correspond to any real company, and every character in this book is fictional.*
 
-All 16 chapters and the five appendices are live, tagged as [v1.0](https://github.com/hallieren/ai-agent-evaluation/releases/tag/v1.0). Each chapter is paired with an applied essay on the author's Substack: [hallieren.substack.com](https://hallieren.substack.com).
+All 16 chapters and the five appendices are live, tagged as [v1.1](https://github.com/hallieren/ai-agent-evaluation/releases/tag/v1.1). Each chapter is paired with an applied essay on the author's Substack: [hallieren.substack.com](https://hallieren.substack.com).
 
 ## How to read
 

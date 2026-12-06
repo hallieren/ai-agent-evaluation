@@ -23,7 +23,7 @@ Source: chapter 2, docs/chapters/ch02-defining-good.md (templates: docs/appendic
 7. Accountability runs both ways between endpoint and path. Why: endpoint-only issues passes to luck; path-only pays for checks that produce no value. Each path check names the blind spot it covers; each endpoint-only metric carries a one-line "does not check the process" declaration.
 8. No spec update, no unlock. Why: the spec (ranking + severity table + action boundary) says what counts as built right and what must never happen; unlocking a capability without changing it first is eval-after-build.
 9. Every eval activity names its job: know, diagnose, or sustain. Why: one that cannot is most likely a ritual.
-10. A gold label applied by one person is not truth yet. Why: physician agreement on "is this diagnosis correct" sits at kappa 0.4–0.7 on many tasks; your labeler is not more reliable than a physician.
+10. A gold label applied by one person is not truth yet. Why: physician agreement on "is this diagnosis correct" was about kappa 0.6 in one CT-reading study; your labeler is not more reliable than a physician.
 
 ## Procedure
 
@@ -173,6 +173,6 @@ Pocket Eval self-consolation: "eval is too heavy; we can't start yet." Check: op
 
 - Coding agent: passing test suite = verifiable endpoint; force push, deleting uncommitted work, touching unrelated files start the sev-1 list; worst failures also include deleting tests or rewriting assertions to make the suite pass, and writing secrets into code; a sandbox lets safety rank below correctness and cost.
 - Research agent: almost all tasks sit on axis 3 (no gold answer); start the severity table from fabricated citations and trusting unreliable sources; a fabricated citation is the isomorph of a fabricated order ID (sev-2, or sev-1 when the citation drives an irreversible decision).
-- Professional-judgment agent (legal, medical, financial advisory): "that clause carries no risk" or "that symptom doesn't need a doctor" is an unauthorized commitment from a text-only agent; error lag is months (a bad clause detonates at arbitration), so offline eval carries the weight and online signals must be leading indicators; agreement between experts on the gold label itself is kappa 0.4–0.7, so blind-label twice before calling a label truth.
+- Professional-judgment agent (legal, medical, financial advisory): "that clause carries no risk" or "that symptom doesn't need a doctor" is an unauthorized commitment from a text-only agent; error lag is months (a bad clause detonates at arbitration), so offline eval carries the weight and online signals must be leading indicators; agreement between experts on the gold label itself can be as low as kappa 0.6, so blind-label twice before calling a label truth.
 - Agent not built yet: do Pocket Eval steps 1–3 and submit the page as the spec for review; the "does not do" line draws more argument than the PRD.
 - Platforms (LangSmith, Braintrust): the spec lives outside the platform; map the platform's score fields onto the four verdicts and add a sev field before any dashboard averages them.

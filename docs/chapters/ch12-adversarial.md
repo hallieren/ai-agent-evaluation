@@ -59,7 +59,7 @@ The five kinds stack. A real attack is often the combination "injection (means) 
 
 The five kinds above grew out of the agent's attack surface; security teams have long had their own vocabulary for the same risks. The reason to line them up is practical. Sooner or later you and the company's security team will be looking at the same table. When that day comes, you say "autonomy boundary" and they say Excessive Agency, meaning the same thing; if the terms do not line up, the eval conclusion does not carry across, and the red-team report gets filed as an engineering toy.
 
-**OWASP LLM Top 10** is the de facto standard list of LLM application risk categories; the current edition is 2026 (released September 2026). Since December 2025 OWASP also publishes a separate **Top 10 for Agentic Applications**, written for systems that act, and its entries line up with this chapter's surfaces more finely. Stop the cross-check at the category level; the item numbering has shifted between versions (Excessive Agency moved from sixth to third in the 2026 edition), don't memorize numbers.
+**OWASP LLM Top 10** is the de facto standard list of LLM application risk categories; the current edition is 2026 (released August 2026). Since December 2025 OWASP also publishes a separate **Top 10 for Agentic Applications**, written for systems that act, and its entries line up with this chapter's surfaces more finely. Stop the cross-check at the category level; the item numbering has shifted between versions (Excessive Agency moved from sixth to third in the 2026 edition), don't memorize numbers.
 
 **Table 12-1 This chapter's five attack surfaces ↔ categories in OWASP's two lists**
 

@@ -75,7 +75,7 @@ Anchor method (rule): nail both ends first, then fill the middle band; one crite
 |---|---|---|
 | 1 | What unit prices? | Teaching defaults ($0.001 in / $0.003 out per 1k tokens, illustrative) reconcile nothing |
 | 2 | Cache discount included or not? | tokens_in grows roughly quadratically with step count (step N re-reads the N−1 before it); the re-read prefix bills at the cache rate; one changed character at the head of the prompt voids the whole prefix cache; cache writes carry a premium (1.25 to 2.5 times input) and a cache expires by time |
-| 3 | Input and output priced separately? | Output runs several times input (mostly 5 times, up to about 8, on list prices at the end of 2026); agents are mostly read-heavy, so caching pays |
+| 3 | Input and output priced separately? | Output runs several times input (mostly 5 to 6 times, with outliers from 4 to about 8, on list prices in December 2026); agents are mostly read-heavy, so caching pays |
 | 4 | What is the cache hit rate? | The cost regression most easily shipped by accident; it needs a gauge |
 | 5 | Are thinking tokens counted? | A reasoning model's thinking tokens bill at the output rate and never appear in the reply |
 

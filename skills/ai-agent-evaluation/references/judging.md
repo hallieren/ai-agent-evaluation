@@ -173,7 +173,7 @@ Check: (1) every eval round, sample the judge's `pass` cases stratified by sever
 ## Migration notes
 
 - Position on the ladder is set by the task's three axes, not the industry: a coding agent's "tests pass" is an assertion, its "commit message says what changed" is a judge; a research agent lives near the far end, and the citation audit is its floor.
-- Professional-judgment domains (contracts, treatment calls): experts disagree on the criterion itself (clinical kappa 0.4 to 0.7, illustrative); run rubric validation (Procedure 5) before any judge calibration.
+- Professional-judgment domains (contracts, treatment calls): experts disagree on the criterion itself (clinical kappa about 0.6 in one study, illustrative); run rubric validation (Procedure 5) before any judge calibration.
 - Imprisoned data (PHI, privileged records): invert the architecture; the judge runs inside the data boundary, only the verdict record (`verdict, severity, failure_mode`) crosses out, and alignment labels come only from in-boundary experts; verdict sinking decides whether an eval can exist at all (see references/high-stakes.md).
 - Platforms: the ladder is written as scorer configuration; the platform will not enforce "sev-1 never released by a judge alone", your process does.
 - Model swaps are a change tier that triggers judge recalibration (see references/gating-releases.md).

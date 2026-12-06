@@ -95,7 +95,7 @@ Monitoring has to keep up as well. An outside red team of OpenAI's internal agen
 
 [^memory-components]: Anthropic, "The components of agent memory" (November 2026).
 
-[^monitor-gap]: METR, "Red-Teaming OpenAI's Internal Agent Monitoring Systems" (October 2026).
+[^monitor-gap]: METR and Redwood Research, "Red-Teaming OpenAI's Internal Agent Monitoring Systems" (METR, October 2026).
 
 ## The Decision
 

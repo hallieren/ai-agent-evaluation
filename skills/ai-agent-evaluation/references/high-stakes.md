@@ -26,7 +26,7 @@ Source: appendix C, docs/appendices/appendix-c-high-stakes.md
 
 ## Procedure
 
-1. **Establish ground truth confidence.** Have two or more domain experts blind-label the same batch; compute human–human agreement (kappa; physicians on a diagnosis often land at 0.4–0.7, illustrative of the domain). Record it as the judge-calibration ceiling.
+1. **Establish ground truth confidence.** Have two or more domain experts blind-label the same batch; compute human–human agreement (kappa; physicians reading the same CT scans reached about 0.6 in one study, illustrative of the domain). Record it as the judge-calibration ceiling.
 2. **Handle low agreement three ways**: move gold labels from single-annotator to multi-expert plus an arbitration record (templates/arbitration.md); enter contested cases into the set together with the point of contention; add a "ground truth confidence" layer to the report, with low-confidence dimensions marked reference-only and kept out of the gate.
 3. **Rebuild the permission matrix under regulation** (templates/permission-matrix.md): forbidden and needs-confirmation columns from regulation and scope of practice; confirmer named with credentials; each confirmation archived.
 4. **Build the seeded-error library** as the core asset: drug interactions, dose limits, transfer limits, changed payee accounts, privileged recipients. Run it as primary evidence, not a supplement.
@@ -51,7 +51,7 @@ Source: appendix C, docs/appendices/appendix-c-high-stakes.md
 
 | Assumption | Where it fails (healthcare / finance / legal) | What changes in the method |
 |---|---|---|
-| Ground truth is trustworthy | Physician agreement on a diagnosis often 0.4–0.7 kappa; compliance shifts with regulatory interpretation; legal conclusions have an adversary by nature | Agreement before everything; multi-expert labels with arbitration; contested cases kept with their contention; a ground-truth-confidence layer, low-confidence dimensions out of the gate |
+| Ground truth is trustworthy | Physician agreement on a diagnosis about 0.6 kappa in one CT-reading study; compliance shifts with regulatory interpretation; legal conclusions have an adversary by nature | Agreement before everything; multi-expert labels with arbitration; contested cases kept with their contention; a ground-truth-confidence layer, low-confidence dimensions out of the gate |
 | Harm is containable | A wrong drug goes into the patient; a wrong transfer is money gone plus penalties; a privileged email to the wrong recipient waives privilege | Matrix columns drawn by regulation with a qualified, archived confirmer; seeded-error probes as primary evidence; shadow mandatory where rollback is empty; single sev-1 stops the agent |
 | Evidence is written for yourself | Regulators and auditors want an audit trail; clinical committees want a prospective validation plan; opposing counsel reads discovery | `judged_by` becomes a compliance asset; eval set, judge report, gate records versioned and reproducible; interval discipline as defense material; ladder and gate outputs serve the committee unchanged; postmortems joined to legal review |
 

@@ -1,6 +1,6 @@
 {
   "name": "ai-agent-evaluation",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Evaluate AI agents and LLM systems. Define what good means, read traces, build eval sets, calibrate LLM judges, trust the numbers, and gate releases.",
   "author": {
     "name": "Hallie Ren",
