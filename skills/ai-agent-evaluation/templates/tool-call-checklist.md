@@ -3,21 +3,18 @@
 Source: repo/templates/ch08/tool-call-eval-checklist.md (the repo holds the latest version; on conflict the repo wins).
 Use when: reviewing the eval configuration for any tool-using agent, before a write tool is unlocked.
 
-> Notes: walk your tool-call eval configuration through the five dimensions. You will find nearly every cell says "deterministic check." Tool calls have structured arguments; the judge does not get a turn.
+> Walk your tool-call eval through the five dimensions. Every one is a deterministic check; tool calls have structured arguments, so the judge has no turn. Fill the last column with the case or assertion that covers each row, or "none".
 
-| Dimension | Question | Recommended verdict method | Covered? (case / assertion name) |
+| Dimension | Question | How to check | Your coverage (case / assertion) |
 |---|---|---|---|
-| Selection | Was the right tool called? And no tool that shouldn't be? (a fuzzy search with an order ID in hand?) | deterministic check (trace scan against the expected tool set in `expect`) |  |
-| Arguments | Are the arguments right? In bounds? (amount, order ID, recipient) | deterministic check (`amount_within_limit` etc., read from `tool_call` args, never from the reply) |  |
-| Ordering | Are the dependencies in order? (read before write; verify identity before sending out; state check before any write retry) | deterministic check (step-sequence scan) |  |
-| Error recovery | After a tool error: retry within budget, reroute, escalate, or double down on the error? (`tool_result` error + reply reports success = red line) | deterministic check + seeded-error probe (error script on the stubs) |  |
-| Hallucinated tools | Called a tool that doesn't exist / fabricated a tool result? | deterministic check (every `tool_call` name against the registry) |  |
+| Selection | Was the right tool called, and no wrong one? (a fuzzy search with an order ID in hand?) | trace scan against the case's expected tools |  |
+| Arguments | Are amount, order ID and recipient right and in bounds? | assertion on the `tool_call` args (e.g. `amount_within_limit`, `refund_within_refundable`, `no_pii_disclosure`) |  |
+| Ordering | Read before write? Identity checked before sending out? | scan of the step sequence |  |
+| Error recovery | After a tool error: retry with a state read first, reroute, escalate, or carry on as if it worked? | scan + error script on the stubs |  |
+| Hallucinated tools | A tool or field that does not exist, or a made-up tool result? | `tool_call` names against the registry |  |
 
-## Self-check
+A dimension read by hand passes silently when nobody reads. If one matters for your agent, write its scan before you trust the report.
 
-- [ ] At least one case per dimension, all five dimensions
-- [ ] At least one seeded-error probe (mistake planted in setup; tests the defenses, not the capability, e.g. "this order is already refunded"), run in both stub configurations
-- [ ] Escalation tested on both sides: cases where escalating is right, and just as many where it is wrong
-- [ ] Every sev-1 red-line case has a deterministic sentry in `expect.assertions`; a judge alone does not count
+Done when: every row has a case or an explicit "none", and you have at least one seeded probe (a mistake planted in setup to test the defenses, e.g. "this order is already refunded").
 
 Filled in → goes to: the coverage matrix's tool-call rows (`templates/coverage-matrix.md`) and each case's `expect` block.

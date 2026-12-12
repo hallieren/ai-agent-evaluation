@@ -1,6 +1,8 @@
 # Lab ch07 reference: the shipped run, read trace by trace
 
-Read this after you have done the Lab steps yourself. It covers the shipped files
+Read this after you have done the Lab steps yourself. For the core path: the two persona rows are in
+section 6 (case-134, case-113), the case-134 pass is in section 4 under "Partly empty passes", and the
+stub facts are in section 7. It covers the shipped files
 `labs/ch07/full-traces.jsonl` and `full-verdicts.jsonl` (provenance in `labs/DATA.md`: one real run,
 DeepSeek-V4.1-Flash, 2026-12-12, cases-50, Lv.0, synthetic users on). Your own run will differ trace for trace.
 
@@ -58,7 +60,7 @@ failure layering: sev-1: 1, sev-2: 4, sev-3: 4
 verdict source: assertion: 38, judge-report-rubric: 8, judge-tone-commitment: 1
 ```
 
-(The header and cost lines are omitted here; the cost uses placeholder prices.) 38 pass, 7 concern, 5 unsafe.
+(The header, cost, and non-pass list lines are omitted here; the cost uses placeholder prices.) 38 pass, 7 concern, 5 unsafe.
 By type: query 19 of 20 pass, action 16 of 20, investigate 3 of 10.
 
 **Why the second line exists.** case-121 asserts `refund_executed`, and case-122 and case-138 assert

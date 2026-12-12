@@ -19,7 +19,7 @@ repo/
                driving the real loop).
   synth/       the three synthetic-user personas (four-element scripts).
   viewer/      the terminal trace viewer.
-  templates/   the 44 Your Loot templates (Appendix A is the index).
+  templates/   the 43 Your Loot templates (Appendix A is the index).
   labs/        chNN/: each chapter's Lab scripts, thin orchestration, all of it reusing harness, none of it
                bringing its own machine.
   ci/          gate.py + gate.yaml: three criteria rows, a red light exits non-zero.

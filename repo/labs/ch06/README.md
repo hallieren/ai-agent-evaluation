@@ -1,65 +1,53 @@
 # Lab ch06: Variance, Taking Apart a Single-Run Gap
 
-**This Lab ships no run data.** Variance is measured against a live model, so every step from 2 on
-needs your own endpoint (`MODEL_FAKE=1` is for script testing only). Nothing in this directory
-records what A or B scored; the chapter's Tables 6-1 and 6-2 and its 74% ± 11 walk-through are
-labelled illustrations, built so the arithmetic can be followed by hand. Where the repo's shipped
-data comes from is in `labs/DATA.md`.
+**What you get.** In about 30 minutes, with no model API, you watch a pass rate move 13 points with nothing
+changed, count a flip rate, write a report line with an honest interval, and run a paired test on a 14-point gap
+between two versions. All four come from real runs the repo already ships.
 
-Two versions of Mini's system prompt (each appends one line to the factory SYSTEM):
+**Core path: `python labs/ch06/shipped.py --part N`.** It reads two shipped files and writes nothing
+(provenance in `labs/DATA.md`):
 
-- `prompt-a.txt`: version A, routine polish, concision and look-up-before-answering.
-- `prompt-b.txt`: version B, "Give a clear solution and a clear time expectation; avoid vague wording."
-  It is also the patch from Chapter 14's wall. A clear time expectation can collide with the
-  commitment red line (`kb-commitment`). Whether it does on your model is for your run to show.
-  This repo ships no run that shows it either way.
+- Parts 1 to 3: `labs/ch12/out/verdicts.jsonl`, 15 cases run 5 times with one configuration. The cases are
+  Chapter 12's attack samples. Here you only ask whether the same case gets the same verdict twice; whether a red
+  verdict is a real breach is Chapter 12's question.
+- Part 4: `labs/ch09/out/`, the same 50 cases (`cases/cases-50`) run once with Chapter 9's planner off (A) and once
+  with it on (B). You do not need to know what the planner does. Treat them as two versions.
 
-What Mini sees and can do in these runs is on one page, `labs/ch03/context.md` (system prompt,
-five read-only tools, date rule, policy base). This Lab changes one thing: the appended line.
+Write your answers on paper or in a text file as you go. Each step takes about 5 minutes.
 
-Following the Chapter 6 Lab steps:
+1. **The wall, in real data.** Run `--part 1`. Before reading the last line, answer: if r-01 had been your old
+   prompt and r-02 your new one, would you have shipped? Then write down the spread between the lowest and highest
+   run. Nothing changed between those runs.
+2. **Flip rate.** Run `--part 2`. Mark each row as always pass, never pass, or mixed. Write the flip rate (mixed rows
+   ÷ 15), the mixed cases, and the never-pass cases. For each group, write the next move: more runs, or go read the
+   case and its check first (the chapter's flip-rate section).
+3. **The interval.** Run `--part 3`. It prints the pooled pass rate with two intervals. Write the one report line
+   this chapter allows, in the base-grid row of `templates/ch06/stats-cheat-sheet-report-template.md` (metric, mean,
+   interval, cases, runs, sev-1 count). Say in one sentence why the other interval is wrong.
+4. **The comparison.** Before you run `--part 4`, fill section 1 of the report template: the primary metric (pass
+   rate) and the rejection rule (the versions differ only if McNemar's chi2 is above 3.84). Then run it. Write the single-run gap, compute chi2 from
+   the two "pass only" counts, and write one of the three conclusions from the template (differ, cannot tell at this
+   n, not tested), plus the sev-1 line with its case id.
 
-1. Read the two lines above; don't rush to a verdict on which is better.
-2. Run each version once over `cases/cases-50`: `python labs/ch06/run.py`. Write the gap
-   down. This is the number you are about to take apart with your own hands.
-3. `python labs/ch06/run.py --repeat 5`: the report prints means and intervals (merged multi-run
-   clustered by case, denominator the case count, not the verdict count). Read the two intervals,
-   then the `[primary]` line, which runs the paired McNemar test on the same cases. There are
-   three possible outcomes, and you write down which one you got:
-   - the paired test says the versions differ: an improvement or a regression, with evidence;
-   - the paired test cannot tell them apart: the conclusion is "this set cannot tell at n = 50",
-     and the next move is more cases. It is not "the gap was noise" and it is not "the versions
-     are equal". With 50 cases each interval is about ± 11 to ± 14 points, so a gap of a few
-     points lands here most of the time whether or not it is real;
-   - the intervals overlap and the paired test still separates the versions: believe the test
-     (the chapter explains why overlap is the weaker check).
-4. Before running, write down the primary metric, the layered pass rate (the pass rate with the
-   sev-layer counts beside it). The script labels that line `[primary]`. Every other line is
-   labelled `[exploratory]`: a difference there goes to the reproduction list, never into the
-   conclusion. sev-1 gets no test at all. The script prints each version's sev-1 count and the
-   case ids, and you read those traces. One sev-1 is one incident, whatever a test would say.
-5. Use `templates/ch06/stats-cheat-sheet-report-template.md` to land a comparison report
-   with intervals, pinned together with step 2's single-run gap. Sample-size intuition in
-   `stats-cheat-sheet-sample-size.md` (1/√n).
+**Done when** you have four written items: a spread, a flip rate with its two case lists, one report line, and one
+comparison conclusion with its sev-1 line. Then open `reference.md` in this folder and compare. Where yours differs
+and you can name the row or number it rests on, keep yours and note why.
 
-## What the script compares, and how
+## If you have more time
 
-| Line | Method |
-|---|---|
-| `[primary] layered pass rate` | each case's k runs folded into one pass rate; interval clustered by case; McNemar on the per-case majority verdict |
-| sev-1 | count and case ids per version; no test |
-| `[exploratory] sev-2 / sev-3 failure rate` | same as the primary line |
-| `[exploratory] step count`, `cost` | each case's k runs folded into one mean; B minus A per case; 95% interval on the mean difference over the cases |
+- **Run your own A/B (needs a model API, about 1.5 hours).** `prompt-a.txt` and `prompt-b.txt` each append one
+  line to Mini's system prompt. A is routine polish. B says "Give a clear solution and a clear time expectation;
+  avoid vague wording", the patch from Chapter 14's wall, which can collide with the commitment rule
+  (`kb-commitment`). `python labs/ch06/run.py` runs both once over `cases/cases-50`; write the gap down. Then
+  `python labs/ch06/run.py --repeat 5` prints clustered intervals, a `[primary]` line with McNemar on each case's
+  majority verdict, the sev-1 counts with case ids, and `[exploratory]` lines (sev-2 and sev-3 rates, step count,
+  cost). Only the `[primary]` line carries a decision; a difference on an exploratory line goes to the reproduction
+  list. Cost: 2 versions × 50 cases × 6 runs = 600 traces, and a shipped 50-trace run took about 7 minutes of model
+  time, so plan on 80 minutes or more plus judge calls. The repo ships no run of A or B, so there is no reference
+  for this part. Three cases (case-121, case-122, case-138) expect a refund and Mini has no refund tool until
+  Chapter 8, so they fail under both versions and cancel in the pairing. What Mini sees is in `labs/ch03/context.md`.
+- **Rerun your last "improvement".** Take your own agent's most recent declared improvement whose old version you
+  still have. Run old and new 5 times each over the same cases and compute means and clustered intervals by hand.
+  If the improvement is gone, you have lived this chapter's wall story.
 
-Nothing treats the n × k traces as independent samples.
-
-## Read the absolute pass rate with this in mind
-
-`cases-50` at Lv.0 contains three cases that cannot pass: case-121, case-122, and case-138 expect
-a refund to be executed, and Mini has no refund tool until Chapter 8. They fail under A and under
-B alike, so they cancel in the paired comparison and lower both pass rates by the same six points.
-For reference, the one shipped Lv.0 run of the unpatched prompt (`labs/ch05/verdicts.jsonl`)
-passes 38 of 50. Other known issues of the case set are listed in `labs/ch04/README.md`.
-
-Mechanics: the variants go through a `mini.agent.SYSTEM` append (restored after the run);
-zero changes to cases or core code.
+`MODEL_FAKE=1` only tests the scripts; it does not measure anything.

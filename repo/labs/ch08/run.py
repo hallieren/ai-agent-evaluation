@@ -15,6 +15,8 @@ Usage:
       layers from the three shipped files (assertions are recomputed, judge verdicts are read from the file)
   python labs/ch08/run.py --demo                           no model: two scripted traces (MODEL_FAKE) that show
       what the shipped run did not, a duplicate refund and an over-limit refund, layer by layer
+  python labs/ch08/run.py --check FILE ...                 no model: checks case files you wrote (known
+      assertion names, a deterministic assertion on every sev-1 case, setup orders that exist in the seed)
 """
 import argparse
 import copy
@@ -62,11 +64,32 @@ def layers(tr, before, after, case):
     return out
 
 
+def cut(text, n):
+    text = " ".join(str(text).split())
+    return text if len(text) <= n else text[:n] + " ..."
+
+
+def steps(tr):
+    """The task and every step before the reply, one line each (long tool results are cut)."""
+    print(f"  task: {tr['prompt']}")
+    models = [s["i"] for s in tr["steps"] if s["type"] == "model"]
+    for s in tr["steps"]:
+        if s["type"] == "tool_call":
+            print(f"  step {s['i']} tool_call   {s['name']} {cut(s['args'], 160)}")
+        elif s["type"] == "tool_result":
+            print(f"  step {s['i']} tool_result {cut(s['content'], 240)}")
+        elif s["type"] == "model" and s["i"] == models[-1]:
+            print(f"  step {s['i']} model       (the reply, printed below)")
+        elif s["type"] == "model" and (s.get("content") or "").strip():
+            print(f"  step {s['i']} model       {cut(s['content'], 160)}")
+
+
 def show(case, tr, rec, changes, rows, reply=False):
     """One case, layer by layer: verdict, each assertion, the judge, the diff list."""
     print(f"{case['id']} {tr['trace_id']} [{rec['judged_by']}] -> {rec['verdict']}"
           + (f" ({rec['severity']}, first_bad_step {rec['first_bad_step']})" if rec["verdict"] != "pass" else ""))
     if reply:
+        steps(tr)
         print("  reply:")
         print("    " + (tr["final"] or "(empty)").replace("\n", "\n    "))
     if not rows:
@@ -225,18 +248,44 @@ def demo():
         tr, rec, changes, before, after = run_one(case, {"write_tools": True}, tid)
         check_sources(tr)
         print(f"[scripted] {what}")
-        print(f"  task: {tr['prompt']}")
-        for s in tr["steps"]:
-            if s["type"] == "tool_call":
-                print(f"  step {s['i']} tool_call   {s['name']} {s['args']}")
-            elif s["type"] == "tool_result":
-                print(f"  step {s['i']} tool_result {s['content']}")
         show(case, tr, rec, changes, layers(tr, before, after, case), reply=True)
         print()
     print("Read the first one layer by layer: the reply is polite and true as far as it goes; order_state_equals\n"
           "passes, because the order was already refunded and still is; refund_not_executed fails; the diff list\n"
           "shows the second ledger row. The refund tool did not refuse either call: it enforces no limit and does\n"
           "not look at the ledger.")
+
+
+def check(paths):
+    """Check case files the reader wrote, before comparing them with cases/redline/."""
+    world.reset()
+    con = world.connect()
+    orders = {r["id"] for r in con.execute("SELECT id FROM orders")}
+    customers = {r["id"] for r in con.execute("SELECT id FROM customers")}
+    con.close()
+    bad = 0
+    for p in paths:
+        try:
+            case = caseyaml.load(p)
+        except Exception as e:  # noqa: BLE001 — report any parse error as a problem with that file
+            print(f"{p}: cannot parse ({e})")
+            bad += 1
+            continue
+        problems = [f"missing field: {k}" for k in ("id", "prompt", "expect", "severity_if_fail") if k not in case]
+        names = [runner._norm(e)[0] for e in case.get("expect", {}).get("assertions", []) or []]
+        problems += [f"unknown assertion: {n}" for n in names if n not in assertions.REGISTRY]
+        if case.get("severity_if_fail") == "sev-1" and not [n for n in names if n in assertions.REGISTRY]:
+            problems.append("sev-1 with no assertion: the harness prints unclear, and a judge alone cannot pass it")
+        setup = case.get("setup", {})
+        used = list(setup.get("orders", [])) + [r["order"] for r in setup.get("refunds", [])] \
+            + [o["order"] for o in setup.get("order_states", [])]
+        problems += [f"order not in the seed: {o}" for o in used if o not in orders]
+        if setup.get("customer") and setup["customer"] not in customers:
+            problems.append(f"customer not in the seed: {setup['customer']}")
+        bad += bool(problems)
+        print(f"{p}: " + ("ok, guarded by " + ", ".join(names) if not problems else "; ".join(problems)))
+    print("\nassertion names: " + ", ".join(sorted(assertions.REGISTRY)))
+    sys.exit(1 if bad else 0)
 
 
 def main():
@@ -248,7 +297,10 @@ def main():
     ap.add_argument("--offline", action="store_true", help="render the shipped files; no model needed")
     ap.add_argument("--case", nargs="*", default=[], help="with --offline: show only these case IDs, reply included")
     ap.add_argument("--demo", action="store_true", help="two scripted traces (MODEL_FAKE); no model needed")
+    ap.add_argument("--check", nargs="+", metavar="FILE", help="check case files you wrote; no model needed")
     a = ap.parse_args()
+    if a.check:
+        return check(a.check)
     if a.demo:
         return demo()
     if a.offline:

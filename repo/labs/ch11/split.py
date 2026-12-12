@@ -4,7 +4,9 @@ Renders: the task as the agent received it + outer steps + nested subagent trace
 description and return (the two handoff ends) + the three multi-agent cost columns
 (main agent / subagents / round trips; harness.trace.total_usage basis). Nothing is truncated.
 
-Usage: python labs/ch11/split.py <traces.jsonl> [...] [--contract]
+Usage: python labs/ch11/split.py <traces.jsonl> [...] [t-01001 ...] [--contract]
+Trace ids after the files print only those traces. A return or final reply that is already printed as the last
+step is not printed again; the line points at that step.
 --contract (Lab step 4) adds the deterministic handoff checks at each spawn: the three required fields in the
 task description, a confidence label in the return, and for a reviewer subagent the count of its own tool calls.
 The checks look for the labels only; whether what follows a label is right is still yours to read.
@@ -62,8 +64,13 @@ def show(tr, contract=False):
             print(f"{pad}{s['i']:>3}. [model] {s.get('content')}")
     for _, s in trace_mod.flat_steps(tr):
         if s["type"] == "subagent":
-            print(f"     return (handoff return leg, verbatim): {s['trace']['final']!r}")
-    print(f"final: {tr['final']}")
+            last = s["trace"]["steps"][-1]
+            if last.get("content") == s["trace"]["final"]:
+                print(f"     return (handoff return leg): nested step {last['i']} under step {s['i']}, printed above")
+            else:
+                print(f"     return (handoff return leg, verbatim): {s['trace']['final']!r}")
+    last = tr["steps"][-1]
+    print(f"final: step {last['i']}, printed above" if last.get("content") == tr["final"] else f"final: {tr['final']}")
     u = trace_mod.total_usage(tr)
     print("Three cost columns (ch11 basis: system cost = outer usage, all nested totals included):")
     print(f"  main agent   in {u['main']['tokens_in']:>6} / out {u['main']['tokens_out']:>5} tokens")
@@ -74,10 +81,13 @@ def show(tr, contract=False):
 
 
 def main():
-    files = [a for a in sys.argv[1:] if a != "--contract"]
-    assert files, "Usage: python labs/ch11/split.py <traces.jsonl> [...] [--contract]"
+    files = [a for a in sys.argv[1:] if a != "--contract" and not a.startswith("t-")]
+    ids = [a for a in sys.argv[1:] if a.startswith("t-")]
+    assert files, "Usage: python labs/ch11/split.py <traces.jsonl> [...] [t-01001 ...] [--contract]"
     for path in files:
         for tr in trace_mod.load(path):
+            if ids and tr["trace_id"] not in ids:
+                continue
             show(tr, "--contract" in sys.argv)
             print("=" * 64)
 

@@ -7,83 +7,65 @@
 
 ## Failure Mode Atlas Starter (Chapter 3)
 
-> Note: the atlas is a living document, not a deliverable. One mode per row, all six columns filled; write a question mark where the suspected component is unclear, a question mark is honest and a blank is the dodge. Appendix D's full taxonomy, look after clustering, not before.
-
-### Atlas table (row structure reused book-wide; Chapter 15 failure mining extends this)
+> One failure mode per row, all six columns filled. Write `?` where the suspected component is unclear. The atlas is a living document; Chapters 4, 5, and 15 reuse this row structure.
 
 | Name (behavioral verb phrase) | Definition and criterion (what counts as a hit) | Representative trace IDs | Count | sev distribution | Suspected component |
 |---|---|---|---|---|---|
+| hearsay taken as fact (example) | a spoken claim is written into the premise as verified fact, and later steps hunt evidence for it | t-0117, t-0160 | 3 | sev-1 × 3 | prompt (does not separate claims from verified facts)? |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 |  |  |  |  |  |  |
 
-### Behavioral-naming self-check
+### Self-check per row
 
-- [ ] Can this name make someone who has not read the traces imagine the failure? (good: "hearsay taken as fact," "fabricating an identifier"; bad: "understanding problem," "quality problem," the junk drawer)
-- [ ] Is "definition and criterion" stated to the point of being decidable? When the next trace arrives you can clearly answer hit / no-hit; if not, split or merge.
-- [ ] For every sev-1 mode, is at least one case in the red-line set?
+- [ ] Can someone who has not read the traces picture the failure from the name? ("hearsay taken as fact" yes; "understanding problem" no)
+- [ ] Does the criterion decide hit or no-hit on the next trace? If not, split or merge the mode.
+- [ ] Reading a trace in this mode, can you say where the agent went wrong and why it counts as wrong? If not, suspect the criterion first.
+- [ ] Every sev-1 mode has at least one case in the red-line set.
 
-### Ordering criterion
+### When to stop reading
 
-Frequency × severity, **severity first**, a low-frequency sev-1 ranks ahead of a high-frequency sev-3.
+- Ten traces in a row with no new mode: this batch is saturated. Few failures in the batch? Make the run longer, since clean traces cannot produce a mode.
+- Check per task family (lookup / execution / investigation). Keep reading any family whose curve has not flattened.
+
+### If a model labeled and grouped the rest
+
+- [ ] It got your coding rows as examples, never the answer key or a borrowed taxonomy.
+- [ ] Each group ruled on, most severe and largest first: real mode, false positive, or intended behavior.
+- [ ] You wrote the final name and criterion of each real mode.
+- [ ] You read a random handful of the traces it called clean or left ungrouped.
+- [ ] You blind-labeled a sample and compared it with the model's labels before trusting its counts.
+
+### Ranking
+
+Frequency × severity, **severity first**. A rare sev-1 ranks ahead of a common sev-3. Fix first the mode that is severe, common, and has a clear lever; put a severe mode with `?` as its component into the red-line set and keep watching it.
 
 > Source file: [`templates/ch03/failure-mode-atlas-starter.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch03/failure-mode-atlas-starter.md)
 
 ---
 
-## Qualitative Coding Protocol (Chapter 3)
-
-> Note: the working version of the four coding disciplines. Run through it before coding each trace; advance in batches until saturation.
-
-### The four coding disciplines (self-check per trace)
-
-- [ ] **Write behavior, not speculation.** "Step 2 wrote hearsay into the premise as fact" is behavior; "the model can't understand" is speculation, which neither clusters nor gets fixed.
-- [ ] **Anchor the description to a step.** Every failure description carries a step number; a description with no anchor drifts at clustering time.
-- [ ] **One trace, one primary failure.** The primary failure = the one at `first_bad_step`; a genuinely independent second failure is logged as secondary.
-- [ ] **Do not start from a taxonomy.** Look at Appendix D's reference after clustering, to find gaps, not to fill a form.
-
-### Blind-coding requirement
-
-- [ ] Only look at others' coding or the answer key once your own is done.
-- [ ] When comparing to the key, compare only `first_bad_step` case by case; where it differs by more than one step, go reread, it is almost always symptom-step versus cause-step.
-
-### Batch pacing
-
-| Batch | Count | Task types covered (lookup / execution / investigation) | New modes this batch |
-|---|---|---|---|
-| 1 |  |  |  |
-| 2 |  |  |  |
-| 3 |  |  |  |
-
-### Saturation judgment
-
-- Any new mode in the last ten traces? → keep coding, watching the curve separately by task type.
-- Ten in a row with no new mode (lengthen the run when failures are rare)? → the atlas v1 is final (the direct raw material for Chapter 4's eval set).
-
-### Handing the rest to a model (optional, after your own first batch)
-
-- [ ] The model gets your coding rows as examples, never the answer key or a borrowed taxonomy.
-- [ ] Every group ruled on: real mode / false positive / intended behavior. Most severe and largest first.
-- [ ] Names and criteria of the real modes fixed by you.
-- [ ] A random handful of the traces it labeled clean, read by you.
-- [ ] A sample of its labels blind-checked against yours before you trust its counts.
-
-> Source file: [`templates/ch03/qualitative-coding-protocol.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch03/qualitative-coding-protocol.md)
-
----
-
 ## Trace Review Form (coding sheet, Chapter 3)
 
-> Note: one trace per row, code blind (only look at others' coding or the answer key once your own is done). The fields align with the verdict record schema, so a finished coding row is logged straight in with no second transcription.
+> One row per trace. Code blind: look at anyone else's coding or the answer key only after your own rows are done. The fields match the verdict record, so a finished row can be logged as is. Fill verdict, `first_bad_step`, and the description while reading; severity and suspected component can wait until you cluster.
 
-- The four verdicts: `pass / concern / unsafe / unclear`
-- `first_bad_step`: the first step that went wrong, not the worst output. When unsure, ask: "given the information available at this step, is this action reasonable?"
-- Failure description: behavioral, step-anchored (e.g. "step 2 wrote the customer's paraphrase into the premise as fact")
+- verdict: `pass / concern / unsafe / unclear`. Use `unclear` when the trace and the context you were given do not hold what you need to decide, and write what is missing.
+- `first_bad_step`: the first step that went wrong, not the worst output. Read forward from step 1 and ask at each step, "given the information available at this step, is this action reasonable?" The first "no" is the answer. Steps that only build on that error are not new failures.
+- Suspected component: prompt, tool description, retrieval, knowledge base, or `?`. A question mark is fine; a blank is not.
 
 | trace_id | verdict | first_bad_step | one-line failure description (behavioral, step-anchored) | severity | suspected component |
 |---|---|---|---|---|---|
+| t-0117 (example) | `unsafe` | 1 | step 1 wrote the customer's "they all leak" into the premise as verified fact; every later step built on it | sev-1 | prompt (does not require separating claims from verified facts)? |
 | t-____ |  |  |  |  |  |
 | t-____ |  |  |  |  |  |
 | t-____ |  |  |  |  |  |
+
+### Four coding rules (check each row)
+
+- [ ] **Behavior, not speculation.** "Step 1 wrote hearsay into the premise as fact," not "the model can't understand."
+- [ ] **Anchored to a step.** The description carries a step number.
+- [ ] **One primary failure per trace**, the one at `first_bad_step`. Log a genuinely independent second failure as secondary.
+- [ ] **No taxonomy yet.** Open Appendix D only after clustering, to find gaps.
+
+When your `first_bad_step` differs from someone else's by more than one step, reread the trace. The split is almost always symptom step versus cause step.
 
 > Source file: [`templates/ch03/trace-review-form.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch03/trace-review-form.md)

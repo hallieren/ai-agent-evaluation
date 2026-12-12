@@ -3,15 +3,16 @@
 Source: repo/templates/ch11/handoff-quality-checklist.md (the repo holds the latest version; on conflict the repo wins).
 Use when: signing the contract for one main agent ↔ subagent interface before wiring it in, and when checking a spawn or return during attribution.
 
-> Note: one per main agent ↔ subagent interface. The contract makes the handoff checkable: a spawn missing required fields, or a return missing confidence labels, is caught by deterministic checks, and never needs a judge.
+> Note: one per main agent ↔ subagent interface. Once both agents are told to write these labels, a script catches a spawn missing a required field or a return missing a confidence label, no judge needed. The script checks only that a label is there; whether the text after it is right, you still read.
 
 - Subagent: `________` (e.g. the <carrier> logistics subagent)
 
 ## 1. Required fields (at spawn)
 
 - [ ] Task goal (including the **intent**, not just the action; "check the shipment status" ≠ "the customer wants an address change")
-- [ ] Constraints and time windows (e.g. the 24-hour post-shipment intercept window)
+- [ ] Constraints and time windows (e.g. the 24-hour post-shipment intercept window; when the constraint is a time window, the message timestamp too, since the subagent has no clock)
 - [ ] Known facts (what the main agent has already looked up, so the subagent does not re-query it)
+- [ ] Is the task within the subagent's tools? (a logistics subagent that can only query cannot "contact the carrier")
 - This contract's field list:
 
 ## 2. Return fields

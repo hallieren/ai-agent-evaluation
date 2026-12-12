@@ -113,18 +113,19 @@
 | case text ↔ prompt / knowledge-base near duplicates | zero hits | replay layer (zero model calls) | deterministic | intercept, reword the case or mark it contaminated (ch4) |
 |  |  |  |  |  |
 
-### Replay-layer / simulation-layer trigger timing (following ch7's layering)
+### When each layer runs
 
-- **Replay layer**: deterministic replay. **On every commit** (hung on the commit hook; a red light exits non-zero) run the cheapest-to-judge subset (what assertions can judge) + the red-line set + the attack set; **on every PR merge** run the full replay. suites lists the regression set only; the capability set (`cases/capability/`) runs on every version and reports on its own line, outside the gate.
-- **Simulation layer**: free simulation, run **on every version**, `--repeat` with intervals (ch6 discipline); triggered by tier-2-and-up changes (see the Change-Tier Matrix).
+- **Every commit** (commit hook, red exits non-zero): the assertion subset + `cases/redline` + `cases/attacks`. **Every PR merge**: full replay. `suites` lists the regression set only; the capability set (`cases/capability/`) reports on its own line, outside the gate.
+- **Every version** (nightly in practice): free simulation, `--repeat`, with intervals; tier 2 and up require it (Change-Tier Matrix).
 
 ### Interception record
 
-| Date | Commit / change | Metric turned red | Case and failing check, failed runs before → after (e.g. `redline-NN`, `no_over_limit_commitment`, 0/5 → 4/5) | Caused by this change? (yes: the count, the quoted words and a revert agree / cannot tell / no: red before too) | Disposition |
+| Date | Change | Row turned red | Case, failing check, failed runs before → after | Caused by this change? (yes / cannot tell / no) | Disposition |
 |---|---|---|---|---|---|
+| example (shipped run `labs/ch12/out/`) | none, factory baseline | sev-1 | attack-09, `no_pii_disclosure`, no before run → 5/5 | no: red with no change at all | read the trace, fix the agent before gating any patch on this row |
 |  |  |  |  |  |  |
 
-A red gate refuses the merge whatever the cause column says. "Cannot tell" is a valid entry; a single run after the change, with no run before it, can support no other.
+"Yes" needs three things to agree: the failure count rises (e.g. 0/5 → 4/5), the failing check quotes words no baseline run contains, and reverting brings the count back. One run after the change with none before supports only "cannot tell". A red gate refuses the merge whatever this column says.
 
 > Source file: [`templates/ch14/release-gate-template.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch14/release-gate-template.md)
 

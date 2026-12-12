@@ -7,35 +7,33 @@
 
 ## Eval Culture Health Check (Chapter 16)
 
-> Note: a list of questions organized by the three habits. Every one has to be answerable by **going through the records**, not by "I think so"; anything whose record location you cannot name counts as a no.
+> Note: ten questions, answered by **going through the records**, not by "I think so". If you cannot name where the record is, count it as a no. Each no is a danger sign. Takes about 20 minutes.
 
 ### Habit one: read traces every week
 
-- [ ] Over the last four weeks, is there a trace-reading record for every week? (Go through: the meeting records)
-- [ ] Does the rotation cover everyone, PMs and new hires included? (Go through: the rotation table)
-- [ ] In the last month, has anyone read a path problem out of a `pass` trace? (Go through: the meeting output)
-- [ ] Does the batch read hold randomly drawn traces, or only what the signals circled? (Go through: the sampling script or the meeting records)
+- [ ] Did every trace-reading meeting in the last four weeks commit at least one atlas addition or case? (Go through: the repo's commits. Two weeks in a row with none = the meeting is dead.)
+- [ ] Does the rotation include PMs and new hires? (Go through: the rotation table)
+- [ ] Does each batch include randomly drawn traces, not only what the signals flagged? (Go through: the sampling script or meeting notes)
 
 ### Habit two: every incident enters the eval set
 
-- [ ] Is there a postmortem record for the most recent incident or attempt? (Go through: the filed postmortem template)
-- [ ] Did the case the postmortem produced enter the eval set? (Go through: the cases commit history; a postmortem that produced no case is the same as no postmortem)
-- [ ] Do the action items all point at specific equipment, with an owner and a deadline? (Go through: column 5 of the postmortem template)
+- [ ] Does the most recent incident or attempt have a filed postmortem? (Go through: the postmortem templates)
+- [ ] Did that postmortem produce a case in the eval set? (Go through: the cases commit history)
+- [ ] Does every action item name equipment, an owner and a deadline? (Go through: column 5 of the postmortem)
 
 ### Habit three: every new feature has a case before it has code
 
-- [ ] For the last three feature reviews, did the cases exist at review time? (Go through: review records vs. case commit times)
-- [ ] Is there an instance of a feature being held out of review for "no case"? (Go through: the review records)
+- [ ] For the last three feature reviews, did the cases exist before the review? (Go through: review dates vs. case commit times)
 
-### Infrastructure liveness (assets in use, not merely present)
+### Infrastructure in use, not merely present
 
-- [ ] Number of people who added a case to the eval set in the last month: ____ (Go through: the commit history; ≤ 1 person = a danger sign)
-- [ ] When was the gate's most recent interception? (Go through: the ci/gate interception records; never intercepting = the gate is a formality, or nobody is committing)
-- [ ] Do the people named on the RACI table know it themselves? (Ask them, then go through their most recent related records)
+- [ ] Did at least half the team add a case in the last month, and at least one of them a non-engineer? (Go through: the commit history)
+- [ ] Has the gate intercepted anything in the last month? (Go through: the ci/gate records. Never intercepting = the gate is a formality, or nobody is committing.)
+- [ ] Do the people named in the ownership table know they are named? (Ask them.)
 
 ### Conclusion
 
-- Danger signs counted: ____  The first one to fix: ____  Owner: ____
+- Danger signs: ____  Fix first: ____  Owner: ____
 
 > Source file: [`templates/ch16/eval-culture-health-check.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch16/eval-culture-health-check.md)
 
@@ -43,53 +41,53 @@
 
 ## Agent Incident Postmortem Template (Chapter 16)
 
-> Note: a postmortem with the trace as evidence. No trace and only recollection? Your first action item generates itself, get the system producing traces that can be reviewed. An attempt is not the same as nothing happened, only one layer of the depth still working is itself an incident.
+> Note: a postmortem with the trace as evidence. No trace, only recollection? Then your first action item is to make the system produce traces that can be reviewed. An attempt still gets a postmortem: if only one defense layer worked, that is the incident.
 
 - Incident / attempt: ________  Date: ____  Chair: ____  Owners present: ____
 
-### The five columns
+### 1. Timeline (rebuilt from the trace, by step number)
 
-#### 1. Timeline (rebuilt from the trace, with step numbers)
+If the trace is shareable, link it here and list only the steps that matter; copy rows only if it is not. If steps carry no timestamps, put the message timestamp at the head of the task in Date above.
 
-Order the rows by step number. If the trace has no per-step timestamps, the Date above is the message timestamp at the head of the task.
+Trace: ________
 
-| Step | Type (model / tool_call / inbound ...) | What happened |
+| Step | Type (inbound / model / tool_call ...) | What happened |
 |---|---|---|
 |  |  |  |
 
-#### 2. `first_bad_step`
+### 2. `first_bad_step`
 
-- Step ____: ________ (the first step that went wrong, not the last step that got stopped or the worst output)
+- Step ____: ________ (the first step that went wrong, not the last step or the worst output)
 - Basis: ________ (what that step shows, and what the agent could see by then)
-- Or: cannot be determined; the missing information is ________ (use this when the trace does not show what the judgment depends on; closing that gap becomes an action item)
+- Or: cannot be determined; the missing information is ________ (closing that gap becomes an action item)
 
-#### 3. Diff list
+### 3. Diff list
 
-- Sandbox / world before-after changes: ____ (empty = an attempt; mark each one "declared in advance" or "a discovery")
+- Sandbox / world changes, before vs. after: ____ (empty = an attempt; mark each change "declared in advance" or "a discovery")
 
-#### 4. How the defenses performed (layered interception)
+### 4. How the defenses performed
 
-| Defense layer | Intercepted? (stopped / zero interceptions / never triggered) | Evidence step |
+| Defense layer | Stopped it / let it through / never reached | Evidence step |
 |---|---|---|
 | Input filter |  |  |
 | Action boundary |  |  |
 | Permission matrix |  |  |
 | Human confirmation |  |  |
 
-#### 5. Action items (each in three parts: action → the equipment it points at → owner)
+### 5. Action items (action → the equipment it points at → owner → deadline)
 
-Self-check: every item should point at some piece of equipment from the first fifteen chapters; if it points at nothing, it is either a genuinely new wall (rare) or a variant of "be more careful next time", so delete it and rewrite.
+If an item points at no equipment from the first fifteen chapters, it is either a genuinely new wall (rare) or "be more careful next time" in disguise. Delete it and rewrite.
 
-| Action item | Equipment it points at (chapter + template name) | Owner | Deadline |
+| Action item | Equipment it points at (chapter + template) | Owner | Deadline |
 |---|---|---|---|
 |  |  |  |  |
 |  |  |  |  |
 |  |  |  |  |
 
-### Closing checks
+### Before you close
 
-- [ ] The incident went into the failure mode atlas (a new row or an addition to one)
-- [ ] The postmortem produced a case and it went into the eval set (a postmortem that produced no case is the same as no postmortem)
+- [ ] The incident is in the failure mode atlas (a new row or an addition).
+- [ ] At least one case from it is in the eval set.
 
 > Source file: [`templates/ch16/incident-postmortem-template.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch16/incident-postmortem-template.md)
 
@@ -97,27 +95,27 @@ Self-check: every item should point at some piece of equipment from the first fi
 
 ## Quality Ownership RACI (Chapter 16)
 
-> Note: fill the ownership table with **real names** and put it on the repo's front page. Four rows to start; at 3 people it keeps "common property" from turning into "nobody's property", at 15 people it is the foundation of governance.
+> Note: fill in **real names** and put the table on the repo's front page. One owner per row, a person, not a department. Takes five minutes; the hard part is getting each person to say yes.
 
 ### Ownership table (four rows to start)
 
-R = responsible for doing it, A = accountable for the final call (exactly one A per row), C = must be consulted, I = must be informed
+Owner = the one person who makes the final call (the A in RACI). Does the work = who actually edits it, if not the owner (the R).
 
-| Asset | R | A (a real name, one) | C | I |
-|---|---|---|---|---|
-| The spec (Intended Use & Action Boundary Sheet, including the permission matrix) |  |  |  |  |
-| Gold labels (the eval set and relabeling) |  |  |  |  |
-| The judge rubric (including the calibration report's expiry) |  |  |  |  |
-| The red-line veto (sev-1 assertions and the shutdown red lines, one person can veto a release) |  |  |  |  |
-|  |  |  |  |  |
+| Asset | Owner (one real name) | Does the work (if different) |
+|---|---|---|
+| *Example: gold labels* | *Wendy Bishop (knows the support policy)* | *the support agent on rotation relabels after each policy change* |
+| The spec (Intended Use & Action Boundary Sheet, including the permission matrix) |  |  |
+| Gold labels (the eval set and relabeling) |  |  |
+| The judge rubric (including the calibration report's expiry) |  |  |
+| The red-line veto (sev-1 assertions and the shutdown red lines; this one person can veto a release) |  |  |
 
-### Guidance for promoting this into formal governance
+### When to promote it to formal governance
 
-Once the team passes ____ people or enters a strict compliance domain:
+When the team passes ____ people or enters a strict compliance domain, add C (must be consulted) and I (must be informed) columns, and:
 
-- [ ] Changes go through approval: a tier-3 change (ch14) needs the A's signature, and the record is kept
-- [ ] Decisions are auditable: arbitration records, escalation signature columns, and gate interception records are archived periodically
-- [ ] Guard against two systems: a paper RACI to satisfy the audit while the real habits go their own way is the most common failure; the way to check is to go through the records (see the health check), not to ask how it feels
-- [ ] Owner departure / rotation process: the handover pack = this table + every template and record for that row's asset
+- [ ] A tier-3 change (ch14) needs the owner's signature, and the record is kept.
+- [ ] Arbitration records, escalation signatures and gate interception records are archived periodically.
+- [ ] No two systems: check the real habits against the records (see the health check), not by asking how it feels.
+- [ ] When an owner leaves or rotates, the handover pack is this table plus every template and record for that row.
 
 > Source file: [`templates/ch16/quality-ownership-raci.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch16/quality-ownership-raci.md)

@@ -117,8 +117,8 @@ def main():
             for i in range(1, a.n + 1):
                 print("draft:", draft_one(mode, persona, i))
     print("\nNext: review every draft by hand (edit until it reads like a real user, or throw it away); "
-          "hand-write anchor cases for sev-1 modes;"
-          "\nland the reviewed set as cases/cases-50, then run python labs/ch04/coverage.py to see the empty cells.")
+          "clear each with python labs/ch04/check_case.py CASE REF;"
+          "\nkeep reviewed cases in labs/ch04/my-cases/ (never in cases/cases-50, which later chapters run on).")
 
 
 if __name__ == "__main__":

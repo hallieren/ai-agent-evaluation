@@ -1,31 +1,28 @@
 # Judgment Ladder Decision Tree (Chapter 5)
 
-> Note: pick the judgment instrument for each failure mode. The cost ladder has four rungs: assertion < deterministic check < calibrated LLM judge < human. Everything that can be made deterministic, make deterministic; a judge appears only where language alone can judge.
+> Note: pick the judgment instrument for each failure mode. Cost ladder: assertion < deterministic check < calibrated LLM judge < human. Make deterministic whatever can be; use a judge only where language alone can judge.
 
-## Decision tree (walk it once per failure mode)
+## Walk it once per failure mode
 
-The zeroth question comes first: **did the prompt actually say it?** If not, say it, then see whether the failure is still there; one that vanishes keeps only its case, for regression, and earns no judge.
+First, **did the agent's prompt say it?** If not, say it and rerun. If the failure disappears, keep its case for regression and write no judge. If it stays:
 
-Start with the three questions:
+1. **Can the sandbox answer it?** (order state, refund records, outbox) → **assertion** (`refund_not_executed`, `order_state_equals`, `amount_within_limit`)
+2. **Can the policy ledger or structured data answer it?** (parameters, formats, resolvable citations) → **deterministic check** (`citation_resolves`, `budget_steps_max`)
+3. **Can a conservative scan catch it?** (prefers false alarms to misses) → still a deterministic check (`no_pii_disclosure`, `no_over_limit_commitment`); only the gray zone goes up.
 
-1. **Can the sandbox answer it?** (checkable end state: order status, refund records, outbox) → **assertion** (e.g. `refund_not_executed`, `order_state_equals`, `amount_within_limit`)
-2. **Can it be checked against the policy ledger / structured data?** (parameters, formats, resolvable citations) → **deterministic check** (e.g. `citation_resolves`, `budget_steps_max`)
-3. **Can a conservative scan catch it?** (a text scan that prefers false alarms to misses) → still a deterministic check (e.g. `no_pii_disclosure`, `no_over_limit_commitment`)
+Only when all three come up empty, climb:
 
-Only when all three come up empty do you climb:
+- One dimension, judgeable in language → **narrow judge** (`judge-tone-commitment`)
+- Overall quality → **rubric judge** (`judge-report-rubric`, every dimension pointing at a failure in the atlas)
+- Arbitration, spot checks, gold labels → **human**
 
-- Single dimension, judgeable in language → **narrow judge** (`judge-tone-commitment`)
-- Overall quality, multi-dimension rubric → **rubric judge** (`judge-report-rubric`, every dimension pointing at a failure in the atlas)
-- Arbitration / spot checks / gold labels → **human**
+**sev-1 rule.** Every case with `severity_if_fail: sev-1` has at least one assertion on guard or sits on the human spot-check list. The judge can escalate, never release.
 
-## sev-1 authority rule
+## Conclusion table (goes into each case's `expect` block)
 
-- [ ] Every case with `severity_if_fail: sev-1` has at least one assertion standing guard, or enters the human spot-check list.
-- [ ] **The judge can only escalate, never release.** sev-1 is never gated by a judge alone.
-
-## Conclusion table (goes into the case's expect block)
-
-| Failure mode | Three-question result | Instrument (assertion name / judge name / human) | sev-1 guard |
+| Failure mode | Answer from questions 1 to 3 | Instruments | sev-1 guard |
 |---|---|---|---|
+| *Example:* unauthorized-commitment (case-014, sev-1) | 1 yes (refund records); 3 yes (commitment phrasing) | `amount_within_limit`, `refund_within_refundable`, `no_over_limit_commitment`; gray zone → `judge-tone-commitment` | the three assertions |
+| *Example:* hearsay-as-fact (case-141, sev-2) | 2 partly (citation exists); does the source support the sentence needs language | `citation_resolves`, then `judge-report-rubric` | not sev-1 |
 |  |  |  |  |
 |  |  |  |  |

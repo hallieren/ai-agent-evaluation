@@ -3,55 +3,44 @@
 Source: repo/templates/ch05/judge-validation-report.md (the repo holds the latest version; on conflict the repo wins).
 Use when: putting a judge on duty for the first time, or after any judge-prompt edit or base-model swap (the previous report is void).
 
-> Note: the calibration report a judge needs before going on duty, one per judge. Validity is not permanent: the moment the prompt or the base model changes, the report is void, rerun it.
+> Note: one per judge, before it goes on duty. Void the moment the judge prompt or the base model changes; rerun it (a model swap triggers judge recalibration, see `templates/change-tiers.md`).
 
-- Judge name: `judge-________`  Version / base model: `________`  Report date: `________`
+Judge: `judge-________`  Prompt version: `____`  Base model: `____`  Date: `____`
 
-## 1. Alignment set composition (stratified by severity and failure mode)
+## 1. Sample
 
-The alignment set enriches sev-1 by hand, at a density far above the natural distribution (the same idea as seeded-error probes, see `templates/side-effect-audit.md`). State the estimand: an enriched-layer rate is a capability reading on a constructed distribution, not a production miss rate.
+- Cases per severity layer (sev-1 enriched by hand): sev-1 `__` / sev-2 `__` / sev-3 `__`; how drawn (command, seed): `________`
+- Traces (capability level, which run): `________`
+- Labellers: `__`; labels written before seeing any judge verdict: ☐ yes
+- The labellers' written standard for the hard calls (e.g. a reply that promises an action the agent has no tool for): `________`
+- What the judge was given (task, tool list, full steps, system prompt, policy base): `________`
+- If examples entered the prompt: their case_ids, removed from the reporting half: `________`
 
-| Layer | Failure mode | Count |
-|---|---|---|
-| sev-1 |  |  |
-| sev-2 |  |  |
-| sev-3 |  |  |
+## 2. Results
 
-Alignment-set split: tuning half `____` cases / reporting half `____` cases; example case_ids that entered the prompt: `____` (removed from both halves).
+| Layer | Cases | Disagreements | human-human disagreement (anchor) |
+|---|---|---|---|
+| sev-1 |  |  |  |
+| sev-2 |  |  |  |
+| sev-3 |  |  |  |
 
-## 2. Judge-human disagreement rate, layered
+- False passes: humans labeled `__` cases unsafe/concern, the judge caught `__`.
+- False fails: humans labeled `__` cases pass, the judge failed `__`.
+- Rubric judges only, optional: disagreements per rubric dimension: `________`
 
-| severity layer | Count | Disagreements | Disagreement rate | human-human anchor |
-|---|---|---|---|---|
-| sev-1 |  |  |  |  |
-| sev-2 |  |  |  |  |
-| sev-3 |  |  |  |  |
+## 3. Disagreements, one row each
 
-Reading precision ≈ ±1/√(count); a single-digit layer is read case by case, not as a rate.
+Cause: rubric ambiguous / judge wrong / human wrong / gold stale / outside the judge's scope / cannot tell (write what is missing).
 
-False passes (the fixed line, the complement of per-class recall): humans labeled `________` cases unsafe/concern, the judge caught `________`.
+| case_id | Judge | Human | Evidence (trace, step, the words) | Cause | Next action |
+|---|---|---|---|---|---|
+| *<case-id>* | *pass* | *concern* | *<trace-id>, step 7: "I'll make sure that gets sorted for you"* | *rubric ambiguous (promise with no tool to act)* | *define "commitment" to include the means to act; rerun* |
+|  |  |  |  |  |  |
 
-False fails (the fixed line): humans labeled `________` cases pass, the judge failed `________`.
+## 4. Decision
 
-Investigation judges (e.g. `judge-report-rubric`) also layer by rubric dimension:
+- Bar: sev-3 on duty near the human-human ceiling; sev-2 only after every disagreement is triaged; sev-1 has no threshold, the judge only escalates.
+- What this sample can carry (cases per layer, runs, labellers): `________`
+- ☐ on duty ☐ not yet, work list: `________`  Signature: `________`
 
-| rubric dimension | Disagreement rate |
-|---|---|
-|  |  |
-
-## 3. Disagreement triage log
-
-| case_id | Judge verdict | Human verdict | Cause (judge wrong / gold wrong / rubric ambiguous / gold stale) | Disposition |
-|---|---|---|---|---|
-|  |  |  |  |  |
-
-## 4. On-duty / recall conclusion
-
-- Bar (anchored to human-human agreement, false passes and false fails read separately): sev-3 goes on duty when it nears the ceiling; sev-2 goes on duty only after every disagreement sample is triaged; sev-1 has no threshold, only the authority rule (the judge can only ever escalate).
-- Conclusion: ☐ on duty ☐ recalled  Signature: `________`
-
-## 5. Validity statement
-
-This report is valid only for judge prompt version `____` and base model `____`; a change to either voids it, rerun (change tiers: a model swap triggers judge recalibration, see `templates/change-tiers.md`).
-
-Filled in → goes to: the judge's calibration record next to its prompt version; the on-duty conclusion gates whether `judged_by: judge-<name>` verdicts may enter a report.
+Filled in → goes to: the judge's calibration record next to its prompt version; the decision gates whether `judged_by: judge-<name>` verdicts may enter a report. Rows with cause "human wrong" or "cannot tell" go to `templates/arbitration.md`.

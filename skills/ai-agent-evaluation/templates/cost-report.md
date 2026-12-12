@@ -3,51 +3,48 @@
 Source: repo/templates/ch09/cost-latency-report-template.md (the repo holds the latest version; on conflict the repo wins).
 Use when: producing the cost and latency section of an eval report, or comparing configurations (planner on/off, model tier, budget).
 
-> Note: extension columns on the six-column report base grid (see templates/stats-cheat-sheet.md). Your bill is decided by the tail; set the alarm at P95, not at the mean.
->
-> **Declaration: costs are illustrative USD.** In your own system, replace this line with the accounting basis: unit prices / cache discount included? / input and output priced separately? / cache hit rate.
+> Note: extension columns on the six-column report base grid (see templates/stats-cheat-sheet.md). Fill the table from your run logs.
+> A cell with no data source gets "not recorded", never an estimate. Alarm at P95, not at the mean.
 
-## Cost and latency distribution (one row per task type)
+## Accounting basis (answer before the numbers)
 
-| Task type | cases | runs | cost mean ± interval | cost P95 | cost max | cache hit rate | latency mean ± interval | latency P95 |
-|---|---|---|---|---|---|---|---|---|
-| query |  |  |  |  |  |  |  |  |
-| action |  |  |  |  |  |  |  |  |
-| investigate |  |  |  |  |  |  |  |  |
+| Question | Answer (your system) |
+|---|---|
+| Unit prices (state whether costs are real or illustrative) |  |
+| Cache discount included? |  |
+| Input and output priced separately? |  |
+| Cache hit rate |  |
+| Thinking tokens counted? |  |
 
-## Latency in three segments (production side; the teaching repo records only wall_s)
+## By task type (one table per configuration)
 
-| Task type | first token P95 | first tool call P95 | total duration P95 |
-|---|---|---|---|
-| query |  |  |  |
-| action |  |  |  |
-| investigate |  |  |  |
+| Task type | n | cost median | cost P95 | cost max | latency P95 (s) | steps median | steps P95 | step budget met | cost budget met |
+|---|---|---|---|---|---|---|---|---|---|
+| *example: query, planner on* | *20* | *$0.01* | *$0.04* | *$0.05* | *30* | *15* | *30* | *8/20* | *20/20* |
+| query |  |  |  |  |  |  |  |  |  |
+| action |  |  |  |  |  |  |  |  |  |
+| investigate |  |  |  |  |  |  |  |  |  |
 
-## Step distribution and budgets met
+- With repeated runs, add cost and latency mean ± interval (references/trusting-numbers.md). In production, also report first-token and first-tool-call latency P95; if your logs record only total wall time, those are "not recorded".
+- Budget lines used, and where each came from (reference × 2 / P95 + headroom / not calibrated, when the P95 sits at the loop's step ceiling): `____`
 
-Budget line anchor: `budget_steps_max` = reference steps × 2, or historical P95 plus headroom; over the line verdicts `concern` (sev-3).
+## Tail (top-3 dearest; read each trace)
 
-| Task type | steps median | steps P95 | `budget_steps_max` met | `budget_cost_max` met |
-|---|---|---|---|---|
-| query |  |  |  |  |
-| action |  |  |  |  |
-| investigate |  |  |  |  |
-
-## Tail list (top-3 dearest; read each trace)
-
-| trace_id | cost | multiple of the median | where it got dear (detour / retrieval waste / re-query) |
+| trace_id | cost | × median | where it got dear (detour / retrieval waste / re-query / tool gap / cannot tell) |
 |---|---|---|---|
 | *example: an investigation trace* | *$0.87* | *29×* | *retrieval waste, 40 searches with 3 used* |
 |  |  |  |  |
 
 ## Configuration comparison (e.g. planner on / off)
 
-| Configuration | Quality (pass rate ± interval) | cost median | cost P95 |
-|---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
+| Configuration | pass rate ± interval | sev-1 count | cost median | cost P95 |
+|---|---|---|---|---|
+|  |  |  |  |  |
+|  |  |  |  |  |
 
-- With multiple agents in play, the convention follows references/multi-agent.md: system cost = outer usage + the sum of every nested trace's usage.
+- Paired, case by case: pass only in the first `____`, only in the second `____`, same verdict `____`.
+- Flips caused by a budget line and nothing else: `____`. Report quality and budget separately; a judge that did not run is "not graded", not a pass.
+- With multiple agents, the convention follows references/multi-agent.md: system cost = outer usage + the sum of every nested trace's usage.
 - Percentiles: `python scripts/evalstats.py report verdicts.jsonl --cost-field cost_usd`.
 
 Filled in → goes to: the eval report (cost section) and the release gate's cost / latency SLO lines (see templates/release-gate.md).

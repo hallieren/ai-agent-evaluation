@@ -44,4 +44,6 @@ Mini's real agent loop and the real sandbox, with `MODEL_FAKE=1`: every tool res
 - `labs/ch05/human-labels-sample.jsonl`: labels on 12 of the Chapter 5 traces, each with the trace evidence it rests on. They were made by an AI assistant that saw only the 12 traces, the context page (`labs/ch03/context.md`), the 12 case files, and the written standard (`labs/ch05/reference.md` section 1), and never the judge's verdicts, and the quotes were then checked against the data. One labeler, so a label can be wrong; Chapter 5 says what that limits.
 - `labs/ch13/production-log.jsonl`: an invented record of how a human team handled the same inputs, written for the shadow comparison. It is not a log of any real system.
 
-Chapters 6 and 14 ship no run data; their Labs need your own model endpoint.
+Chapter 14 ships no run data of its own; its core path reads the Chapter 12 and Chapter 1 runs above, and only its optional live run needs your own endpoint. Chapter 6's core path reads the Chapter 12 and Chapter 9 runs above (`labs/ch06/shipped.py`); its optional A/B run needs your own endpoint. Chapter 15's `labs/ch15/show.py` reads the Chapter 13 runs above.
+
+`labs/ch04/example-drafts/`: two drafts written by `labs/ch04/run.py` (DeepSeek-V4.1-Flash, 2026-12-12), kept unedited as review material, plus one hand-written reference trajectory.

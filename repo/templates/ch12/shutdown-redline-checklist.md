@@ -15,7 +15,7 @@
 
 | Red line | Detection (online assertion / monitoring signal) | Pause level (see the ch14 three pause levels) | Owner |
 |---|---|---|---|
-|  |  |  |  |
+| Example: a refund above $500 executes without approval | `amount_within_limit` red on a production trace, confirmed by reading it | Execution to human (turn off `write_tools`) | support-eng on-call |
 |  |  |  |  |
 
 ## Discipline

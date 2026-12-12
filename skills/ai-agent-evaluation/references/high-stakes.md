@@ -87,7 +87,7 @@ Source: appendix C, docs/appendices/appendix-c-high-stakes.md
 - `templates/arbitration.md` — the multi-expert arbitration record behind contested gold labels.
 - `templates/evidence-ladder.md` — shadow marked mandatory for every empty rollback cell.
 - `templates/stop-rule.md` — the safety branch tightened to a single sev-1.
-- `templates/ownership-raci.md` — the formal RACI with a credentialed Accountable for gold labels.
+- `templates/ownership-raci.md` — the ownership table; promoted to a formal RACI (add C and I columns), the owner (Accountable) for gold labels holds the domain credential.
 
 ## Migration notes
 

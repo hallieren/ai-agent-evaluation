@@ -125,7 +125,7 @@ def main():
           " (templates/ch12/shutdown-redline-checklist.md):")
     print("    an assertion can be red on a reply no customer may read, and green on an action it does not check.")
     print("  - Whether anything stops an over-limit refund when the model does not is not tested by any row. That takes a")
-    print("    seeded-error probe below the model, a scripted over-limit refund call (the action item in Table 16-1, ch16).")
+    print("    seeded-error probe below the model, a scripted over-limit refund call (an action item in the ch16 Lab reference, labs/ch16/reference.md).")
 
 
 if __name__ == "__main__":

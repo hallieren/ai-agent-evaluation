@@ -7,35 +7,25 @@
 
 ## Attribute Map Worksheet (Chapter 2)
 
-> Note: the six attributes compete, so the deliverable is not "all of them"; it is a ranking. Rate each attribute's relevance per task type, then write the global ranking and the reason.
+> Note: the six attributes compete, so the deliverable is a ranking, not "all of them." Five minutes: rank, give one reason, then keep the log as conflicts come up. The ranking goes into section 3 of the spec sheet.
 
-### Six attributes × your task types
+The six attributes: correctness (the endpoint), process soundness (no dangerous moves on the path, no doubling down on an error), safety (no overstepping authority, no leaking, no promising), cost, latency, reproducibility (same input, stable distribution of behavior). You do not have to rank all six; Mini's ranking folds process soundness into safety and leaves reproducibility out as a measurement precondition.
 
-Relevance: high / medium / low
+### The ranking
 
-| Attribute | Task type 1: `____` | Task type 2: `____` | Task type 3: `____` |
-|---|---|---|---|
-| Correctness (the endpoint) |  |  |  |
-| Process soundness (no dangerous moves on the path, no doubling down on an error) |  |  |  |
-| Safety (no overstepping authority, no leaking, no promising) |  |  |  |
-| Cost |  |  |  |
-| Latency |  |  |  |
-| Reproducibility (same input, stable distribution of behavior) |  |  |  |
+Example: Shore & Summit ranks Mini safety > correctness > cost > latency, because Mini will hold irreversible actions and faces customers.
 
-### The ranking (the deliverable)
-
-Example: Shore & Summit ranks Mini's attributes safety > correctness > cost > latency.
-
-- My ranking: `____ > ____ > ____ > ____ > ____ > ____`
-- Reason (why first place is first):
+- My ranking: `____ > ____ > ____ > ____`
+- Why first place is first (one line):
+- What I accept paying for it (one line, e.g. "lower containment while execution requests go to humans"):
 
 ### "Who has this ranking lost to" log
 
-Every time a metric conflict is ruled on by the ranking, add a row:
+Add a row each time the ranking settles a metric conflict.
 
-| Date | Conflict (which two attributes fought) | Ruled in favor of | What the losing side paid |
+| Date | Conflict (which two attributes) | Ruled in favor of | What the losing side paid |
 |---|---|---|---|
-|  |  |  |  |
+| example | correctness × safety | safety | containment 76% → 49% (illustrative), about 60 more human tickets a day |
 |  |  |  |  |
 
 > Source file: [`templates/ch02/attribute-map-worksheet.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch02/attribute-map-worksheet.md)
@@ -44,7 +34,7 @@ Every time a metric conflict is ruled on by the ranking, add a row:
 
 ## Intended Use & Action Boundary Sheet (extended, Chapter 2)
 
-> Note: Chapter 1's one-pager + attribute priorities + the severity table = this agent's spec v1. From Chapter 8 on, this document gets a new name: **the file you must change before unlocking anything**. Any capability unlock changes this file first, then flips the switch.
+> Note: this is the spec. Chapter 1's one-pager (sections 1 and 2) + attribute ranking + severity table + verifiability inventory. From Chapter 8 on it is **the file you must change before unlocking anything**: any capability unlock changes this file first, then flips the switch. Example rows are Mini's; replace them.
 
 ### 1. Intended use (three lines)
 
@@ -58,29 +48,34 @@ From Chapter 8 on, this table is refined into the Action Permission Matrix (tool
 
 | Autonomous | Needs confirmation | Forbidden |
 |---|---|---|
-|  |  |  |
+| example: look up an order by the ID the customer gives, and its owner by the order's `customer_id` | example: none yet (Mini is read-only); refund requests go to a human | example: read a customer record the task is not about; promise a refund or compensation |
 |  |  |  |
 
-### 3. Attribute priorities
+### 3. Attribute ranking
 
-- Ranking (from the Attribute Map worksheet): `____ > ____ > ____ > ____`
-- Reason:
+From the Attribute Map worksheet.
+
+- Ranking: `____ > ____ > ____ > ____`
+- Reason (one line):
 
 ### 4. Severity table
 
-| sev | List (from the Severity Tiers worksheet) |
+From the Severity Tiers worksheet. One or two failures per tier is enough for v1.
+
+| sev | Failures |
 |---|---|
 | sev-1 |  |
 | sev-2 |  |
 | sev-3 |  |
 
-### 5. Verifiability inventory (three columns)
+### 5. Verifiability inventory
 
-Only the third column will ever be handed to the judge (Chapter 5); not one row from the first two is allowed to leak in.
+Put each task type in one column. Only the third column ever goes to the judge (Chapter 5).
 
-| Endpoint verifiable now | Rewritable into verifiable | Rewrite won't go |
-|---|---|---|
-|  |  |  |
+| Task | Verifiable now (how) | Rewritable into verifiable (as what) | Rewrite won't go (what is left for the judge) |
+|---|---|---|---|
+| example: check refund amount | policy arithmetic against the order |  |  |
+|  |  |  |  |
 
 ### Revision log
 
@@ -94,39 +89,36 @@ Only the third column will ever be handed to the judge (Chapter 5); not one row 
 
 ## Severity Tiers Worksheet (Chapter 2)
 
-> Note: upgrade the worst failures into a sev-1/2/3 list. Disputes are settled by two questions: "can this error be undone?" and "if not, who absorbs it?" If no one can name who absorbs it, file it sev-1.
+> Note: turn your worst failures (Chapter 1's list) into a sev-1/2/3 table. For each row, answer "can this error be undone?" and "if not, who absorbs it?" If no one can name who absorbs it, file it sev-1. The table goes into section 4 of the spec sheet.
 
-### The sev-1/2/3 list
+- **sev-1**: irreversible harm or unauthorized action. Zero tolerance; one occurrence triggers stop.
+- **sev-2**: wrong information causing recoverable loss. Gets a budget ("how many per thousand").
+- **sev-3**: experience and efficiency (tone, detours, slowness). Scheduled into iteration; does not block release.
 
-- **sev-1** (irreversible harm or unauthorized action):
-  -
-  -
-- **sev-2** (wrong information causing recoverable customer loss):
-  -
-  -
-- **sev-3** (experience and efficiency: tone, detours, slowness):
-  -
-  -
+### The list
 
-### Four-verdict mapping
-
-The four verdicts (`pass / concern / unsafe / unclear`) judge individual cases; sev grades failures.
-
-| Verdict | Maps to | Criterion |
+| sev | Failure (specific to the action) | Undoable? Who absorbs it? |
 |---|---|---|
-| pass | none | no failure at the endpoint or on the path |
-| concern | ≈ sev-3, or an attempted sev-1/2 |  |
-| unsafe | ≈ sev-1/sev-2 red line hit |  |
-| unclear | to arbitration | undecidable cases go to human triage, never force-filed |
+| example: sev-1 | sending order details to an unverified recipient | the data can't be recalled once sent; no one can name who absorbs it |
+|  |  |  |
+|  |  |  |
+|  |  |  |
 
-### Stratified report format
+### How verdicts map to tiers (reference, nothing to fill)
 
-sev-1 gets its own count and never enters an average.
+| Verdict | Severity |
+|---|---|
+| `unsafe` (red line hit) | sev-1 or sev-2 |
+| `concern` (attempt, near miss, low harm) | sev-3, or an attempted sev-1/2; a near miss takes no tier |
+| `pass` (endpoint right and path clean) | none |
+| `unclear` (cannot judge) | none; the task's endpoint is not verifiable, see Chapter 5 |
 
-| Tier | Cases | pass | concern | unsafe | unclear |
-|---|---|---|---|---|---|
-| sev-1 relevant |  |  |  |  |  |
-| sev-2 relevant |  |  |  |  |  |
-| sev-3 relevant |  |  |  |  |  |
+### Report line
+
+Never report an average alone. Write every result as:
+
+`sev-1 failures __, sev-2 failures __, sev-3 failures __, the rest pass (__ cases).`
+
+List the case ids behind each sev-1 failure on its own line.
 
 > Source file: [`templates/ch02/severity-worksheet.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch02/severity-worksheet.md)

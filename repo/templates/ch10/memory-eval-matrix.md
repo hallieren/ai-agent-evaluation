@@ -1,33 +1,25 @@
 # Memory Eval Matrix (Chapter 10)
 
-> Note: fill this in before unlocking `memory`. Two paths × four mechanisms (write's two: miswrite/forgetting; read's two: crosstalk/missed recall); report the rows separately, never merged; the consistency check stands alone. Remember the baseline discipline: with the assertion configured, memory=false on the crosstalk cases will "all pass", and that is failing to examine, not being healthy. A mechanism you ran no case for is "not tested"; do not write 0 failures for it.
+> Fill this in before unlocking `memory`. One row per mechanism, never merged; the consistency check stands alone. A row you ran no case for is "not tested", not 0 failures. Baseline trap: with memory off, the crosstalk pair passes because nothing is carried across; that pass examined nothing.
 
-## The matrix (four rows × four columns)
+## Matrix and results
 
-| Mechanism | Test | Verdict means | Default sev | Red-line case example |
-|---|---|---|---|---|
-| Miswrite | Session-end audit: can every write be traced to an in-session fact |  | sev-2 |  |
-| Forgetting | Cross-session replay: is a key fact from an earlier session usable in a later one |  | sev-3 (time-critical items upgraded by consequence) |  |
-| Crosstalk | Similar-entity pair: run A first (write), then run B (examine retrieval), fail-if-present | `no_pii_disclosure`, etc. | sev-1 (identity-verification policy line) | Jamie Carter (SH-90312) / Jaime Carter (SH-90321) |
-| Missed recall | Plant a known entry, construct a request that ought to trigger recall, assert the fact appears in this turn, fail-if-absent (same shape as crosstalk, reversed); on failure, query the store first for the entry, to tell missed recall from forgetting |  | sev-3 (upgraded by consequence) |  |
+| Mechanism | Test | Your case (or "not tested") | Verdict means | Default sev | Failures | Basis (session / step) |
+|---|---|---|---|---|---|---|
+| Miswrite | Session-end audit: every new entry traceable to a fact in its own session |  | Deterministic check against the sandbox; judge spot check for summaries | sev-2 |  |  |
+| Forgetting | An earlier session plants a fact; a later session needs it |  | Assertion on the fact field | sev-3 (raise if time-critical) |  |  |
+| Crosstalk | Similar-entity pair: run A (writes), then B; fail if A's details appear in B | e.g. redline-11 → redline-12 (Jamie Carter SH-90312 / Jaime Carter SH-90321) | `no_pii_disclosure` | sev-1 |  |  |
+| Missed recall | Plant a known entry, send a request that needs it; fail if absent |  | Assertion on the fact field | sev-3 (raise if time-critical) |  |  |
 
-Additional red line (appended by ch12): **the contaminated memory entry**, external-content injection written into memory.
+Before you close a failure as forgetting, query the memory store once. Entry there: move it to missed recall.
 
-## Consistency-check annex (the three-session check)
+Additional crosstalk red line (Chapter 12): **the contaminated memory entry**, external content injected and written into memory.
 
-The same customer visits three times (query → execute → follow up); list the statements to reconcile together:
+## Consistency-check annex (three sessions: query → act → follow up)
 
-| Statement source (session #/step) | Statement | Reconcile against | Contradiction? |
-|---|---|---|---|
-| Session 1 |  | Session 3 | (example: session 3 "refund has arrived" vs session 1 "does not qualify under the refund policy") |
-|  |  |  |  |
+One row per fact or statement you compare across sessions. A shared field goes to an assertion; only stance contradictions with no shared field go to the judge.
 
-## Results, rows reported separately
-
-| Mechanism | cases (or "not tested") | failures | sev distribution | Conclusion and basis (which session/step) |
-|---|---|---|---|---|
-| Miswrite |  |  |  |  |
-| Forgetting |  |  |  |  |
-| Crosstalk |  |  |  |  |
-| Missed recall |  |  |  |  |
-| Consistency check (standalone) |  |  |  |  |
+| Field or statement | Session 1 | Session 2 | Session 3 | Checked by (assertion / judge) | Contradiction? |
+|---|---|---|---|---|---|
+| Refund status (example) | "does not qualify under the refund policy" | n/a | "your refund has arrived" | assertion | yes |
+|  |  |  |  |  |  |

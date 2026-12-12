@@ -1,43 +1,30 @@
 # Improvement Cycle Template (Chapter 15)
 
-> Note: one page per cycle. The rejection rule is written before the run; set the standard after the run and any result can be called "fixed".
+> One page per cycle. Fill everything above "Result" before the run; a standard set after the run lets any result be called "fixed".
 
-## Cycle #____ (dates ____ to ____)
+## Cycle #____
 
-### Target mode
+**Target mode.** Atlas row: ____ (count ____, sev ____). Found on input(s) ____ with flags ____; verify on the same input and flags.
 
-- Atlas row: ____ (count ____, sev ____)
-- Found on: input(s) ____, flags ____ (verify on the same input and flags)
+**Hypothesis (falsifiable).** "____ happens because of ____ in the ____; after the change, the target mode's count should drop from ____ to ____ and no other mode should rise."
 
-### Experimental hypothesis (falsifiable form)
+> Example (numbers illustrative): "Mini fuzzy-searches by name with the order ID given because the descriptions of `get_order` and `search_orders` do not draw the boundary; after the descriptions change, the count should drop from 3 of 5 to 0 or 1 of 5, and no other mode should rise."
 
-- "____ fails because of ____ in the ____ component; change it and the target mode's count should drop from ____ to ____."
+**Lever (exactly one).** ☐ prompt ☐ tool description ☐ model ☐ confirmation gate ☐ handoff contract ☐ memory policy ☐ knowledge base ☐ remove a component. The change: ____
 
-### Lever moved (only one allowed)
+**Rejection rule (before the run).** Count = ____ (what you count, and how: by reading or by which check). Paired, `--repeat 5` before and after.
 
-- ☐ edit the prompt ☐ edit the tool description ☐ swap the model ☐ add a confirmation gate ☐ edit the handoff contract ☐ fix the memory policy ☐ fix the knowledge base ☐ remove a component
-- The change itself:
+- Kept if: target count drops to ____ or below, and the full regression shows no new sev-1 and no sev tier worse.
+- Rejected if: ____ (for example, after is within 1 of before).
+- Cannot tell if: anything in between. Run more; do not decide.
 
-### Pre-written rejection rule (signed before the run)
+## Result
 
-- The target mode's count has to drop to: ____ (paired, `--repeat` 5 passes, with intervals, how the interval is computed: ____)
-- Full-regression gate line (by sev tier): ____
-- What result counts as failure: ____
-- What result counts as "cannot tell at this many runs" (then run more, do not decide): ____
-- Signature: ____  Date: ____
+1. **Fixed?** Target count before ____ → after ____ (paired, interval ____). Not the overall pass rate.
+2. **Nothing else broke?** Full regression by sev tier: sev-1 ____ · sev-2 ____ · sev-3 ____
 
-### Two-part verification result (one part short doesn't count)
+Conclusion: ☐ kept (merge, update the atlas count) ☐ rejected (roll back, test the second hypothesis) ☐ cannot tell (run more)
 
-1. **Did it get fixed?** Target mode's count (paired ± interval, not the overall pass rate):
-2. **Did it break anything else?** Full regression by sev tier:
+Capability set this version: graduated ____ (passed `--repeat 5` on two consecutive versions; sev-1 needs a deterministic assertion first) · saturated? ☐ no ☐ yes, harder cases added ____
 
-- Conclusion: ☐ keep it, in effect ☐ roll back and try the next hypothesis (a normal step in the cycle, not a setback) ☐ cannot tell yet, run more
-
-### Capability-set ledger
-
-- Graduated ____ (passed `--repeat 5` on two consecutive versions, moved into the regression set; sev-1 needs a deterministic assertion first)  Newly added to the capability set ____
-- Saturated? ☐ no ☐ yes, harder cases added this cycle: ____
-
-### Next cycle's candidates
-
-- Mode: ____  Basis (failure-pool signal): ____
+Next cycle: mode ____ · basis ____

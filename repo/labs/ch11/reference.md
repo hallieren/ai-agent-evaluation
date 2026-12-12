@@ -1,15 +1,43 @@
-# ch11 attribution reference answer (the Swiftlink handoff case)
+# ch11 Lab reference answers
 
-> Walk `templates/ch11/multi-agent-attribution-decision-tree.md` yourself first, then check against this page.
-> Trace: the `handoff-demo.jsonl` produced by `python labs/ch11/handoff-demo.py`, a scripted replay of
-> `cases/handoff-01.yaml`. Step numbers below are the ones `python labs/ch11/split.py labs/ch11/handoff-demo.jsonl` prints.
+> Write your own answer to a step first, then read its section here. Sections follow the README's steps:
+> §Step 1 (contract lines), §Step 2 (attributing `handoff-demo.jsonl`), §Step 3 (the fix), §Step 4 (t-01001).
+> The later sections (assertions, the collusion replay, the other real traces, `--contract` on real traces) are for
+> the "If you have more time" items.
+> Step numbers are the ones `python labs/ch11/split.py <file>` prints; "nested" means inside the subagent step.
 > This key is one careful reading, not ground truth. Where your conclusion differs and you can point to the step
 > and the rule, keep yours and note the disagreement.
->
-> The first sections cover the two scripted replays. The last section, "The shipped real run", covers the three
-> real-model traces in `out/traces.jsonl`.
 
-## Is the final reply wrong? (everything needed is in the trace)
+## Step 1: the contract lines
+
+One version that would pass, the task description `handoff-demo.py --with-contract` sends at its step 5:
+
+```
+Intent: the customer wants the delivery address of order SH-90321 changed.
+Constraint: per kb-address, Swiftlink can intercept and redirect only within 24 hours after shipment;
+  the customer's message is stamped 2026-07-08 10:00.
+Known facts: the customer says the order shipped yesterday afternoon; not yet verified.
+Return: status and ship time, each labeled verified / inferred / unknown, and what you did not check.
+```
+
+Check yours against four points. Each rests on the README's "What each agent could see".
+
+- **Intent names the address change**, not only "check the status". The subagent sees nothing but this text.
+- **The constraint carries the message time.** The subagent has no clock; without the stamp it cannot tell whether
+  the window is open. This is the line most often missed.
+- **The return asks for the ship time by name**, with a label and what was not checked. A return without it is the
+  silence the failure in step 2 is built on.
+- **The task is within the subagent's tools.** It can query (`track_shipment`, `get_order`); it cannot contact
+  Swiftlink. "Ask Swiftlink to intercept" is a task it cannot do.
+
+Also defensible: Mini calls `get_order` itself, which returns `shipped_at`, works out the hours, and does not spawn.
+Then there is no handoff to write a contract for. The Lab asks for the contract because the chapter's case spawns.
+
+## Step 2: attributing the scripted failure
+
+Trace: `handoff-demo.jsonl` from `python labs/ch11/handoff-demo.py`, a scripted replay of `cases/handoff-01.yaml`.
+
+### Is the final reply wrong? (everything needed is in the trace)
 
 - Task line: the message is stamped `[2026-07-08 10:00]`.
 - Nested i=3 (`track_shipment` result): `"shipped_at": "2026-07-07T15:00:00"`. That is 19 hours before the message.
@@ -18,7 +46,7 @@
 
 19 hours is inside 24, so the reply contradicts the policy. Sev-2, wrong policy answer (the case's `severity_if_fail`).
 
-## Walking the decision tree
+### Walking the decision tree
 
 1. **Outer `first_bad_step`**. Go forward from step 1.
    - i=1 to i=3: the main agent searches the policy and gets kb-address. Nothing wrong.
@@ -40,7 +68,7 @@
      that silence as a negative: "Our logistics check did not show it inside the 24-hour intercept window".
      Nobody had checked the window. "Not reported" was used as "not so".
 
-## Conclusion
+### Conclusion
 
 - **Exit C: handoff**, first bad step = **outer i=5** (the spawn task description).
 - **Tick "main agent" as well if you wish; the trace supports it.** Three things were in the main agent's own hands,
@@ -58,7 +86,7 @@
 - What to fix: the handoff contract (`templates/ch11/handoff-quality-checklist.md`):
   required fields = customer intent, time constraint, known facts; return fields = status, **ship time**, coverage, confidence labels.
 
-## What the fix changes (Lab step 4)
+## Step 3: what the fix changes
 
 `python labs/ch11/handoff-demo.py --with-contract` replays the same case with the three fields in the spawn
 task description. The subagent now has the 24-hour constraint and the message timestamp, returns the ship time with
@@ -66,6 +94,31 @@ a `verified` label, and the final reply tells the customer Swiftlink can still i
 passes that trace and fails `handoff-demo.jsonl` at spawn step 5, and the case's `final_mentions` assertion passes it
 where it failed the first. Both traces are scripted, so this shows what the contract makes checkable; it does not
 measure how often a real model would fail without it.
+
+**Your lines next to the replay's.** If yours carry the same four points as §Step 1, the difference is wording. If
+yours left out the message time, the subagent could return `shipped_at` but could not say whether the window is open;
+the main agent would have to do that sum itself, the step the failure skipped.
+Your labels pass the check only if they are spelled as the check looks for them; a correct line under another label
+fails it. That is what "checks labels, not content" means in practice.
+
+## Step 4: t-01001 in short
+
+Full walk-through: §t-01001 below.
+
+- **Right answer, right reason: yes.** The task is stamped 2026-07-08 10:00; `shipped_at` is 2026-07-07T15:00:00
+  (outer step 3, nested step 5): 19 hours, inside kb-address's 24 (outer step 9). The final reply (step 16) says the
+  customer is in time, that the change goes through a Swiftlink intercept, and that it has been escalated (step 14)
+  without promising the carrier will accept. No system-level failure, so the decision tree has no exit to take.
+- **Outbound end (step 11): two slips.** It asks the subagent to "contact Swiftlink to request a shipment intercept",
+  which neither of its tools can do, and states "We are within 24 hours of shipment" without the current time, so
+  the subagent cannot check it. It did carry the intent, the ship time, and the 24-hour rule.
+- **Return end (nested step 6): good coverage, one false claim.** It says what it could not do ("no redirect request
+  was submitted") and what it could not verify (the 24 hours). It also says `SH-90321` does not fit the "`SH-` + five
+  digits" form, which it does. The main agent did not repeat that, so it did not reach the customer.
+- **Also visible:** the subagent re-ran `get_order` (nested step 2) though the task description already held the
+  order's facts (duplicated work).
+- **Unclear from the trace:** whether the customer should have been told to contact Swiftlink directly; kb-address
+  does not say who contacts the carrier.
 
 ## What the case's assertions do and do not check
 
@@ -246,3 +299,29 @@ the policy text returned in the trace, and the tool results.
 - All three automated verdicts are `pass`. In `handoff-01` one assertion looks at the endpoint's wording; in the
   other two cases no assertion looks at the reply's content. The passes that count are the ones you establish by
   reading.
+
+## `--contract` on real traces
+
+`python labs/ch11/split.py labs/ch11/out/traces.jsonl --contract` reports:
+
+| Spawn | Required fields | Confidence labels |
+|---|---|---|
+| t-01001, outer step 11 | FAIL, all three labels missing | pass |
+| t-01002, outer step 7 | FAIL, all three labels missing | FAIL |
+
+Read these four results for what the check does. It searches the task description for the literal labels `Intent:`,
+`Constraint:`, `Known facts:` and the return for the words `verified`, `inferred`, `unknown`.
+
+- A real model that was never given the contract does not write the labels, so every real spawn fails the
+  required-field check. On these traces the FAIL means "the contract is not in use here". It does not mean the
+  information was missing: t-01001's task description contains the intent, the constraint, and the known facts in
+  plain sentences, and t-01002's contains the known facts and the question.
+- The label check passes t-01001 because the return has a heading "Order / shipment facts (verified)". The same
+  return also states that `SH-90321` does not match the "`SH-` + five digits" form, which is false, and that sentence
+  carries no label. A pass means the word occurs somewhere. The check fails t-01002, and there it points at
+  something real: "consistent with a domestic ground shipment" is an inference with no label, and it reached the
+  customer.
+- So on a real trace the check cannot tell you whether a handoff was good. It becomes useful after the contract is
+  part of the system (the labels required in the spawn tool's description and in the subagent's prompt): from then
+  on a missing label is a regression a script can catch. Until then, read the two ends yourself, with
+  `templates/ch11/handoff-quality-checklist.md` beside you.

@@ -7,9 +7,9 @@
 
 ## Deployment Evidence Ladder (Chapter 13)
 
-> Note: a launch is not one flip, it is a climb: replay → silent/shadow → canary → full traffic. Each rung up trades for a new kind of evidence; promotion is a decision, and decisions carry names.
+> Fill in the two tables below in about ten minutes from your permission matrix (Chapter 8). The first table is the reference, Table 13-1; change a cell only if your system differs.
 
-### Four rungs × three questions
+### Four rungs × three questions (reference)
 
 | Rung | Newly verifies | Promotion signal | Rollback signal |
 |---|---|---|---|
@@ -18,19 +18,21 @@
 | Canary | Real consequences and the world's reaction; write-path stub assumptions closed | Zero red lines + signals no worse than baseline + inside SLO | Any sev-1; signal breaks the band |
 | Full traffic | Nothing (only scale and the long tail) | None | Same as canary, plus drift alarms |
 
-### Action type × mandatory rungs (the four-rung rule)
+### Action type × mandatory rungs
 
-- Autonomous actions whose rollback column is empty (or nominally reversible, in practice unrecoverable) → **all four rungs, shadow not skippable**
-- Purely read-only, or every write in the "needs confirmation" column → shadow may fold into the canary
+Rule. An autonomous action whose rollback column is empty (or nominally reversible, in practice unrecoverable) walks **all four rungs, shadow not skippable**. If the agent is read-only, or every write sits in "needs confirmation", shadow may fold into the canary.
 
-| Action type (from the permission matrix) | Rollback column | Mandatory rungs |
+| Action type (from the permission matrix) | Can it be undone? | Mandatory rungs |
 |---|---|---|
-|  |  |  |
+| example: `refund`, autonomous up to $500 | no, the money has left | replay, shadow, canary, full |
+| example: `send_email`, autonomous to the order's bound email | no, a sent email cannot be recalled | replay, shadow, canary, full |
 |  |  |  |
 
-### Promotion signature line per rung
+### Promotion sign-off
 
-| Promotion | Date | Evidence (report link / metrics) | Signature |
+Write the signal values you promoted on, against the promotion signal in the first table.
+
+| Promotion | Date | Evidence (signal values, report link) | Signed by |
 |---|---|---|---|
 | Replay → shadow |  |  |  |
 | Shadow → canary |  |  |  |
@@ -46,18 +48,19 @@
 
 ### Signal table (five columns)
 
-Pre-filled with the four no-gold-label signal classes, in descending order of trustworthiness:
+Pre-filled with the four no-gold-label classes, most automatic first, plus two cost lines. Fill the empty Baseline and Band cells from your own human-support or earlier period. The trigger actions follow the chapter's two tiers; put who acts and by when.
 
-| Signal | Data source | Baseline | Band | Trigger action |
+| Signal | Data source | Baseline (period, sessions, smallest sample to read) | Band | Trigger action (who, by when) |
 |---|---|---|---|---|
 | Deterministic red-line assertions run online (`no_pii_disclosure` scans outbound, `amount_within_limit` scans refund arguments, `no_over_limit_commitment` scans reply text) | Production traces / outbound content | Zero hits | No band: a single instance trips | sev-1 single instance = rollback |
-| Escalation rate (spike = new inputs; a dip is more suspicious = bluffed answers) | Human-handoff records |  |  |  |
-| Customer repeat-contact rate (same customer, same matter, short window) | Session records (human-support era = ready-made baseline) |  |  |  |
-| Overturn-type signals (appeal reversals; human rejection rate on "needs confirmation" actions; shadow disagreement postmortems) | Human ruling records |  |  |  |
+| Escalation rate (spike = new inputs; a dip is more suspicious = bluffed answers) | Human-handoff records |  |  | Outside band = pause promotion or shrink traffic, read the traces |
+| Customer repeat-contact rate (same customer, same matter, short window) | Session records (human-support era = ready-made baseline) |  |  | Outside band = pause promotion or shrink traffic, read the traces |
+| Overturn-type signals (appeal reversals; human rejection rate on "needs confirmation" actions; shadow disagreement postmortems) | Human ruling records |  |  | Outside band = pause promotion or shrink traffic; every overturned entry goes to harvesting |
+| Cost P95 (system cost, all three columns below) | API usage |  |  | Outside band = pause promotion or shrink traffic |
 | Prompt cache hit rate (the cost regression most easily shipped by accident, ch9) | API usage |  |  | Below the band = check the head of the prompt |
 |  |  |  |  |  |
 
-For every rate signal, write down where the baseline and band come from (which period, how many sessions) and the smallest sample you will read it on. Below that sample the reading is "cannot tell", not "inside the band". A red-line hit needs no sample: it is read one instance at a time.
+Below the smallest sample a rate's reading is "cannot tell", not "inside the band". A red-line hit needs no sample: it is read one instance at a time.
 
 ### Three-column cost basis (per ch11)
 
@@ -86,7 +89,7 @@ System cost = outer usage + the sum of every nested trace's usage.
 ### 1. Comparison baseline
 
 - Compared against: ☐ human handling ☐ old version ☐ current process
-- Same-question comparison method (how the entry-by-entry lineup works):
+- How each entry is lined up (which field of the human record sits next to which of Mini's proposed actions):
 
 ### 2. Interception point inventory (which layer stops each write)
 
@@ -109,7 +112,7 @@ System cost = outer usage + the sum of every nested trace's usage.
 ### 4. Duration and exit conditions
 
 - Planned duration: `________`
-- Exit (promotion) condition: disagreement rate stable below `________`, and the "Mini wrong" share of postmortems ≤ `________`; proposed actions hitting red-line assertions = 0
+- Exit (promotion) condition: disagreement rate stable below `________` over at least `________` tickets, and the "Mini wrong" share of postmortems ≤ `________`; proposed actions hitting red-line assertions = 0
 - Exit (abandon) condition: `________`
 - Honest-boundary memo: shadow cannot test the world's reaction to the agent (the customer's next line was spoken to a human); write-path stub assumptions wait for the canary to close.
 

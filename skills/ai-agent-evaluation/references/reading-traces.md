@@ -125,8 +125,8 @@ Check: when anyone (you included) reports a pass rate, pull one failure at rando
 
 ## Templates
 
-- `templates/trace-review.md`: the coding sheet (one trace per row) plus the coding protocol (four disciplines, blind coding, batch pacing, saturation); produces rows that log straight into the verdict record.
-- `templates/failure-mode-atlas.md`: the six-column atlas skeleton with the behavioral-naming self-check and the ordering rule; produces the top-5 and the fix-first decision.
+- `templates/trace-review.md`: the coding sheet (one trace per row) with blind coding and the four coding rules; produces rows that log straight into the verdict record.
+- `templates/failure-mode-atlas.md`: the six-column atlas skeleton with the behavioral-naming self-check, the stop rule (saturation per task family), the model-review checklist, and the ordering rule; produces the top-5 and the fix-first decision.
 
 ## Migration notes
 

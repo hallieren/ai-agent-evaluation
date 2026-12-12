@@ -36,3 +36,7 @@ docs/stylesheets/lessons.css
 
 # Skill test workspace (eval runs, regenerable; not part of the published repo)
 skills/*-workspace/
+
+# Reader work in the Chapter 4 Lab
+repo/labs/ch04/drafts/
+repo/labs/ch04/my-cases/

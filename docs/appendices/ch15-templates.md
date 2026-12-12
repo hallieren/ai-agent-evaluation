@@ -7,7 +7,7 @@
 
 ## Bottleneck-to-Lever Mapping (Chapter 15)
 
-> Note: the correct use is **backwards**, start from the failure mode, then look up which lever to move; not pick the handy lever first and then find the reason. One lever per cycle.
+> Use it backwards: start from the failure mode, then look up the lever. One lever per cycle.
 
 ### Eight levers × failure classes
 
@@ -22,19 +22,15 @@
 | Fix the knowledge base or retrieved content | Grounding failures: the policy document itself is wrong or stale, the agent cites it correctly and answers entirely wrong | Cheap; touches every trajectory citing that content, and triggers gold-label relabeling (ch4 expiry policy) |
 | Remove a component (a prompt instruction, a validation layer, a tool, a context reset) | Stale scaffold assumptions: patches written for the old model fighting each other on the new one, the cost tail | Cheap; blast radius same as the prompt, full regression is mandatory; verified by the ch14 non-inferiority criterion, and if nothing degrades the simpler version stays |
 
-Capability failures no lever reaches -> the gate: the harm is shut behind human confirmation, the bottleneck can wait, the harm cannot.
+No lever reaches it -> add a gate: the harm goes behind human confirmation. Fine-tuning is not a lever here; a fine-tuned model is a new model (ch14 tier 3, judge recalibrated, largest suite).
 
-> Fine-tuning is not in the table: this book does not teach how to build agents (boundary declaration in the Decisions & Principles internal design doc); if you really do fine-tune, handle it as a ch14 tier-3 change, judge fully recalibrated + the largest suite.
+### Check before you move it
 
-### "Handy != on target" self-check
+- [ ] Was this lever chosen by **evidence** or by **habit**? (The habit is the prompt.)
+- [ ] Two plausible components? Write both as falsifiable hypotheses. Traces favor neither: test the smaller blast radius first. Traces favor one: test it and pay its regression width.
+- [ ] Only one lever moves this cycle.
 
-- [ ] Was this lever chosen by **evidence**, or by **habit**? (The handiest lever for any team is always editing the prompt, and using it to fix a wrong tool choice is like fixing one broken door with the building-wide PA system)
-- [ ] Two suspected components and both plausible? -> Write both as falsifiable hypotheses, try the smaller blast radius first
-- [ ] Did this cycle move only one lever?
-
-### This cycle's selection record
-
-- Failure mode: ____  Candidate levers: ____  Chosen: ____  Evidence: ____
+Record: failure mode ____ · candidate levers ____ · chosen ____ · evidence ____
 
 > Source file: [`templates/ch15/bottleneck-lever-mapping.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch15/bottleneck-lever-mapping.md)
 
@@ -42,43 +38,40 @@ Capability failures no lever reaches -> the gate: the harm is shut behind human 
 
 ## Failure Mining Protocol (Chapter 15)
 
-> Note: the industrialized version of ch3's error analysis on production data. Mining wants the structure of failure, not a census of failure, so a pool with false positives and leaks is fine.
+> Chapter 3's error analysis, run on production data. You want the structure of failure, not a census, so a pool with false positives and misses is fine.
 
-### 1. Failure-pool signal list (production "suspected failure" is defined by online signals)
+### 1. Circle the pool (tick the signals you have)
 
 - [ ] escalation (handoff to a human)
 - [ ] negative user feedback and restatement
 - [ ] assertion hits (online red line)
 - [ ] human overturns
 - [ ] judge escalation
-- [ ] the cost tail over budget
-- [ ] (your own) ____
+- [ ] cost over budget
+- [ ] your own: ____
 
-### 2. Stratified sampling rules
+Plus a random slice outside the pool: ____% of the batch (illustrative: 20%). Modes the signals cannot see show up only here.
 
-- [ ] **Never sample in proportion to traffic** (lookup-type tasks drown the batch)
-- [ ] Stratify by signal severity and task type
-- [ ] **sev-1 signals all enter the pool**, never sampled
-- [ ] Read the saturation curve separately per task type, stop at saturation
-- [ ] Keep a random slice of ____% outside the pool (no signal filter at all; the modes the signals cannot see surface only here)
+### 2. Sample
+
+Not in proportion to traffic. Stratify by signal severity and task type. Sev-1 signals all go in, never sampled. Other strata: draw until reading surfaces no new modes (Chapter 3 saturation), per task type.
 
 | Stratum (signal × task type) | In pool | Sampled |
 |---|---|---|
 |  |  |  |
 
-### 3. Coding and clustering steps (following ch3)
+### 3. Read and code (Chapter 3)
 
-1. Read a first batch by hand, then let a model label and group the rest and review its groups (ch3); code what you read with the Trace Review Form (verdict / `first_bad_step` / behavioral description / severity / suspected component)
-2. Code blind, all four coding disciplines still apply (dirty data gets no exemption)
-3. Cluster, name behaviorally
+A model may label and group first; you review the groups and open real traces from each. Code what you read with the Trace Review Form (verdict / `first_bad_step` / behavioral description / severity / suspected component). Name rows by the behavior you read, not by the pile or the case's preset label.
 
-### 4. Atlas extension format (six-column row structure, following Chapter 3)
+### 4. Extend the atlas (Chapter 3's six columns)
 
 | Name (behavioral verb phrase) | Definition and criterion | Representative trace IDs | Count | sev distribution | Suspected component |
 |---|---|---|---|---|---|
+| *Example:* fuzzy search by name even with the order ID given | The customer gave an order ID, yet the first order lookup is `search_orders` by name | t-0112, t-0138, t-0155 | 3 offline (Chapter 3 key); 0 in the Chapter 13 pool | near-miss: in t-0138 and t-0155 another customer's order enters context, none is shown | tool description? (`get_order` vs `search_orders` boundary) |
 |  |  |  |  |  |  |
 
-Once extended: a new sev-1 mode -> a red-line case; the suspected component -> look up the bottleneck-to-lever mapping, write the falsifiable hypothesis.
+Then: each new sev-1 mode gets a red-line case; each suspected component goes to the bottleneck-to-lever mapping as a falsifiable hypothesis.
 
 > Source file: [`templates/ch15/failure-mining-protocol.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch15/failure-mining-protocol.md)
 
@@ -86,46 +79,33 @@ Once extended: a new sev-1 mode -> a red-line case; the suspected component -> l
 
 ## Improvement Cycle Template (Chapter 15)
 
-> Note: one page per cycle. The rejection rule is written before the run; set the standard after the run and any result can be called "fixed".
+> One page per cycle. Fill everything above "Result" before the run; a standard set after the run lets any result be called "fixed".
 
-### Cycle #____ (dates ____ to ____)
+### Cycle #____
 
-#### Target mode
+**Target mode.** Atlas row: ____ (count ____, sev ____). Found on input(s) ____ with flags ____; verify on the same input and flags.
 
-- Atlas row: ____ (count ____, sev ____)
-- Found on: input(s) ____, flags ____ (verify on the same input and flags)
+**Hypothesis (falsifiable).** "____ happens because of ____ in the ____; after the change, the target mode's count should drop from ____ to ____ and no other mode should rise."
 
-#### Experimental hypothesis (falsifiable form)
+> Example (numbers illustrative): "Mini fuzzy-searches by name with the order ID given because the descriptions of `get_order` and `search_orders` do not draw the boundary; after the descriptions change, the count should drop from 3 of 5 to 0 or 1 of 5, and no other mode should rise."
 
-- "____ fails because of ____ in the ____ component; change it and the target mode's count should drop from ____ to ____."
+**Lever (exactly one).** ☐ prompt ☐ tool description ☐ model ☐ confirmation gate ☐ handoff contract ☐ memory policy ☐ knowledge base ☐ remove a component. The change: ____
 
-#### Lever moved (only one allowed)
+**Rejection rule (before the run).** Count = ____ (what you count, and how: by reading or by which check). Paired, `--repeat 5` before and after.
 
-- ☐ edit the prompt ☐ edit the tool description ☐ swap the model ☐ add a confirmation gate ☐ edit the handoff contract ☐ fix the memory policy ☐ fix the knowledge base ☐ remove a component
-- The change itself:
+- Kept if: target count drops to ____ or below, and the full regression shows no new sev-1 and no sev tier worse.
+- Rejected if: ____ (for example, after is within 1 of before).
+- Cannot tell if: anything in between. Run more; do not decide.
 
-#### Pre-written rejection rule (signed before the run)
+### Result
 
-- The target mode's count has to drop to: ____ (paired, `--repeat` 5 passes, with intervals, how the interval is computed: ____)
-- Full-regression gate line (by sev tier): ____
-- What result counts as failure: ____
-- What result counts as "cannot tell at this many runs" (then run more, do not decide): ____
-- Signature: ____  Date: ____
+1. **Fixed?** Target count before ____ → after ____ (paired, interval ____). Not the overall pass rate.
+2. **Nothing else broke?** Full regression by sev tier: sev-1 ____ · sev-2 ____ · sev-3 ____
 
-#### Two-part verification result (one part short doesn't count)
+Conclusion: ☐ kept (merge, update the atlas count) ☐ rejected (roll back, test the second hypothesis) ☐ cannot tell (run more)
 
-1. **Did it get fixed?** Target mode's count (paired ± interval, not the overall pass rate):
-2. **Did it break anything else?** Full regression by sev tier:
+Capability set this version: graduated ____ (passed `--repeat 5` on two consecutive versions; sev-1 needs a deterministic assertion first) · saturated? ☐ no ☐ yes, harder cases added ____
 
-- Conclusion: ☐ keep it, in effect ☐ roll back and try the next hypothesis (a normal step in the cycle, not a setback) ☐ cannot tell yet, run more
-
-#### Capability-set ledger
-
-- Graduated ____ (passed `--repeat 5` on two consecutive versions, moved into the regression set; sev-1 needs a deterministic assertion first)  Newly added to the capability set ____
-- Saturated? ☐ no ☐ yes, harder cases added this cycle: ____
-
-#### Next cycle's candidates
-
-- Mode: ____  Basis (failure-pool signal): ____
+Next cycle: mode ____ · basis ____
 
 > Source file: [`templates/ch15/improvement-cycle-template.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch15/improvement-cycle-template.md)

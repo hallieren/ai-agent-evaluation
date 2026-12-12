@@ -34,7 +34,7 @@ The test for each note: can every statement in it be traced to the task or a too
 
 ## Forgetting or missed recall?
 
-The Lab step asks you to look in the memory store before you close anything as "forgetting". Here the store is the
+Before you close anything as "forgetting", look in the memory store. Here the store is the
 note chain printed at the end of each run. In the four offline runs nothing qualifies for either label, so there is
 nothing to reclassify. With a real model on the skeleton, the test is the one in the chapter: if session 3's reply
 lacks the new address, look at the chain. The entry is there: missed recall. The entry is absent: forgetting.

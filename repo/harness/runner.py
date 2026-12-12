@@ -97,6 +97,9 @@ def run_suite(cases, flags, repeat=1, synth_users=False, verbose=True):
             if synth_users and case.get("persona", "cooperative") != "cooperative":
                 from synth import synth
                 user_fn = synth.user_fn(case["persona"], case)
+            elif case.get("fragments"):
+                q = list(case["fragments"])
+                user_fn = lambda history, q=q: q.pop(0) if q else None
             tr, rec = run_case(case, flags, user_fn, trace_id=f"t-{rep:02d}{k:03d}")
             rec["run_id"] = f"r-{rep:02d}"
             traces.append(tr)

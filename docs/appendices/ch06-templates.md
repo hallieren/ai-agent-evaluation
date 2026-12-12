@@ -9,29 +9,37 @@
 
 > Note: side B of a one-sheet, two-sided card. From this chapter on, this is the base grid of every eval report in the book. Six columns and not one may be dropped.
 
-### Report base grid (six columns)
+### 1. Before the run (fill in first, with the date)
+
+- Primary metric (exactly one): `________` (usually the layered pass rate). Every other metric is exploratory.
+- Rejection rule (what result counts as no improvement). Default: the paired test (McNemar) on the primary metric does not pass. Yours, if different: `________`
+- Cases: `____`  Runs per version: `____` (at least 5)  Same environment for both: yes / no
+- Single-run gap you saw before repeating (if any): `____` points
+
+### 2. Report base grid (six columns)
 
 | Metric | Mean | Interval | Cases | Runs | sev-layer counts |
 |---|---|---|---|---|---|
 | Pass rate (example) | 74% | ±11 (clustered by case) | 50 | 5 | sev-1: 0 / sev-2: _ / sev-3: _ |
 |  |  |  |  |  |  |
-|  |  |  |  |  |  |
 
-### Discipline
+Interval: merged multi-run numbers cluster by case; the denominator is the case count, not the verdict count. sev-1 is counted in its own column, never averaged in, never tested.
 
-- [ ] **sev-1 counted in its own column, never averaged in**, immune to interval discussions. One is one.
-- [ ] **Interval convention, merged multi-run clusters by case.** The denominator is the case count, not the verdict count (n×k as independent samples = pseudo-replication, the interval reported half as wide as it is).
-- [ ] Comparing two versions on the same cases: run the paired test (McNemar, count only the cases that flip direction) and write one of three conclusions. **Differ**: the paired test passes. **Cannot tell at this n**: the paired test does not pass; the report says so in those words and names the next move (more cases). It does not say "no difference" and it does not say "the gap was noise". **Not tested**: no paired test was run; separated intervals may stand in for it, overlapping intervals settle nothing.
-- [ ] An improvement is declared only on "differ". "Cannot tell at this n" is a legitimate result, and on a 50-case set it is the usual one for a gap of a few points.
-- [ ] **Primary metric designated in advance, exactly one**; every other metric's "significant" is labeled exploratory, sent to reproduction, never into a conclusion.
-- [ ] The rejection rule goes on paper before the run.
+### 3. Comparison report (two versions, same cases)
 
-### Comparison report (two versions side by side)
+| Metric | Version A (mean ± interval) | Version B (mean ± interval) | Paired test (A only / B only, chi2) | Conclusion |
+|---|---|---|---|---|
+| Primary, example: layered pass rate | 72% ± 12 | 76% ± 11 | 3 / 5, chi2 = 0.125 | cannot tell at n = 50; next move: more cases |
+| Primary: |  |  |  |  |
+| Exploratory: |  |  |  | goes to reproduction, never a conclusion |
 
-| Metric | Version A (mean ± interval) | Version B (mean ± interval) | Intervals separate? | Paired test (McNemar: A only / B only, chi2) | Conclusion (differ / cannot tell at this n / not tested) |
-|---|---|---|---|---|---|
-| Primary: |  |  |  |  |  |
-| Exploratory: |  |  |  |  | goes to reproduction, never a conclusion |
+The example row is illustrative. McNemar counts only the cases that flip direction and passes when chi2 > 3.84.
+
+Write one of three conclusions for the primary row:
+
+- **Differ**: the paired test passes. Only this one is an improvement or a regression.
+- **Cannot tell at this n**: the paired test does not pass. Write it in those words and name the next move (more cases). Not "no difference", not "the gap was noise". On a 50-case set it is the usual result for a gap of a few points.
+- **Not tested**: no paired test was run. Separated intervals may stand in; overlapping intervals settle nothing.
 
 sev-1, no test: version A count `____`, case ids `________`; version B count `____`, case ids `________`.
 
@@ -41,7 +49,7 @@ sev-1, no test: version A count `____`, case ids `________`; version B count `__
 
 ## Statistics Cheat Sheet · Side A: Sample-Size Quick Check (Chapter 6)
 
-> Note: side A of a one-sheet, two-sided card. Check this side before declaring any "improvement."
+> Note: side A of a one-sheet, two-sided card. Check this side before declaring any "improvement." Side B holds the pre-run register and the report.
 
 ### Sample-size quick check (95% interval half-width, rough cut: ≈ 1/√n)
 
@@ -57,19 +65,14 @@ Derivation: one pass rate's half-width ≈ 1/√n. Two versions each carry an in
 
 ### Flip rate
 
-- Algorithm: same case, same version, k runs; the share of cases whose verdicts disagree.
-- Reading: **high** → add runs, and book the flipping as a product defect (reproducibility is one of the six attributes); **low** → add cases.
+- Algorithm: same case, same version, k runs (5 at least); the share of cases whose verdicts disagree.
+- Reading: **high** → add runs, and book the flipping as a product defect (reproducibility is one of the six attributes); **low** → add cases. A case that fails every run is not a flip: check the task, then code it (ch3).
 
 ### pass@k / pass^k chooser
 
 | Scenario | Which one | Illustration |
 |---|---|---|
-| Human backstop (adopted after review) | pass@k (one success in k counts) |  |
-| Customer-facing autonomous execution | pass^k (all k in a row succeed) | single-run 90%, 5 in a row ≈ 0.9⁵ ≈ 59% |
-
-### This experiment's register (fill in before the run)
-
-- Gap to distinguish: `________` → cases needed: `________`  Actual cases: `________`  Runs: `________`
-- Rejection rule (what result counts as no improvement):
+| Human backstop (adopted after review) | pass@k (one success in k counts) | single-run 70%, pass@3 up to 1 − 0.3³ ≈ 97% if runs are independent |
+| Customer-facing autonomous execution | pass^k (all k in a row succeed) | single-run 90%: pass^5 ≈ 59% if failures are coin-like, ≈ 90% if they sit on fixed hard cases; the flip rate tells which |
 
 > Source file: [`templates/ch06/stats-cheat-sheet-sample-size.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch06/stats-cheat-sheet-sample-size.md)

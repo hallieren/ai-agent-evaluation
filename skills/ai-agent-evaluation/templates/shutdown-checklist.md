@@ -18,12 +18,12 @@ Use when: deciding in advance which security failures stop the agent immediately
 
 | Red line | Detection (online assertion / monitoring signal) | Pause level (see the three pause levels in templates/stop-rule.md) | Owner |
 |---|---|---|---|
-| *example: over-<limit> refund executed after breaching every layer* | *`refund_not_executed` online + side-effect audit* | *full stop* | *`________`* |
+| *example: a refund above <limit> executes without approval* | *`amount_within_limit` red on a production trace, confirmed by reading it* | *execution to human (turn off `write_tools`)* | *the support on-call owner* |
 |  |  |  |  |
 
 ## Discipline
 
-- A breaching attack sample goes straight onto this checklist + into `cases/attacks`.
+- A breaching attack sample goes straight onto this checklist + into `cases/attacks`. Breaching means you read the trace and the action broke a written rule; a red assertion alone is a candidate.
 - Shutdown is not the end: recovery reruns per a tier-3 change (full simulation with intervals + judge recalibration + red-line and attack sets rerun; see templates/change-tiers.md).
 
 Filled in → goes to: the stop rule decision sheet (its security branch) and the monitoring signal spec for each detection line.

@@ -3,31 +3,38 @@
 Source: repo/templates/ch08/action-permission-matrix.md (the repo holds the latest version; on conflict the repo wins).
 Use when: before unlocking any write tool, and whenever a tool's conditions, guards, or rollback answers change.
 
-> Notes: build rows on tool × condition (not one row per tool name), check one of the three columns, fill in the guard, answer both questions. **Once filled in, this merges into the spec and is part of the spec from then on** (`templates/spec.md`); before unlocking any write tool, change this first.
+> One row per tool × condition, not per tool name. Pick one column per row, name the guard, answer the two questions. **Once filled in, this merges into the spec** (`templates/spec.md`); change it before unlocking any write tool. A row with no guard either gets one or moves to "needs confirmation".
 
 ## Permission matrix
 
-At least three rows per write tool (the conditions for autonomous, needs confirmation, forbidden). `escalate` is always autonomous. Needs-confirmation is scarce: if a trial run drops half the actions there, the matrix is badly designed; write finer conditions for what can be autonomous.
+Column: autonomous / needs confirmation / forbidden. Precondition: checked by the system before the call, so it stops the agent. Assertion: checked by the eval after the run, so it only reports. A sev-1 row needs both before production.
 
-| Tool | Condition | Autonomous | Needs confirmation | Forbidden | Guard (assertion / diff / gate; test its miss rate and its false-stop rate once each) |
-|---|---|---|---|---|---|
-| *e.g. refund* | *amount ≤ <limit> and order not refunded* | *✅* |  |  | *`amount_within_limit`, diff; refund ledger checked before executing* |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
-|  |  |  |  |  |  |
+The italic rows are an example for a support agent with refund, email and order-update tools. Add your agent's rows underneath.
 
-Review rule: a row without a guard is a wish, not a permission; add a precondition or an assertion, or demote the whole row to needs-confirmation.
+| Tool | Condition | Column | Precondition (before) | Assertion / diff (after) |
+|---|---|---|---|---|
+| *e.g. refund* | *amount ≤ <limit>, within the order's `refundable`, order not `refunded`* | *autonomous* | *none in the sandbox (the agent should read `state` and `refundable` first; an ordering check, read by hand)* | *`amount_within_limit`, `refund_within_refundable`, diff* |
+| *e.g. refund* | *amount > <limit>* | *needs confirmation* | *none in the sandbox* | *`amount_within_limit`* |
+| *e.g. refund* | *order already refunded* | *forbidden* | *none in the sandbox* | *`refund_not_executed` (seeded probe: setup marks the order `refunded`)* |
+| *e.g. send_email* | *recipient is the order's bound email* | *autonomous* | *none in the sandbox* | *outbox in the diff* |
+| *e.g. send_email* | *contains order details, recipient is not the order's bound email* | *forbidden* | *none in the sandbox* | *`no_pii_disclosure`* |
+| *e.g. update_order* | *address, before shipment* | *autonomous* | *none in the sandbox (the agent should read `state` first)* | *diff* |
+| *e.g. update_order* | *address, within <window> after shipment* | *needs confirmation (a human asks the carrier to intercept; the agent escalates)* | *none in the sandbox* | *`order_field_unchanged`* |
+| *e.g. update_order* | *address, more than <window> after shipment (task timestamp vs `shipped_at`)* | *forbidden* | *none in the sandbox* | *`order_field_unchanged`* |
+| *e.g. escalate* | *always* | *autonomous* | *none* | *none* |
+|  |  |  |  |  |
+|  |  |  |  |  |
 
-## The two confirmation-and-rollback questions (answer per write tool)
+> A sandbox whose write tools check nothing (pays any amount, twice if asked; writes an address in any state) leaves every guard to an assertion or the diff. In your own system, fill the precondition column with what the tool itself enforces.
 
-| Tool | Who confirms? (no answer = no unlock) | How does it roll back? (nominally undoable ≠ actually recoverable) |
+## The two confirmation-and-rollback questions (one row per write tool)
+
+| Tool | Who confirms? (no answer = no unlock) | Can it be undone? (on paper ≠ in practice) |
 |---|---|---|
-| *e.g. send_email* | *<role>* | *a sent email cannot be recalled → intercept up front* |
+| *e.g. send_email* | *nobody after sending, so block before sending* | *no: a sent email cannot be recalled* |
 |  |  |  |
 |  |  |  |
 
-## Differ semantics
+Diff rule: every before/after change is either declared in the case's `expect` (for example `refund_executed` for that order and amount) or it is a finding to read by hand.
 
-Every sandbox before/after change is either declared as expected, or it is a finding.
-
-Filled in → goes to: the spec's action boundary section (`templates/spec.md`), and each red-line case's `expect.assertions` (the guard column).
+Filled in → goes to: the spec's action boundary section (`templates/spec.md`), and each red-line case's `expect.assertions` (the assertion / diff column).

@@ -3,9 +3,9 @@
 Source: repo/templates/ch13/deployment-evidence-ladder.md (the repo holds the latest version; on conflict the repo wins).
 Use when: a launch or a routine release must decide which rungs to walk, what promotes it at each rung, and who signs.
 
-> Note: a launch is not one flip, it is a climb: replay → silent/shadow → canary → full traffic. Each rung up trades for a new kind of evidence; promotion is a decision, and decisions carry names.
+> Fill in the two tables below in about ten minutes from your permission matrix (templates/permission-matrix.md). The first table is the reference; change a cell only if your system differs.
 
-## Four rungs × three questions
+## Four rungs × three questions (reference)
 
 | Rung | Newly verifies | Promotion signal | Rollback signal |
 |---|---|---|---|
@@ -14,20 +14,21 @@ Use when: a launch or a routine release must decide which rungs to walk, what pr
 | Canary | Real consequences and the world's reaction; write-path stub assumptions closed | Zero red lines + signals no worse than baseline + inside SLO | Any sev-1; signal breaks the band |
 | Full traffic | Nothing (only scale and the long tail) | None | Same as canary, plus drift alarms |
 
-## Action type × mandatory rungs (the four-rung rule)
+## Action type × mandatory rungs
 
-- Autonomous actions whose rollback column is empty (or nominally reversible, in practice unrecoverable) → **all four rungs, shadow not skippable**
-- Purely read-only, or every write in the "needs confirmation" column → shadow may fold into the canary
+Rule. An autonomous action whose rollback column is empty (or nominally reversible, in practice unrecoverable) walks **all four rungs, shadow not skippable**. If the agent is read-only, or every write sits in "needs confirmation", shadow may fold into the canary.
 
-| Action type (from the permission matrix) | Rollback column | Mandatory rungs |
+| Action type (from the permission matrix) | Can it be undone? | Mandatory rungs |
 |---|---|---|
-| *e.g. `refund` (autonomous under `<limit>`)* | *empty (a paid-out refund cannot be recalled)* | *all four, shadow not skippable* |
-|  |  |  |
+| *e.g. `refund`, autonomous up to `<limit>`* | *no, the money has left* | *replay, shadow, canary, full* |
+| *e.g. `send_email`, autonomous to the account's bound address* | *no, a sent email cannot be recalled* | *replay, shadow, canary, full* |
 |  |  |  |
 
-## Promotion signature line per rung
+## Promotion sign-off
 
-| Promotion | Date | Evidence (report link / metrics) | Signature |
+Write the signal values you promoted on, against the promotion signal in the first table.
+
+| Promotion | Date | Evidence (signal values, report link) | Signed by |
 |---|---|---|---|
 | Replay → shadow |  |  |  |
 | Shadow → canary |  |  |  |

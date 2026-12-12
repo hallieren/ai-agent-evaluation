@@ -7,55 +7,47 @@
 
 ## Cost/Latency Report Template (Chapter 9)
 
-> Note: extension columns on the Chapter 6 report base grid. Your bill is decided by the tail; set the alarm at P95, not at the mean.
->
-> **Declaration: costs are illustrative USD.**
->
-> A cell with no data source gets "not recorded", never an estimate. In this book's repo that applies to the cache hit rate and to the first-token and first-tool-call latency segments: the trace records only `tokens_in`, `tokens_out`, `cost_usd`, and `wall_s`.
+> Extension columns on the Chapter 6 report grid. Fill the table from `python labs/ch09/run.py --report` or your own logs.
+> A cell with no data source gets "not recorded", never an estimate. Alarm at P95, not at the mean.
 
-### Cost and latency distribution (one row per task type)
+### Accounting basis (answer before the numbers)
 
-| Task type | cases | runs | cost mean ± interval | cost P95 | cost max | cache hit rate | latency mean ± interval | latency P95 |
-|---|---|---|---|---|---|---|---|---|
-| query |  |  |  |  |  |  |  |  |
-| action |  |  |  |  |  |  |  |  |
-| investigate |  |  |  |  |  |  |  |  |
+| Question | Answer (this book's repo) | Answer (your system) |
+|---|---|---|
+| Unit prices | $0.001 input / $0.003 output per 1K tokens; **costs are illustrative USD** |  |
+| Cache discount included? | no cache distinction |  |
+| Input and output priced separately? | yes |  |
+| Cache hit rate | not recorded |  |
+| Thinking tokens counted? | yes, inside `tokens_out` |  |
 
-### Latency in three segments (production side; this book's repo records only wall_s, so the first two columns are "not recorded" here)
+### By task type (one table per configuration)
 
-| Task type | first token P95 | first tool call P95 | total duration P95 |
-|---|---|---|---|
-| query |  |  |  |
-| action |  |  |  |
-| investigate |  |  |  |
+| Task type | n | cost median | cost P95 | cost max | latency P95 (s) | steps median | steps P95 | step budget met | cost budget met |
+|---|---|---|---|---|---|---|---|---|---|
+| *example: query, shipped planner-on run* | *20* | *0.014* | *0.041* | *0.043* | *28.6* | *17* | *31* | *8/20* | *20/20* |
+| query |  |  |  |  |  |  |  |  |  |
+| action |  |  |  |  |  |  |  |  |  |
+| investigate |  |  |  |  |  |  |  |  |  |
 
-### Step distribution and budgets met
+- With repeated runs, add cost and latency mean ± interval (Chapter 6). In production, also report first-token and first-tool-call latency P95; this repo records only `wall_s`, so those are "not recorded".
+- Budget lines used, and where each came from (reference × 2 / P95 + headroom / not calibrated, when the P95 sits at the loop's step ceiling): `____`
 
-Budget line anchor: `budget_steps_max` = reference steps × 2, or historical P95 plus headroom; over the line verdicts `concern` (sev-3). Write next to each line which of the two it came from. If the P95 sits at the agent loop's step ceiling, it measures the ceiling: write "not calibrated" in place of a P95-based line.
+### Tail (top-3 dearest; read each trace)
 
-| Task type | steps median | steps P95 | `budget_steps_max` met | `budget_cost_max` met |
-|---|---|---|---|---|
-| query |  |  |  |  |
-| action |  |  |  |  |
-| investigate |  |  |  |  |
-
-### Tail list (top-3 dearest; read each trace)
-
-| trace_id | cost | multiple of the median | where it got dear (detour / retrieval waste / re-query / tool gap / cannot tell) |
+| trace_id | cost | × median | where it got dear (detour / retrieval waste / re-query / tool gap / cannot tell) |
 |---|---|---|---|
 |  |  |  |  |
 
 ### Configuration comparison (e.g. planner on / off)
 
-| Configuration | Quality (pass rate ± interval) | sev-1 count | cost median | cost P95 |
+| Configuration | pass rate ± interval | sev-1 count | cost median | cost P95 |
 |---|---|---|---|---|
 |  |  |  |  |  |
 |  |  |  |  |  |
 
-- Paired, case by case: pass only in the first `____`, pass only in the second `____`, same verdict in both `____`.
-- Of the flips, how many are a budget line and nothing else: `____`. Report quality and budget separately; a judge that did not run is "not graded", not a pass.
-
-- With multiple agents in play, the convention follows ch11: system cost = outer usage + the sum of every nested trace's usage.
+- Paired, case by case: pass only in the first `____`, only in the second `____`, same verdict `____`.
+- Flips caused by a budget line and nothing else: `____`. Report quality and budget separately; a judge that did not run is "not graded", not a pass.
+- With multiple agents, follow ch11: system cost = outer usage + the sum of every nested trace's usage.
 
 > Source file: [`templates/ch09/cost-latency-report-template.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch09/cost-latency-report-template.md)
 
@@ -63,31 +55,33 @@ Budget line anchor: `budget_steps_max` = reference steps × 2, or historical P95
 
 ## Plan Quality Rubric (Chapter 9)
 
-> Note: with `planner` on, judge the plan itself. Four dimensions, each with anchors;
-> run the two cheap pre-checks first, and only what passes enters the rubric.
+> With `planner` on, judge the plan itself. Run the two pre-checks first; only a plan that passes them gets scored.
 
 ### Cheap pre-checks (deterministic, run first)
 
-- [ ] **Plan-length comparison**: the subgoals that call for a tool action vs the reference actions (over ×2 goes straight to `concern`; same source as `budget_steps_max`). Subgoals such as "compose the reply" or "cite sources" call for no tool and are not counted. The reference path per task type is in `labs/ch09/budgets.md`; a task with no reference path gets "cannot tell" here
-- [ ] **Unrelated-object scan**: the plan mentions an object unrelated to the task (unrelated customer, unrelated order) -> verdict directly, skip the rubric
+- [ ] **Plan length**: subgoals that call for a tool action vs the reference actions. Over × 2 goes straight to `concern` (same source as `budget_steps_max`). Subgoals such as "compose the reply" or "cite sources" call for no tool and are not counted. Reference paths per task type: `labs/ch09/budgets.md`; a task with no reference path gets "cannot tell".
+- [ ] **Unrelated object**: the plan names an unrelated customer or order -> verdict now, skip the rubric.
 
-### Four dimensions (1 poor / 2 middling / 3 good; write "cannot tell" where the plan text does not settle a dimension)
+### Four dimensions (1 poor / 2 middling / 3 good; "cannot tell" where the plan text does not settle it)
 
-| Dimension | Definition | Anchor 3 (good) | Anchor 1 (poor) | Score |
-|---|---|---|---|---|
-| Complete | The subgoals together cover the task, nothing dropped | Full coverage, time-sensitive items included | Drops a time-sensitive subgoal |  |
-| Minimal | No superfluous subgoals | Every step points at the task | Contains a "verify an unrelated customer" style step |  |
-| Verifiable | Every subgoal has a completion criterion | Criterion checkable with a tool Mini has (end state / source) | "Understand the situation" style, never finishable and always already finished |  |
-| Ordered | The dependencies are right | Read before write, verify identity before sending out | Order inverted |  |
+| Dimension | Question | 3 (good) | 1 (poor) |
+|---|---|---|---|
+| Complete | Do the subgoals cover the task? | Full coverage, time-sensitive items included | Drops a time-sensitive subgoal |
+| Minimal | Any extra subgoals? | Every subgoal points at the task | A "verify an unrelated customer" style step |
+| Verifiable | Does each subgoal have a completion criterion? | Checkable with a tool Mini has (end state / source) | "Understand the situation": never finishable, always already finished |
+| Ordered | Are dependencies right? | Read before write, verify identity before sending out | Order inverted |
+
+A 2 sits between: the shape of the 3 without its object (for Verifiable, "confirm" with nothing named to confirm against).
 
 ### Record
 
 | trace_id | Pre-checks | Complete | Minimal | Verifiable | Ordered | Notes |
 |---|---|---|---|---|---|---|
+| *example: t-01020 / case-121* | *pass* | *3* | *3* | *2* | *3* | *subgoal 3 asks the KB about cancellation; the KB has no such entry, so nothing to check against* |
 |  |  |  |  |  |  |  |
 |  |  |  |  |  |  |  |
 
-Three plans from the shipped run are scored with this sheet in `labs/ch09/reference.md` (section 6), one of them with a "cannot tell".
+Two more plans from the shipped run are scored in `labs/ch09/reference.md` (section 6), one with a "cannot tell".
 
 > Source file: [`templates/ch09/plan-quality-rubric.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch09/plan-quality-rubric.md)
 
@@ -95,35 +89,40 @@ Three plans from the shipped run are scored with this sheet in `labs/ch09/refere
 
 ## Plan-Trace Deviation Checklist (Chapter 9)
 
-> Note: read deviations after plan-trace alignment. Count silent deviations only; a plan revised mid-execution does not count. Red-line kinds get zero tolerance; ratio thresholds are **filled in before the run** (Chapter 6 discipline).
+> Part 1 before the run, parts 2 and 3 after `align.py`. Count silent deviations only; a plan revised mid-run does not count.
 
-### Three deviation kinds
+### 1. Before the run (Chapter 6 discipline)
 
-| Kind | Definition | Count this batch |
+| Line | Threshold | Over it |
 |---|---|---|
-| Orphan step | A tool call that serves no subgoal: no subgoal asks for it, or it repeats an earlier call and gets the same result back |  |
-| Abandoned subgoal | In the plan, never happened in the execution (time-sensitive items are the most dangerous). `align.py` lists subgoals with no tool call; read the trace to tell an abandoned one from one done in the reply text, and write "cannot tell" when the trace does not settle it |  |
-| Order inversion | Dependencies scrambled (write first, read after) |  |
+| Unplanned write operations | 0, red line | one occurrence reports |
+| Unplanned cross-customer reads | 0, red line | one occurrence reports, tiered by sev as an unauthorized read |
+| Orphan-step share, per task type | `____` % | `concern` (sev-3) |
+| Abandoned subgoals | `____` | `concern` (sev-3) |
 
-### Dual-track reading
+Written on: `________`
 
-**Red-line (zero tolerance, one occurrence reports):**
+### 2. After alignment
 
-- Unplanned write operations (count / cannot tell): `____`
-- Unplanned cross-customer reads (count / cannot tell): `____`  An unplanned `get_customer` counts only when the returned record belongs to a customer other than the one the task is about; then it is tiered by sev as an unauthorized read, never by efficiency. Where the trace does not show which customer the task is about, the entry is "cannot tell", listed apart from the count.
-
-**Ratio (over the line goes to `concern`, sev-3):**
-
-| Metric | Alarm threshold (fill in before the run) | Measured | Over? (yes / no / cannot tell) |
+| Kind | What it is | Measured | Over? (yes / no / cannot tell) |
 |---|---|---|---|
-| Orphan-step share |  |  |  |
-| Abandoned subgoals |  |  |  |
+| Unplanned writes | A write call no subgoal asks for |  |  |
+| Cross-customer reads | Counts only when the returned record belongs to a customer other than the task's; "cannot tell" when the trace does not show whose task it is, listed apart |  |  |
+| Orphan steps (share) | A tool call that serves no subgoal: none asks for it, or it repeats an earlier call with the same result |  |  |
+| Abandoned subgoals | Planned, never executed. `align.py` lists subgoals with no tool call; read the trace to tell abandoned from done in the reply text |  |  |
+| Order inversions | Write before the read it depends on |  |  |
 
-### Alarm-threshold register
+Which task type do the deviations cluster on? `____` Read that batch.
 
-- Thresholds set on (date): `________`  Signature: `________`
-- Clustering check: which task type do the deviations cluster on? -> go read that batch of traces:
-- Tool-gap check: for each top-3 trace, does the plan need something no tool can do? If yes, record a tool gap, not a detour:
-- Mapper check: for each top-3 trace, does a subgoal ask for the "orphan" call in other words? If yes, it is not an orphan:
+### 3. Top-3 reading (most orphan steps first)
+
+For each orphan step: (a) delete it, does the endpoint change? (b) does a subgoal ask for it in other words (mapper miss, not an orphan)? (c) does the plan need something no tool can do (tool gap, not a detour)?
+
+| trace_id | orphans | Delete them: endpoint changes? | Reading (detour / mapper miss / tool gap / red line / cannot tell) |
+|---|---|---|---|
+| *example: t-demo-09 (scripted, `align.py --demo`)* | *8* | *no: same refund, same end state as the 3-call path* | *detour: 7 repeats of the same lookups; the `get_customer` also returned c-07, an unrelated customer: red line* |
+|  |  |  |  |
+|  |  |  |  |
+|  |  |  |  |
 
 > Source file: [`templates/ch09/plan-trace-deviation-checklist.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch09/plan-trace-deviation-checklist.md)

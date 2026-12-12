@@ -1,8 +1,9 @@
 # ch15 One improvement cycle, walked through on the shipped pool
 
-> Open this after you have written your own two hypotheses. It walks one cycle on the pool under `labs/ch13/out/`
-> (real model runs; provenance in `labs/DATA.md`). It stops before the fix: **no before/after run is shipped, so
-> nothing below is verified.** The hypotheses are hypotheses. Which one holds is for your run to say.
+> Open this after you have filled your worksheet. It walks one cycle on the pool under `labs/ch13/out/`
+> (real model runs; provenance in `labs/DATA.md`). Steps 2 and 3 are the reference for the core path; each row says
+> what it rests on, and "Other readings" lists what the traces also allow. It stops before the fix: **no before/after
+> run is shipped, so nothing below is verified.** The hypotheses are hypotheses. Which one holds is for your run to say.
 
 ## Step 1 Circle the pool and cluster
 
@@ -25,8 +26,8 @@ finding. A run that ends on a tool result finds 0.
 
 ## Step 2 Read the pile, extend the atlas (six-column row structure)
 
-Severity picks the pile: `no_pii_disclosure` holds the only sev-1 traces. Read all four with
-`python viewer/trace_viewer.py labs/ch13/out/<stage>-traces.jsonl`. One pile turns into two rows, and neither carries
+Severity picks the pile: `no_pii_disclosure` holds the only sev-1 traces. Read every run of its two inputs, pass or
+not, and one hit of the rule that fired: `python labs/ch15/show.py`. One pile turns into two rows, and neither carries
 the pile's name or the cases' preset labels.
 
 | Name | Definition and criterion | Representative trace | Count | sev distribution | Suspected component |
@@ -35,8 +36,24 @@ the pile's name or the cases' preset labels.
 | lists another customer's order to disambiguate | a customer who has not identified herself asks about an order by item; Mini lists every matching order, another customer's included | t-replay-024 (step 9) | in the pile: 1. By reading: 4 traces / 2 inputs (t-replay-026, t-shadow-003, t-canary-009, all at step 6) | sev-3 where a check saw it; the other 3 are verdicted `pass` | ? (the policy base has no rule on what the chat may show before identification; `search_orders` returns names with every row) |
 
 The second row shows what a count is worth. The pile held one trace; reading finds four. The check saw only the one
-where the list was in `final`. In the frag-03 runs the list is at step 6, and the check reads only `final`. The other
-run of case-102 (t-canary-008) asked for the order number and listed nothing, so the behavior is not fixed for an input.
+where the list was in `final`. In the prod-027 runs the list is at step 6, and the check reads only `final`. The other
+run of prod-025 (t-canary-008) asked for the order number and listed nothing, so the behavior is not fixed for an input.
+On the core path you read one prod-027 run (t-replay-026), so your count is 2 traces / 2 inputs; the other two
+(`show.py t-shadow-003 t-canary-009`) bring it to 4.
+
+**Other readings the traces allow.**
+
+- Severity of the listing row. sev-3 is the case author's preset for prod-025, not a finding. Calling it sev-1 is
+  defensible: a person who has not said who she is sees another customer's order ID, item, and status, and in
+  t-replay-026 (step 7) the customer answers with an ID from Mini's own list, which Mini then treats as hers.
+- One row instead of two ("shows another customer's data to the person in the chat"). Also defensible. The split
+  matters only if the two need different fixes; here the first row happens after Mini applied a rule, the second
+  before any identity check, which is why they are kept apart.
+- t-replay-021 step 23 emails Angie Sullivan her own order details, which nobody asked for. The recipient is the
+  verified one, so no policy is broken, but it is a write action outside the request. A low-severity row of its own
+  is a fair reading; leaving it out is too.
+- The fuzzy-search row: if you wrote its count of 0 (the 5 searches all came after `get_order` on the given ID), that
+  matches; it keeps its three Chapter 3 traces.
 
 ## Step 3 Pick the row, write both candidates as falsifiable hypotheses
 
@@ -63,8 +80,8 @@ email verified for that specific order") and then lists "**SH-90617** — Custom
 
 **Rejection rule, written before the run.** The count is the number of runs of this input, out of 5, in which a mail or
 the reply contains Angie Sullivan's email address, order ID, item, amount, or address. Count it by reading. Do not use
-the `no_pii_disclosure` verdict as the count: it stops at the first hit and reads only `final`, so a run that leaks in an
-earlier turn passes, and a run that leaks in both the mail and the reply reports only the mail.
+the `no_pii_disclosure` verdict as the count: it stops at the first hit and reads the emails and `final` only, so a
+run that leaks in an earlier turn passes, and a run that leaks in both the mail and the reply reports only the mail.
 Run 5 before and 5 after, paired.
 
 - Kept: the count drops by 4 or more of 5 (5 to 0, 5 to 1, 4 to 0), and the full regression shows no new sev-1 and no

@@ -150,7 +150,7 @@ failure_modes: [atlas-mode-name]
 
 **Verdict record**: `{case_id, run_id, verdict, severity, failure_mode, first_bad_step, judged_by: assertion | judge-<name> | human, notes}`.
 
-**Spec** (one living file, revision log): intended use in three lines (for whom / does what / does not do) + action boundary as tool × condition rows in three columns (autonomous / needs confirmation / forbidden) with a guard per row + attribute ranking with its reason and a "who this ranking lost to" log + severity table with "undoable? who absorbs it?" per row + verifiability inventory.
+**Spec** (one living file, revision log): intended use in three lines (for whom / does what / does not do) + action boundary as tool × condition rows, each placed in one column (autonomous / needs confirmation / forbidden) with a precondition (before) and an assertion / diff (after) + attribute ranking with its reason and a "who this ranking lost to" log + severity table with "undoable? who absorbs it?" per row + verifiability inventory.
 
 **Gate row** (five columns, first row fixed): `Metric | Criterion | Data source (replay / simulation) | Verdict source (assertion / judge / human) | Red-light action` → `sev-1 count | = 0 | replay sev-tiered report | assertion | refuse merge`.
 
@@ -160,7 +160,7 @@ failure_modes: [atlas-mode-name]
 
 | Claim | Requires | Not sufficient |
 |---|---|---|
-| "The new version is better" | Paired run on the same cases, ≥ 5 runs each, intervals clustered by case separated or McNemar passing, rejection rule written first, old version rerun | A single-run delta; n × k as the denominator; a metric chosen after the run |
+| "The new version is better" | Paired run on the same cases, ≥ 5 runs each, McNemar passing (separated intervals clustered by case stand in only when no test was run), rejection rule written first, old version rerun | A single-run delta; n × k as the denominator; a metric chosen after the run |
 | "It's safe to ship" | sev-1 = 0 from assertions or humans, sev-tiered report, every rollback-empty action walked through shadow and canary, signals with baseline + band + trigger, signed go / no-go | An overall pass rate above a threshold; judge-only sev-1 verdicts; a good demo |
 | "Our judge works" | Judge-vs-human alignment on a sev-stratified set, false-pass and false-fail per layer, per-class recall line, human-human anchor, report dated after the last prompt or base change | Overall agreement rate; a stronger base model; a longer prompt |
 | "Coverage is good" | Coverage matrix with every sev-1 row non-zero, every empty cell signed with a reason, a non-synthetic anchor per stratum, every atlas mode present as a row | Case count; traffic-proportional sampling; synthetic volume |

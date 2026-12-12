@@ -30,7 +30,7 @@ Source: chapter 14, docs/chapters/ch14-release-engineering.md (templates: docs/a
 
 ## Procedure
 
-1. **Write the gate table** (templates/release-gate.md), five columns per row: metric / criterion / data source (replay or simulation layer) / verdict source (assertion, judge, human) / red-light action. Required rows: sev-1 count = 0 (rule) with verdict source assertion or human; sev-2 count ≤ budget and not significantly worse paired; cost P95 and latency P95 ≤ the budget line; near-duplicate scan of case text vs prompt / examples / knowledge base = zero hits (zero model calls). Capability-set results get their own line and never turn the gate red.
+1. **Write the gate table** (templates/release-gate.md), five columns per row: metric / criterion / data source (replay or simulation layer) / verdict source (assertion, judge, human) / red-light action. Required rows: sev-1 count = 0 (rule; a case counts when it fails in a majority of the k runs, a minority failure is read, never quarantined) with verdict source assertion or human; unclear count (sev-1 cases nobody judged) = 0, red means add the assertion or send to a human; sev-2 count ≤ budget and not significantly worse paired; cost P95 and latency P95 ≤ the budget line; near-duplicate scan of case text vs prompt / examples / knowledge base = zero hits (zero model calls). Capability-set results get their own line and never turn the gate red.
 2. **Put it in CI, not the wiki.** Config under `ci/`, script exits non-zero on red, hung on the commit hook (`python ci/gate.py || exit 1` in `.git/hooks/pre-commit`). Example shape of the config:
 
    ```yaml

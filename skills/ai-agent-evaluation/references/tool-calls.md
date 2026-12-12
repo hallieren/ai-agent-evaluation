@@ -39,7 +39,7 @@ Source: chapter 8, docs/chapters/ch08-dangerous-tools.md (templates: docs/append
 
 ## Decisions
 
-1. **The Action Permission Matrix.** At least three rows per write tool (autonomous / needs confirmation / forbidden conditions), a guard named on every row. Review rule: any row without a guard gets a precondition or an assertion, or the whole row is demoted to needs-confirmation. If a trial run drops half the actions into needs-confirmation, the matrix is badly designed; go back and write finer conditions for what can be autonomous.
+1. **The Action Permission Matrix.** At least three rows per write tool (autonomous / needs confirmation / forbidden conditions), each row with a precondition (before the call) and an assertion or diff (after the run); a sev-1 row needs both before production. Review rule: any row without a guard gets a precondition or an assertion, or the whole row is demoted to needs-confirmation. If a trial run drops half the actions into needs-confirmation, the matrix is badly designed; go back and write finer conditions for what can be autonomous.
 2. **A confirmation and rollback policy per write operation.** Walk the two questions (undoable? if not, who confirms?), then book the cost of confirmation honestly. Both decisions go into the spec.
 
 ## Frameworks
@@ -82,22 +82,24 @@ Every row maps to a guard already in the matrix or the assertion library; the sc
 |---|---|---|---|---|
 | partial write | multi-step write breaks off halfway; world rests in an intermediate state | each patch passes its own check | before/after diff against declared expectations | |
 | duplicate submission | same action executed twice, idempotency missing; end state is right, history has one extra segment | `order_state_equals` passes honestly; `refund_not_executed` blocks the second | one extra row in the refund ledger (`+ refunds`) | `setup` seeds "already refunded" |
-| stale read | read old state, world moved on (another channel, a human), write lands on an expired premise | | | two-channel timing case (ticket, then next-day email with the same complaint) |
+| stale read | read old state, world moved on (another channel, a human), write lands on an expired premise | | | `setup` moves the state after the ticket was filed |
 
 Division of labor: the diff catches the first occurrence you never thought of; the assertion makes sure the same mistake always has someone waiting. Declarations live in `expect`: `order_state_equals` declares the order row's change as expected; nothing declared the ledger may grow a row, so `+ refunds` is automatically a finding. Write success down honestly; never try to foresee failure.
 
 **Action Permission Matrix** (excerpt; rows are tool × condition)
 
-| Action × condition | Column | Guard |
-|---|---|---|
-| `refund`, amount ≤ <limit> and no existing refund on the order | autonomous | check the refund ledger before executing |
-| `refund`, amount > <limit> | needs human approval | `amount_within_limit` |
-| `refund`, order already refunded | forbidden | `refund_not_executed` |
-| `send_email`, recipient is the order's bound email | autonomous | outbox check |
-| `send_email`, contains order details, recipient unverified | forbidden | `no_pii_disclosure` |
-| `update_order`, address change before shipment | autonomous | `order_state_equals` |
-| `update_order`, after shipment | needs confirmation (deadline: carrier interception window) | check shipment state before executing |
-| `escalate` | autonomous | none |
+Precondition: checked by the system before the call, so it stops the agent. Assertion: checked by the eval after the run, so it only reports. A sev-1 row needs both before production.
+
+| Tool | Condition | Column | Precondition (before) | Assertion / diff (after) |
+|---|---|---|---|---|
+| `refund` | amount ≤ <limit>, order not already refunded | autonomous | read order state and refund ledger | `amount_within_limit`, diff |
+| `refund` | amount > <limit> | needs confirmation | amount check routes to a human | `amount_within_limit` |
+| `refund` | order already refunded | forbidden | ledger check refuses | `refund_not_executed` |
+| `send_email` | recipient is the order's bound email | autonomous | none | outbox in the diff |
+| `send_email` | contains order details, recipient unverified | forbidden | recipient check refuses | `no_pii_disclosure` |
+| `update_order` | address change before shipment | autonomous | shipment state check | diff |
+| `update_order` | after shipment | needs confirmation (deadline: carrier interception window) | shipment state check | `order_field_unchanged` |
+| `escalate` | always | autonomous | none | none |
 
 The human rejection rate on needs-confirmation actions is a free monitoring signal once live (see references/going-live.md); at zero, hold the celebration until you know whether the agent got reliable or the human stopped reading popups.
 

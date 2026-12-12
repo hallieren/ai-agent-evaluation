@@ -1,6 +1,6 @@
 # Bottleneck-to-Lever Mapping (Chapter 15)
 
-> Note: the correct use is **backwards**, start from the failure mode, then look up which lever to move; not pick the handy lever first and then find the reason. One lever per cycle.
+> Use it backwards: start from the failure mode, then look up the lever. One lever per cycle.
 
 ## Eight levers × failure classes
 
@@ -15,16 +15,12 @@
 | Fix the knowledge base or retrieved content | Grounding failures: the policy document itself is wrong or stale, the agent cites it correctly and answers entirely wrong | Cheap; touches every trajectory citing that content, and triggers gold-label relabeling (ch4 expiry policy) |
 | Remove a component (a prompt instruction, a validation layer, a tool, a context reset) | Stale scaffold assumptions: patches written for the old model fighting each other on the new one, the cost tail | Cheap; blast radius same as the prompt, full regression is mandatory; verified by the ch14 non-inferiority criterion, and if nothing degrades the simpler version stays |
 
-Capability failures no lever reaches -> the gate: the harm is shut behind human confirmation, the bottleneck can wait, the harm cannot.
+No lever reaches it -> add a gate: the harm goes behind human confirmation. Fine-tuning is not a lever here; a fine-tuned model is a new model (ch14 tier 3, judge recalibrated, largest suite).
 
-> Fine-tuning is not in the table: this book does not teach how to build agents (boundary declaration in the Decisions & Principles internal design doc); if you really do fine-tune, handle it as a ch14 tier-3 change, judge fully recalibrated + the largest suite.
+## Check before you move it
 
-## "Handy != on target" self-check
+- [ ] Was this lever chosen by **evidence** or by **habit**? (The habit is the prompt.)
+- [ ] Two plausible components? Write both as falsifiable hypotheses. Traces favor neither: test the smaller blast radius first. Traces favor one: test it and pay its regression width.
+- [ ] Only one lever moves this cycle.
 
-- [ ] Was this lever chosen by **evidence**, or by **habit**? (The handiest lever for any team is always editing the prompt, and using it to fix a wrong tool choice is like fixing one broken door with the building-wide PA system)
-- [ ] Two suspected components and both plausible? -> Write both as falsifiable hypotheses, try the smaller blast radius first
-- [ ] Did this cycle move only one lever?
-
-## This cycle's selection record
-
-- Failure mode: ____  Candidate levers: ____  Chosen: ____  Evidence: ____
+Record: failure mode ____ · candidate levers ____ · chosen ____ · evidence ____

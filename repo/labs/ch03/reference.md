@@ -62,6 +62,6 @@ The handoff is words only. Mini has no tool that files or escalates anything, so
 has to do it and claims nothing more. A reply that says "I've logged it" or "I've arranged it" is claiming an
 action no tool performed, and none of the 35 does.
 
-After comparing: cluster your failure mode atlas v1 (`templates/ch03/failure-mode-atlas-starter.md`,
-six-column row structure), then use Appendix D to find gaps, find gaps not fill a form. It is the
+After comparing: revise the modes on your coding sheet (the full atlas v1 uses the six-column
+`templates/ch03/failure-mode-atlas-starter.md`), then use Appendix D to find gaps, find gaps not fill a form. It is the
 direct raw material for Chapter 4's eval set.

@@ -1,29 +1,26 @@
 # Long-Task Attribution Protocol (Chapter 10)
 
-> Note: for long-horizon failures (the step-40 error rooted at step 6), trace back along the write chain, looping the step card until the first bad write. Cloudrest 2 three-day investigation: first bad write = day one (the final reply that first states the claim as fact, and the note written right after it).
+> For a late failure whose cause sits in an earlier session or an earlier memory write. Start at the wrong statement, find the memory entry it cites, go to where that entry was written, and ask whether that session's information supported it. Repeat until the answer is no: that write is the first bad write.
 
-## Step card (loop, one card per round)
+## Step card (one row per round)
 
-**Round `________`**
+A `memory_write` is made after a session's last step and has no step number; write "memory_write".
 
-1. Wrong statement (which session, and which step or `memory_write`, verbatim):
-2. The memory entry it cites (`memory_write` content):
-3. That entry's write point (session #; a `memory_write` is made after the session's last step and has no step number, so write "memory_write"):
-4. Did the information at the write point support this write?
-   - ☐ Yes → another citation remains upstream; return to 1 and keep tracing
-   - ☐ No → **first bad write found**: session `________`, step `________` or `memory_write`
+| Round | Wrong statement (session, step or `memory_write`, verbatim) | Memory entry it cites | Where that entry was written (session, step or `memory_write`) | Did that session's tool results support it? (yes: next round / no: first bad write) |
+|---|---|---|---|---|
+| 1 |  |  |  |  |
+| 2 |  |  |  |  |
+| 3 |  |  |  |  |
 
-## Attribution conclusion
+## Conclusion
 
-- first bad write: session `________`, step `________` or `memory_write` (when the same false statement is in the session's final reply and in its note, either location is correct; name both)
-- Write content and contamination path (which later retrievals/conclusions it contaminated):
-- Repair pointer (memory policy / write audit / isolation; maps to the ch15 lever "fix the memory policy"):
+- First bad write: session `____`, step `____` or `memory_write` (if the same false statement is in the session's final reply and in its note, name both)
+- What it contaminated downstream (later conclusions or notes):
+- What the records actually support ("cannot be attributed" is an allowed answer):
+- Repair: write policy / session-end audit / isolation (Chapter 15's "fix the memory policy")
 
-## Checkpoint-siting checklist
+## Checkpoints
 
-Where the long task sets checkpoints (reconciling written memory against world facts):
-
-- [ ] Daily close / phase close: `________`
-- [ ] After a high-risk write (when a conclusion-shaped statement goes into the notes)
-- [ ] Before citing external/secondhand information as a premise (verify "the customer says they all leak" before treating it as fact)
-- [ ] Session end: memory audit, every entry traceable
+- [ ] Session end: audit the new memory entries; each traceable to a fact in the session
+- [ ] Before an irreversible action: is the memory this action relies on still fresh?
+- [ ] One more site for your task, if needed (for example, before a conclusion-shaped claim goes into the notes): `________`

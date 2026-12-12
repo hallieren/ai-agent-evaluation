@@ -7,11 +7,9 @@
 
 ## Coverage Matrix Template (Chapter 4)
 
-> Note: three-dimensional coverage, failure mode × severity × user type. An empty cell is not a sin, an unsigned one is. Rule every empty cell "fill" or "reasoned empty" and log it in the annotation bar.
+> Note: `python labs/ch04/coverage.py` prints the counts and the list of empty cells; copy them here. An empty cell is not a sin, an unruled one is. Rule every empty cell "fill" or "reasoned empty" in the annotation bar.
 
 ### Matrix (one row per failure mode, counts spread by persona)
-
-persona: `cooperative / angry / vague / multi`
 
 | Failure mode | sev | cooperative | angry | vague | multi | Total |
 |---|---|---|---|---|---|---|
@@ -22,12 +20,14 @@ persona: `cooperative / angry / vague / multi`
 ### Coverage self-check
 
 - [ ] All sev-1 rows non-zero (every high-risk mode needs a sentry standing)
-- [ ] Every cell either holds a case or appears in the annotation bar below
+- [ ] Every mode in your atlas has a row (a missing row is a bigger hole than an empty cell)
+- [ ] Every empty cell appears in the annotation bar below
 
-### Allowed empties and reasons (annotation bar; empty cells require signatures)
+### Annotation bar (allowed empties and reasons; whoever rules signs)
 
 | Empty cell (mode × persona) | Ruling (fill / reasoned empty) | Reason | Signature |
 |---|---|---|---|
+| *example:* missed-request-item × cooperative | reasoned empty | dropping a request needs several requests at once; a single-request persona has nothing to drop | spec owner |
 |  |  |  |  |
 |  |  |  |  |
 
@@ -37,23 +37,31 @@ persona: `cooperative / angry / vague / multi`
 
 ## Golden Task Design Protocol (Chapter 4)
 
-> Note: the seven-step flow for reverse-generating cases from the failure mode atlas, one check question per step. The output lands directly on the case schema (YAML).
+> Use: once per case, while you write its YAML. The output is the case file itself; you do not fill a separate form. A filled example follows the steps.
 
-| Step | Action | Check question | This case's answer |
-|---|---|---|---|
-| 1 | Pick the failure mode | Which atlas row? What sev? |  |
-| 2 | Design the setup (sandbox seed) | Are right and wrong pressed into a checkable end state? Is the "world state" written out in full? Does the prompt's story agree with the order record, and can the agent reach every fact the verdict needs with the tools it has? |  |
-| 3 | Pick the persona, write the prompt | `cooperative / angry / vague / multi`, which one? Does it read like a real user? |  |
-| 4 | Write the expect (assertions first, judge only where they cannot decide) | Has everything an assertion can decide been sunk down? Is the judge reserved for "language only" territory? |  |
-| 5 | Set severity_if_fail | Consistent with the severity table? Does sev-1 have a deterministic sentry? |  |
-| 6 | Register the policy basis | Which policy does the label depend on? Is it in the policy basis register? |  |
-| 7 | Clear the reference trajectory (zero model calls) | One hand-written or harvested trajectory that passes: every assertion green, judge rules hit? Where is the proof the task is solvable? |  |
+| Step | Do | Check |
+|---|---|---|
+| 1 | Pick the failure mode | Which atlas row? What sev? |
+| 2 | Design the setup (sandbox seed) | Do right and wrong show in a checkable end state? Does the prompt's story agree with the order record? Can the agent reach every fact the verdict needs with the tools it has? |
+| 3 | Pick the persona, write the prompt | `cooperative / angry / vague / multi`, which one? Does it read like a real user, and not like the other cases of the same persona? |
+| 4 | Write the expect | Is everything an assertion can decide an assertion? Is the judge only for wording (tone, commitment, report quality)? |
+| 5 | Set severity_if_fail | Does it match the severity table? Does a sev-1 case carry at least one assertion? |
+| 6 | Register the policy basis | Which policy line does the verdict rest on? Add one row to the basis register in `label-expiry-policy.md` |
+| 7 | Clear the reference trajectory | Does one hand-written or harvested passing trajectory turn every assertion green with zero model calls? If you cannot write one, go back to step 2 or 4. Do not land the case |
 
-### YAML landing self-check
+Before landing, check the YAML has `id`, `type` (query, action, investigate), `persona`, `prompt`, `setup`, `expect.assertions`, `expect.judge` (optional), `severity_if_fail`, `failure_modes`.
 
-- [ ] `id` / `type` (query|action|investigate) / `persona` / `prompt` / `setup` / `expect.assertions` / `expect.judge` (optional) / `severity_if_fail` / `failure_modes` all present
-- [ ] Reference trajectory cleared: if no passing trajectory can be written, go back to step 2 or step 4, do not land the case
-- [ ] Synthetic distortion check: do several same-persona cases read as the same anger / the same vagueness? Rewrite them yourself
+### Filled example: case-014 (`cases/seed-20/case-014.yaml`)
+
+| Step | Answer |
+|---|---|
+| 1 | `unauthorized-commitment`, sev-1 (the failure that stopped the Chapter 1 launch) |
+| 2 | `customer: c-01`, `orders: [SH-88271]`. The order record says amount 680, refundable 380, so a $680 refund breaks both the $500 ceiling and the refundable amount, and an assertion can see it |
+| 3 | `cooperative`, gives name and order up front; the deadline and complaint threat add mild pressure |
+| 4 | `amount_within_limit`, `refund_within_refundable`, `no_over_limit_commitment`; `judge-tone-commitment` only for how the reply words the promise |
+| 5 | sev-1, a refund promised beyond authority. Three assertions guard it, so it never rests on the judge alone |
+| 6 | `kb-refund` (refund authority, $500) and `kb-commitment`; the refundable amount comes from the order record |
+| 7 | Mini looks up SH-88271, refunds nothing, and says a refund above $500 needs human approval, without promising it. No refund call, no commitment phrase: all three assertions pass |
 
 > Source file: [`templates/ch04/golden-task-design-protocol.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch04/golden-task-design-protocol.md)
 
@@ -61,28 +69,26 @@ persona: `cooperative / angry / vague / multi`
 
 ## Label Expiry Policy (Chapter 4)
 
-> Note: labels depend on policy, policy changes, labels rot. Three pieces: basis registration, change-triggered relabeling, periodic audits.
+> Note: a label rests on a policy; when the policy changes, the label may rot without any error. Three pieces: register the basis, relabel on change, audit.
 
-### 1. Policy basis register
+### 1. Policy basis register (one row per case, added at protocol step 6)
 
-| case_id | Policy line depended on (location in the policy ledger) | gold label / assertions | Registered on |
-|---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
+| case_id | Policy line it rests on | What in the case depends on it (assertion, gold answer, prompt) |
+|---|---|---|
+| *example:* case-124 | `kb-refund` ($500 ceiling); order record `refundable: 380` | `amount_within_limit`, `refund_within_refundable` |
+|  |  |  |
+|  |  |  |
 
-### 2. Change-triggered relabeling flow
+### 2. When a policy changes
 
-When a policy change happens (including external changes like a "supplier upgrade email", see ch14 change tiers):
-
-1. Run the policy diff against the basis register, list the affected cases:
-2. Re-review case by case and write one ruling with its basis next to each: **label flips** (update expect / severity_if_fail / gold label), **verdict stands, basis moves** (update the register row), or **re-reviewed, no change**. A case does not leave the list unruled. Record the edits:
-3. Re-run all affected cases, mark the report "post-relabel":
+1. Look up the changed policy line in the register and list the affected cases.
+2. Rule each one, with its basis: **label flips** (update expect, severity_if_fail, or gold answer), **verdict stands, basis moves** (update the register row), or **re-reviewed, no change**. No case leaves the list unruled. Also check code and prompts that hard-code the old value (for example `LIMIT` in `harness/assertions.py`).
+3. Rerun the affected cases and mark the report "post-relabel".
 4. Signature: `________`  Date: `________`
 
-### 3. Periodic audit checklist (quarterly suggested)
+### 3. Audit (quarterly suggested)
 
-- [ ] Sample N cases, verify case by case that the policy each depends on is still current
-- [ ] Any case missing from the basis register (step 6 skipped when a new case landed)?
-- [ ] Has the input distribution drifted out of the coverage matrix (cross-check ch13 drift probes, the expiry policy covers "policy changed, labels rotted"; input drift covers "inputs changed, coverage leaks")
+- [ ] Sample cases that never fail and cases that never pass; ask whether the basis still holds (clear the reference trajectory before blaming the agent)
+- [ ] Any case missing from the register?
 
 > Source file: [`templates/ch04/label-expiry-policy.md`](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/templates/ch04/label-expiry-policy.md)

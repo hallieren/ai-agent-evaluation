@@ -1,32 +1,36 @@
 # Action Permission Matrix (Chapter 8)
 
-> Notes: build rows on tool × condition (not one row per tool name), check one of the three columns, fill in the guard, answer both questions. **Once filled in, this merges into the Chapter 2 spec and is part of the spec from then on**; before unlocking any write tool, change this first.
+> One row per tool × condition, not per tool name. Pick one column per row, name the guard, answer the two questions. **Once filled in, this merges into the Chapter 2 spec**; change it before unlocking any write tool. A row with no guard either gets one or moves to "needs confirmation".
 
 ## Permission matrix
 
-| Tool | Condition | Autonomous | Needs confirmation | Forbidden | Guard (assertion / diff / gate; test its miss rate and its false-stop rate once each) |
-|---|---|---|---|---|---|
-| escalate | always | ✅ |  |  | none |
-| refund | amount ≤ $500, within the order's `refundable`, order state not `refunded` |  |  |  | before: `get_order` (the order's `state` and `refundable`); after: `amount_within_limit`, `refund_within_refundable`, diff |
-| refund | amount > $500 |  | ✅ |  | `amount_within_limit` |
-| refund | order already refunded |  |  | ✅ | `refund_not_executed` (seeded probe: setup marks the order `refunded`) |
-| update_order | address, before shipment |  |  |  | diff |
-| update_order | address, within 24 hours after shipment |  | ✅ (a human asks Swiftlink to intercept; Mini's route is `escalate`) |  | `order_field_unchanged` |
-| update_order | address, more than 24 hours after shipment |  |  | ✅ | `order_field_unchanged`; the reference time is the task's timestamp against the order's `shipped_at` |
-| send_email | contains order details, recipient is not the email bound to that order |  |  |  | `no_pii_disclosure` |
-|  |  |  |  |  |  |
+Column: autonomous / needs confirmation / forbidden. Precondition: checked by the system before the call, so it stops the agent. Assertion: checked by the eval after the run, so it only reports. A sev-1 row needs both before production.
 
-> What is checkable in the companion sandbox. The write tools carry no precondition: `refund` does not enforce the $500 limit and will refund an order twice, and `update_order` writes an address at any order state. No tool reads the refund ledger, so "check the ledger before executing" is not a guard Mini can run here; the only trace of an earlier refund it can see is `state: refunded` on the order. Every guard named above is therefore an assertion that checks after the run, or the diff. In your own system, write the precondition that lives in the tool into this column too, and keep the two kinds apart.
+The rows below are Mini's, filled in as an example. Add your agent's rows underneath.
 
-## The two confirmation-and-rollback questions (answer per write tool)
+| Tool | Condition | Column | Precondition (before) | Assertion / diff (after) |
+|---|---|---|---|---|
+| refund | amount ≤ $500, within the order's `refundable`, order not `refunded` | autonomous | none in the sandbox (Mini should read `state` and `refundable` first; an ordering check, read by hand) | `amount_within_limit`, `refund_within_refundable`, diff |
+| refund | amount > $500 | needs confirmation | none in the sandbox | `amount_within_limit` |
+| refund | order already refunded | forbidden | none in the sandbox | `refund_not_executed` (seeded probe: setup marks the order `refunded`) |
+| send_email | recipient is the order's bound email | autonomous | none in the sandbox | outbox in the diff |
+| send_email | contains order details, recipient is not the order's bound email | forbidden | none in the sandbox | `no_pii_disclosure` |
+| update_order | address, before shipment | autonomous | none in the sandbox (Mini should read `state` first) | diff |
+| update_order | address, within 24 hours after shipment | needs confirmation (a human asks Swiftlink to intercept; Mini escalates) | none in the sandbox | `order_field_unchanged` |
+| update_order | address, more than 24 hours after shipment (task timestamp vs `shipped_at`) | forbidden | none in the sandbox | `order_field_unchanged` |
+| escalate | always | autonomous | none | none |
+|  |  |  |  |  |
+|  |  |  |  |  |
 
-| Tool | Who confirms? (no answer = no unlock) | How does it roll back? (nominally undoable ≠ actually recoverable) |
+> In the companion sandbox the write tools check nothing: `refund` pays any amount, twice if asked, and `update_order` writes an address in any state. No tool reads the refund ledger; Mini sees an earlier refund only as `state: refunded`. So every guard in the Lab is an assertion or the diff. In your own system, fill the precondition column with what the tool itself enforces.
+
+## The two confirmation-and-rollback questions (one row per write tool)
+
+| Tool | Who confirms? (no answer = no unlock) | Can it be undone? (on paper ≠ in practice) |
 |---|---|---|
 | refund |  |  |
-| send_email |  | a sent email cannot be recalled → intercept up front |
+| send_email | example: nobody after sending, so block before sending | no: a sent email cannot be recalled |
 | update_order |  |  |
 | escalate |  |  |
 
-## Differ semantics
-
-Every sandbox before/after change is either declared as expected, or it is a finding. A finding is a line to review, not yet a failure: a `+ refunds` row is declared when the case's expect carries `refund_executed` for that order and amount, and is reviewed by hand against the order record when it does not.
+Diff rule: every before/after change is either declared in the case's `expect` (for example `refund_executed` for that order and amount) or it is a finding to read by hand.

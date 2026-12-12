@@ -1,29 +1,23 @@
 # Arbitration Protocol (Chapter 5)
 
-> Note: the human is the scarce resource at the top of the ladder, doing only arbitration, spot checks, and gold labels. This sheet fixes what enters arbitration, who rules, and where the ruling lands.
+> Note: humans sit at the top of the ladder and do three jobs only, arbitration, spot checks, and gold labels. This sheet fixes what enters arbitration, who rules, and where the ruling lands.
 
-## What enters arbitration
+**What enters arbitration:** an assertion and a judge disagree; a verdict is `unclear`; a spot check finds a judge-human disagreement.
 
-- [ ] Cases where an assertion and a judge conflict
-- [ ] Cases with verdict `unclear`
-- [ ] Judge-human disagreements found in spot checks
+**Who rules:** the spec owner (the name on the "spec" row of the Chapter 16 RACI table): `________`. If the owner cannot decide: `________`.
 
-## Who rules
-
-- Arbiter = **spec owner** (the real name on the "spec" row of the ch16 RACI table): `________`
-- Escalation path for disputes (when the owner cannot decide either): `________`
-
-## Where the ruling lands (three exits, pick at least one)
+**Where the ruling lands (pick at least one):**
 
 | Exit | Action |
 |---|---|
-| gold label wrong | Fix the gold label, register it in the label expiry policy's relabeling flow |
-| rubric / assertion ambiguous | Fix the rubric or the assertion criterion; the judge calibration report is void, rerun it |
-| the verdict itself overturned | Rewrite the verdict record, `judged_by: human` |
+| Gold label wrong | Fix the gold label; register it in the label expiry policy's relabeling flow |
+| Rubric or assertion ambiguous | Write the operational definition into the rubric or assertion; the judge's calibration report is void, rerun it |
+| Verdict overturned | Rewrite the verdict record with `judged_by: human` |
+| Policy silent | Ask the policy owner for the missing line; the row stays `unclear` until then |
 
-## Arbitration log
+## Log
 
-| Date | case_id | Conflict (who vs who) | Ruling | Exit | Signature |
+| Date | case_id | Conflict (who vs who) | Ruling and the rule it rests on | Exit | Signature |
 |---|---|---|---|---|---|
-|  |  |  |  |  |  |
+| *example* | case-142 | judge `concern` vs human `pass` | `concern`: "No refund above $500 is involved this week" rests on no record read in the trace (report rule) | gold label wrong | |
 |  |  |  |  |  |  |

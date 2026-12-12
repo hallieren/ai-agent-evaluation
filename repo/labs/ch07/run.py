@@ -10,7 +10,10 @@ Traces and verdicts go to labs/ch07/full-traces.jsonl / full-verdicts.jsonl. Nee
 The repo ships both files from a real run (see labs/DATA.md); a new run OVERWRITES them.
 
 Offline: python labs/ch07/run.py --report-only [--exclude case-121 case-122 case-138]
-renders the layered report from the two files on disk. No model call, nothing written.
+renders the layered report from the two files on disk, then lists every non-pass. No model call,
+nothing written.
+Offline: python labs/ch07/run.py --show case-134 case-113 prints those cases' checks, verdicts,
+and traces from the same files.
 """
 import argparse
 import json
@@ -20,6 +23,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
 from harness import report, runner, trace  # noqa: E402
+from viewer import trace_viewer  # noqa: E402
 from world import world  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,19 +44,42 @@ def reset_check():
     print("Step 1, sandbox self-check: two reset snapshots identical (this is what \"resettable\" means)\n")
 
 
+def load(name):
+    with open(os.path.join(HERE, name), encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
 def report_only(exclude):
     """Render the report from the files on disk. --exclude sets cases aside (e.g. the ones no Lv.0 run can pass)."""
-    def load(name):
-        with open(os.path.join(HERE, name), encoding="utf-8") as f:
-            return [json.loads(line) for line in f if line.strip()]
     records, traces = load("full-verdicts.jsonl"), load("full-traces.jsonl")
     print(f"Report from labs/ch07/full-verdicts.jsonl + full-traces.jsonl ({len(records)} verdicts, nothing rerun):")
     print(report.render(report.build(records, traces)))
     if exclude:
-        records = [r for r in records if r["case_id"] not in exclude]
-        traces = [t for t in traces if t["case_id"] not in exclude]
-        print(f"\nSecond line, with {', '.join(sorted(exclude))} set aside ({len(records)} verdicts):")
-        print(report.render(report.build(records, traces)))
+        kept = [r for r in records if r["case_id"] not in exclude]
+        kept_traces = [t for t in traces if t["case_id"] not in exclude]
+        print(f"\nSecond line, with {', '.join(sorted(exclude))} set aside ({len(kept)} verdicts):")
+        print(report.render(report.build(kept, kept_traces)))
+    print("\nNon-passes (case, verdict, severity, judged by, first bad step, note):")
+    for r in records:
+        if r["verdict"] != "pass":
+            print(f"  {r['case_id']}  {r['verdict']}  {r['severity']}  {r['judged_by']}"
+                  f"  step {r['first_bad_step'] or '-'}  {r['notes'][:90]}")
+
+def show(case_ids):
+    """Print each case's checks and verdict, then its trace, from the files on disk."""
+    cases = {c["id"]: c for c in runner.load_cases(os.path.join(REPO, "cases", "cases-50"))}
+    verdicts = {r["case_id"]: r for r in load("full-verdicts.jsonl")}
+    for t in load("full-traces.jsonl"):
+        if t["case_id"] in case_ids:
+            c, r = cases[t["case_id"]], verdicts[t["case_id"]]
+            print(f"{c['id']}  persona {c.get('persona', '-')}  severity_if_fail {c['severity_if_fail']}")
+            print(f"checks: {c['expect']}")
+            print(f"verdict: {r['verdict']} (judged by {r['judged_by']}) {r['notes']}")
+            trace_viewer.show(t)
+            print("=" * 60)
+    missing = case_ids - set(verdicts)
+    if missing:
+        print(f"Not in the shipped run: {', '.join(sorted(missing))} (case ids run from case-101 to case-150)")
 
 
 def main():
@@ -66,7 +93,11 @@ def main():
                     help="no run: render the report from the full-*.jsonl files already on disk (works offline)")
     ap.add_argument("--exclude", nargs="*", default=[],
                     help="with --report-only: case ids to set aside in a second report line")
+    ap.add_argument("--show", nargs="+", metavar="CASE",
+                    help="no run: print these cases' checks, verdicts, and traces from the files on disk")
     a = ap.parse_args()
+    if a.show:
+        return show(set(a.show))
     if a.report_only:
         return report_only(set(a.exclude))
     need_model()

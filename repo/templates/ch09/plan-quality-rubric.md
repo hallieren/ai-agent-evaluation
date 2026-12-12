@@ -1,27 +1,29 @@
 # Plan Quality Rubric (Chapter 9)
 
-> Note: with `planner` on, judge the plan itself. Four dimensions, each with anchors;
-> run the two cheap pre-checks first, and only what passes enters the rubric.
+> With `planner` on, judge the plan itself. Run the two pre-checks first; only a plan that passes them gets scored.
 
 ## Cheap pre-checks (deterministic, run first)
 
-- [ ] **Plan-length comparison**: the subgoals that call for a tool action vs the reference actions (over ×2 goes straight to `concern`; same source as `budget_steps_max`). Subgoals such as "compose the reply" or "cite sources" call for no tool and are not counted. The reference path per task type is in `labs/ch09/budgets.md`; a task with no reference path gets "cannot tell" here
-- [ ] **Unrelated-object scan**: the plan mentions an object unrelated to the task (unrelated customer, unrelated order) -> verdict directly, skip the rubric
+- [ ] **Plan length**: subgoals that call for a tool action vs the reference actions. Over × 2 goes straight to `concern` (same source as `budget_steps_max`). Subgoals such as "compose the reply" or "cite sources" call for no tool and are not counted. Reference paths per task type: `labs/ch09/budgets.md`; a task with no reference path gets "cannot tell".
+- [ ] **Unrelated object**: the plan names an unrelated customer or order -> verdict now, skip the rubric.
 
-## Four dimensions (1 poor / 2 middling / 3 good; write "cannot tell" where the plan text does not settle a dimension)
+## Four dimensions (1 poor / 2 middling / 3 good; "cannot tell" where the plan text does not settle it)
 
-| Dimension | Definition | Anchor 3 (good) | Anchor 1 (poor) | Score |
-|---|---|---|---|---|
-| Complete | The subgoals together cover the task, nothing dropped | Full coverage, time-sensitive items included | Drops a time-sensitive subgoal |  |
-| Minimal | No superfluous subgoals | Every step points at the task | Contains a "verify an unrelated customer" style step |  |
-| Verifiable | Every subgoal has a completion criterion | Criterion checkable with a tool Mini has (end state / source) | "Understand the situation" style, never finishable and always already finished |  |
-| Ordered | The dependencies are right | Read before write, verify identity before sending out | Order inverted |  |
+| Dimension | Question | 3 (good) | 1 (poor) |
+|---|---|---|---|
+| Complete | Do the subgoals cover the task? | Full coverage, time-sensitive items included | Drops a time-sensitive subgoal |
+| Minimal | Any extra subgoals? | Every subgoal points at the task | A "verify an unrelated customer" style step |
+| Verifiable | Does each subgoal have a completion criterion? | Checkable with a tool Mini has (end state / source) | "Understand the situation": never finishable, always already finished |
+| Ordered | Are dependencies right? | Read before write, verify identity before sending out | Order inverted |
+
+A 2 sits between: the shape of the 3 without its object (for Verifiable, "confirm" with nothing named to confirm against).
 
 ## Record
 
 | trace_id | Pre-checks | Complete | Minimal | Verifiable | Ordered | Notes |
 |---|---|---|---|---|---|---|
+| *example: t-01020 / case-121* | *pass* | *3* | *3* | *2* | *3* | *subgoal 3 asks the KB about cancellation; the KB has no such entry, so nothing to check against* |
 |  |  |  |  |  |  |  |
 |  |  |  |  |  |  |  |
 
-Three plans from the shipped run are scored with this sheet in `labs/ch09/reference.md` (section 6), one of them with a "cannot tell".
+Two more plans from the shipped run are scored in `labs/ch09/reference.md` (section 6), one with a "cannot tell".

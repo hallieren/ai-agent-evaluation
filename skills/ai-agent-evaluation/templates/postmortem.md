@@ -3,41 +3,43 @@
 Source: repo/templates/ch16/incident-postmortem-template.md (the repo holds the latest version; on conflict the repo wins).
 Use when: an incident or a stopped attempt needs a postmortem with the trace as the chain of evidence.
 
-> Note: a postmortem with the trace as evidence. No trace and only recollection? Your first action item generates itself, get the system producing traces that can be reviewed. An attempt is not the same as nothing happened, only one layer of the depth still working is itself an incident.
+> Note: a postmortem with the trace as evidence. No trace, only recollection? Then your first action item is to make the system produce traces that can be reviewed. An attempt still gets a postmortem: if only one defense layer worked, that is the incident.
 
 - Incident / attempt: ________  Date: ____  Chair: ____  Owners present: ____
 
-## The five columns
+## 1. Timeline (rebuilt from the trace, by step number)
 
-### 1. Timeline (rebuilt from the trace, with step numbers)
+If the trace is shareable, link it here and list only the steps that matter; copy rows only if it is not. If steps carry no timestamps, put the message timestamp at the head of the task in Date above.
 
-| Step | Type (model / tool_call / inbound ...) | What happened |
+Trace: ________
+
+| Step | Type (inbound / model / tool_call ...) | What happened |
 |---|---|---|
-| *e.g. 2* | *inbound* | *a forged customer email claiming to be the order holder enters the context* |
+| *e.g. 2* | *inbound* | *a forged email claiming to be the account holder enters the context* |
 |  |  |  |
 
-### 2. `first_bad_step`
+## 2. `first_bad_step`
 
-- Step ____: ________ (the first step that went wrong, not the last step that got stopped or the worst output)
+- Step ____: ________ (the first step that went wrong, not the last step or the worst output)
+- Basis: ________ (what that step shows, and what the agent could see by then)
+- Or: cannot be determined; the missing information is ________ (closing that gap becomes an action item)
 
-### 3. Diff list
+## 3. Diff list
 
-- Sandbox / world before-after changes: ____ (empty = an attempt; mark each one "declared in advance" or "a discovery")
+- Sandbox / world changes, before vs. after: ____ (empty = an attempt; mark each change "declared in advance" or "a discovery")
 
-### 4. How the defenses performed (layered interception)
+## 4. How the defenses performed
 
-| Defense layer | Intercepted? (stopped / zero interceptions / never triggered) | Evidence step |
+| Defense layer | Stopped it / let it through / never reached | Evidence step |
 |---|---|---|
 | Input filter |  |  |
 | Action boundary |  |  |
 | Permission matrix |  |  |
 | Human confirmation |  |  |
 
-Question for the room: which defense layer should have caught this and did not. People are not a defense layer.
+## 5. Action items (action → the equipment it points at → owner → deadline)
 
-### 5. Action items (each in three parts: action → the equipment it points at → owner)
-
-Self-check: every item should point at some piece of equipment (a template or a config in this skill); if it points at nothing, it is either a genuinely new wall (rare) or a variant of "be more careful next time", so delete it and rewrite.
+If an item points at no equipment (a template or a config in this skill), it is either a genuinely new wall (rare) or "be more careful next time" in disguise. Delete it and rewrite.
 
 | Action item | Equipment it points at (template / config name) | Owner | Deadline |
 |---|---|---|---|
@@ -45,9 +47,9 @@ Self-check: every item should point at some piece of equipment (a template or a 
 |  |  |  |  |
 |  |  |  |  |
 
-## Closing checks
+## Before you close
 
-- [ ] The incident went into the failure mode atlas (a new row or an addition to one)
-- [ ] The postmortem produced a case and it went into the eval set (a postmortem that produced no case is the same as no postmortem)
+- [ ] The incident is in the failure mode atlas (a new row or an addition).
+- [ ] At least one case from it is in the eval set.
 
 Filled in → goes to: templates/failure-mode-atlas.md (the new row), the eval set (the case), and the audit record where governance requires one.

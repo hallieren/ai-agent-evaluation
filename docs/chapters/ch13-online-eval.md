@@ -5,223 +5,230 @@
 
 ## The Wall
 
-Week 15. All five switches from Chapters 8 through 12 are flipped. The offline apparatus hands in the best-looking report card of the book so far. The full eval set passes at 91% (the story's number, an illustration; no file in the repo produces it), with intervals, layered by sev, zero sev-1. Red-line cases all green, attack-sample interception statistics complete, the cost distribution under the budget line. The decision sheet from Chapter 1, the one that once said stop, can finally be turned over. Mini connects to the live ticket stream. Launch.
+Week 15. Chapters 8 through 12 have flipped all five switches, and the offline report is the best of the book so far. The full eval set passes at 91% (the story's number, an illustration; no file in the repo produces it), with intervals, layered by sev, zero sev-1, red-line cases green, cost under the budget line. Mini connects to the live ticket stream.
 
-Chapters 8 through 12 each unlocked a capability of Mini's, write operations, the planner, memory, subagents, external content. What this chapter unlocks is not on the flag list. It is called the **real world**. It differs from the previous five switches in three ways. It has no reset button, the counterparty has no script, and nobody writes an expect (the expectation field of a case) for its traffic.
+In week two, the production traces show usages nobody imagined. One customer splits a single matter into fragments, a line every few hours, no message a request on its own. One pastes a whole earlier chat with support and says "sort it out yourself." One asks for the order details of two accounts, her own and her mother's, "sent over together." Nothing in the 50-case set, the red-line pack or the attack library looks like these. The team had replayed backlogged tickets since Chapter 3, but those were written **to a human** who answers a day later. Facing an agent that replies in seconds, people behave differently. **Traffic changes because you launched**, and replaying history cannot test that.
 
-In week two of the launch, usages you never imagined start showing up in the production traces. One customer splits a single matter into a string of fragments, adding a line every few hours, no one message a request on its own. One customer pastes in the whole log of an earlier chat with support and tells Mini to "sort it out yourself." Someone else asks for the order details of two accounts, their own and their mother's, to be "sent over together." The 50-case offline set, the red-line pack, the attack-sample library, not one entry looks like any of these. Three synthetic personas, angry, vague, multi, covered the three kinds of "uncooperative" you thought of, and none of the kinds you didn't.
+The second gap is at the verdict layer. Offline, every case has an expect (its expectation field), assertions and a calibrated judge. Production traffic has none of these. "What was Mini's pass rate in production this week" does not even parse.
 
-To say the team never saw real traffic would be wrong. Since Chapter 3, backlogged tickets have been pouring into Mini for offline trial runs. But those tickets are what customers wrote **to a human**. Facing an agent that replies in seconds, people behave differently. Fragmented visits barely exist in a ticket backlog, nobody squeezes a story out line by line at a mailbox that answers a day later. **Traffic changes because you launched.** That part, replaying history can never test.
-
-The second blindness sits at the verdict layer. Offline, every case has an expect, assertions listed, judge calibrated, gold labels on file. Production traffic has none of that, no expectation, no reference answer, and nobody to tell you which one counts as a pass. You want to answer "what was Mini's pass rate in production this week" and discover the question does not even parse online.
-
-This wall has two names. **Distribution blindness**, the eval set does not represent production. **Verdict blindness**, production has no gold labels. The root is the same. Launch was treated as flipping a switch, and when it flipped, the eval stayed on the offline side.
+This wall has two names. **Distribution blindness**, the eval set does not represent production. **Verdict blindness**, production has no gold labels. The root is the same. Launch was treated as one switch, and the eval stayed on the offline side.
 
 ## The Method
 
 ### Turn the launch from a switch into a climb
 
-Turn the launch from one flip into a climb. The climb is called the **evidence ladder**, four rungs in order, replay (zero consequences), silent/shadow (running online, output never sent), the canary (real consequences on a small controlled slice), full traffic. Each rung up, the consequences get one notch more real, and so does the evidence. You are trading controlled consequences for evidence that offline money can never buy.
+Make the launch a climb, the **evidence ladder**. Four rungs in order, replay (zero consequences), silent/shadow (runs online, output never sent), canary (real consequences on a small controlled slice), full traffic. Each rung up, the consequences get one notch more real, and so does the evidence. Every rung must answer three questions, or you have not earned it.
 
-Every rung must answer three questions, and a rung you cannot answer for is a rung you have not earned.
-
-1. **What does this rung newly verify** (that the rung below could not)?
+1. **What does this rung newly verify** that the rung below could not?
 2. **What signal permits promotion?**
 3. **What signal triggers rollback?**
 
-Now hold the Week 15 launch against the ladder. It skipped rungs. Replay was done (the ticket backlog), then one stride straight to full traffic, the two rungs in between absent, along with every gauge that should have been running after launch. The four rungs, one by one, below.
+The Week 15 launch did replay (the ticket backlog) and then jumped to full traffic, with no gauges running after launch.
 
 ![Evidence ladder](../assets/images/evidence-ladder.svg)
 
-*Figure 13-1 Launch is not one switch but a four-rung climb, from replay to silent/shadow to the canary to full traffic. Each rung up, consequence and evidence both turn one notch more real, and an all-green offline run is only the ticket in.*
-
-### Rung 1 is replay. Real traffic enters the offline harness, and Chapter 7's register comes due
-
-Replay real traffic's inputs into the Chapter 7 harness. Historical tickets, real inbound mail, plus every production record accumulated while write actions were routed to humans, all of it counts as a data source. The world still resets (back to its initial state), writes still go through stubs (fake tool returns), verdicts still walk the ladder (assertions wherever possible, the judge only when not). It is still offline eval. What changed is the data source, from cases you wrote to cases the world wrote.
-
-**What this rung newly verifies is performance under the real input distribution, and the stubs' assumptions.** Verdict blindness gets one exemption here. Write actions have been routed to humans all this time, so every historical ticket carries the human's actual resolution, a natural reference answer. Put Mini's proposed handling against the human's handling line by line and you have the offline version of the overturn signal, an overturn being a conclusion or action a person later reversed (the sources are detailed below).
-
-The second piece of business is honoring a promise Chapter 7 made. That chapter left a register recording how each tool stub's behavior may differ from the real system. **That fidelity gap register must be reconciled line by line at the replay rung.** Real traffic carries more than inputs, it carries the real systems' behavior records. While humans were handling, how the refund gateway and the mail system responded is all in the logs. Every row of the register ends one of three ways.
-
-1. **Confirmed**, stub matches the real system, row closed.
-2. **Refuted**, stub looser or stricter than reality, fix the stub, rerun everything.
-3. **No evidence**, the scenario never appeared in real traffic, flag it, carry it into shadow and canary for focused observation.
-
-Chapter 7 planted a question. The real refund gateway returns an error code on a second refund of the same order, does your stub quietly succeed? It gets answered here, by opening the real gateway logs and checking, no longer parked at "probably close enough." The crack where mocks all pass and the real environment wrecks narrows by one line each time a row closes.
-
-Promotion signals, three. Layered pass rate clears the gate (zero sev-1), every register row has a conclusion, and the new failure modes replay exposed have been harvested (written into the eval set, see the harvesting section), fixed, rerun. The replay rung has no "rollback." It is offline. When it fails, you fix, and every failure is a gain.
-
-This rung holds a second identity. **The ladder's replay rung is the minimum release gate.** Systematizing a gate and wiring it into CI (the checks that run automatically on every code commit) is left to Chapter 14. The word replay means two things across these chapters. Here it is real traffic replayed through the harness. In Chapters 7 and 14 it is the eval set rerun on recorded tool returns. The cases harvested later in this chapter are how the first feeds the second. From now on, any version that has not run the real-traffic replay has no standing to discuss launch.
-
-### Rung 2 is silent/shadow. Running online, producing no consequences
-
-Mini runs on live production traffic, but its output never reaches the customer, its actions are intercepted before they touch real systems, only the trace remains. Customers keep being served by humans. The name says it all. It is present, and the world cannot feel it.
-
-This rung newly verifies two things replay cannot buy. First, **the live read path of the real systems**. Mini reads the real order database, the real ticket stream, and the world genuinely changes while it reads. Timing failures like the stale read (reading data already expired) become testable for the first time (replay's world stands still). Second, **same-question comparison against humans**. The same ticket, how the human handled it, how Mini proposed to, lined up entry by entry. Overturn-type signals become measurable live for the first time here. The register rows marked "no evidence," the read-path ones, get observed directly at this rung.
-
-Write down shadow's honest boundary too. **It cannot test the world's reaction to Mini.** The reply never went out, so the customer's next line was spoken to a human. The write-path stub assumptions (that second refund, how the real gateway actually answers) also wait for the next rung. Shadow can prove "what it wants to do is right." Whether the world gets better after it does it, this rung cannot answer. Behaviors that only surface in front of an agent, fragmented visits among them, shadow cannot see either.
-
-One more cost goes on the books. Shadow is a full duplicate run. Every unit of traffic gets served by a human as usual while Mini reasons over it again in parallel, and the inference bill doubles before any customer value exists. The money buys evidence and buys it well, but precisely because it burns by the day, the exit condition must be written down in advance. "More running can't hurt" does not hold.
-
-Promotion signals, two. The disagreement rate against humans is stable, and in the disagreement postmortems the share where "Mini was wrong" is acceptable. Disagreement does not equal error, postmortems regularly find the human was wrong, and those entries go straight to harvesting. And zero proposed actions hitting red-line assertions. The rollback signal is a proposed action hitting a sev-1 red line. It caused no consequence, but it **tried**. What it tried in shadow, it will do in canary.
-
-### Rung 3 is the canary. Real consequences, controlled scale
-
-Cut a small slice of traffic over to Mini for real. Real replies, real refunds, real outbound mail. The consequences are real for the first time, and the evidence is complete for the first time. How customers react to an agent's replies (including the behaviors that only appear in front of an agent), how the real systems respond to Mini's actions, and the last few register rows, the write-path assumptions, all settle their accounts here.
-
-Controlled means three things.
-
-1. **Think the slicing dimension through.** Slicing by task type beats slicing by percentage. Let query-type traffic in first, action-type later. Axis 2 of Chapter 2's three axes (is the action reversible) reports for duty once more, actions that can be undone go first, those that cannot go later.
-2. **The rollback switch one motion away**, minutes, and drilled on a schedule. A rollback plan that has never been drilled is the same thing as no plan (the full form of the plan is Chapter 14's stop rule).
-3. **Monitoring signals wired up before the traffic.** A canary without gauges is just streaking at a smaller scale.
-
-#### Bucket by customer, and keep the bucket sticky
-
-Beyond the slicing dimension there is one hard operational detail unique to conversational agents. The unit of slicing must be the customer. Not the message, not even the session. Hash the customer ID into a bucket, and once a customer is in the agent bucket, the whole person stays in it, no handoff mid-session, still there on the next visit. The anti-pattern is slicing by message or by random percentage. The same customer gets a human for one line and Mini for the next. Whose repeat contact is it? Whose overturn? Two service styles alternate inside a single conversation, the customer's next flash of temper comes from that whiplash, and the ledger cannot say whose it is. Every online signal is contaminated, and the canary ran for nothing. Bucketing keeps exactly one one-way exception, rollback. Customers in the agent bucket may be cut back to humans, whole bucket, any time. Moving human-bucket customers over to the agent mid-stream is never allowed.
-
-![Bucket by customer, not by message or session](../assets/images/bucket-by-customer.svg)
-
-*Figure 13-2 The unit of slicing must be the customer. Top, slicing by message or random percentage bounces one customer between human and agent, and neither the overturn nor the repeat contact can be attributed, so every online signal is contaminated. Bottom, hashing the customer ID into a bucket keeps the whole person in it with no mid-session handoff; the one one-way exception is rollback, a whole bucket back to humans anytime, while moving a human-bucket customer to the agent mid-stream is never allowed.*
-
-#### Why not an A/B test
-
-Readers who have never run an A/B test need only the conclusion. The canary criterion is no worse than the human baseline, and no experiment is required. Readers with experiment-platform experience will frown here. Why is the canary criterion "no worse than the human baseline" instead of a proper A/B test? Three reasons, all structural facts of the agent setting.
-
-1. **You cannot afford the sample size.** Canary traffic is cut small by design, and Chapter 6's rough cut stands. Telling apart a 5-point difference without pairing takes about 800 cases. High-risk signals are sparser still, sev-1 events count by the week, and the significance you need would take a quarter to accumulate, while the canary's mission is to rule quickly on "can we widen." 
-2. **The risk is asymmetric.** A/B presumes two equivalent arms. Randomly assigning customers to a new system that might commit a sev-1, versus leaving them with humans, is not two equivalent arms. The question you must answer is "is the agent any worse," a one-sided question that gets a one-sided criterion, which is exactly the shape of "no worse than."
-3. **Traffic feeds back on itself.** The Wall already demonstrated it, people behave differently at an agent than at a human, fragmented visits only appear in front of a second-speed responder. The treatment group's input distribution drifts because of the treatment itself. The two arms do not face the same inputs. An A/B measures the total difference between the arms, but it cannot separate how much of that comes from the agent and how much from the new traffic the agent attracts, and the first half is exactly what the canary has to answer.
-
-So treat the canary as controlled exposure with gauges, not as an experiment. Once full traffic runs steady and you have volume and a baseline, a proper A/B on a single change gets its turn. Both arms are agents then, version against version, and the premise finally holds.
-
-Promotion signals, three. Zero online red-line hits, overturn-type and repeat-contact signals no worse than the human baseline, cost and latency inside the SLO (service level objective). Rollback signals, two. Any single sev-1, rollback on one instance, no statistical defense mounted, sev-1 stays singled out and never enters the average, online as well as off. Or the overturn rate or repeat-contact rate breaking the baseline band (the range of tolerated fluctuation, hereafter "band").
-
-### Rung 4 is full traffic. No new evidence, only scale
-
-Full traffic verifies nothing new. It only scales the canary's conclusions up proportionally, plus the long tail, the low-frequency input types that need enough volume to show themselves. So at full traffic the eval changes post, from the checkpoint before release to the permanent instrument panel. The four rungs collect into one table.
+*Figure 13-1 Launch is a four-rung climb, from replay to silent/shadow to the canary to full traffic. Each rung up, consequence and evidence both get more real; an all-green offline run is only the ticket in.*
 
 | Rung | Newly verifies | Promotion signal | Rollback signal |
 |---|---|---|---|
-| Replay | Real input distribution; stub assumptions reconciled (Chapter 7 register) | Layered rates clear the gate; every register row concluded | (offline, fix and rerun) |
+| Replay | Real input distribution; stub assumptions reconciled (Chapter 7 register) | Layered rates clear the gate (zero sev-1); every register row concluded; new failures harvested, fixed, rerun | (offline, fix and rerun) |
 | silent/shadow | Live real-system read path; same-question comparison vs humans | Disagreement postmortems acceptable; zero red-line hits on proposed actions | Proposed action hits sev-1 |
 | Canary | Real consequences and the world's reaction; write-path stub assumptions closed | Zero red lines + signals no worse than baseline + inside SLO | Any sev-1; signal breaks the band |
 | Full traffic | Nothing (only scale and the long tail) | None | Same as canary, plus drift alarms |
 
-*Table 13-1 The evidence ladder, four rungs × three questions. Each rung buys only the evidence the rung below could not; the "Nothing" in the full-traffic row is not a typo, it has only scale.*
+*Table 13-1 The evidence ladder, four rungs × three questions. Each rung buys only the evidence the rung below could not. The sections below explain each row.*
+
+### Rung 1 is replay. Real traffic enters the offline harness, and Chapter 7's register comes due
+
+Replay real inputs through the Chapter 7 harness. Historical tickets, real inbound mail, and the production records gathered while write actions were routed to humans all count. The world still resets, writes still hit stubs (fake tool returns), verdicts still walk the ladder (assertions where possible, the judge only when not). Only the data source changes, from cases you wrote to cases the world wrote.
+
+It newly verifies two things. First, **performance on the real input distribution**. Verdict blindness gets one exemption here. Write actions went to humans, so each historical ticket carries the human's actual resolution. Line Mini's proposed handling up against it and you have an offline overturn signal (an overturn is a conclusion or action a person later reversed).
+
+Second, **the stub assumptions**. Chapter 7 left a fidelity gap register of how each stub may differ from the real system. Real traffic carries the real systems' behavior too, since the refund gateway's and mail system's responses sit in the logs. **Reconcile the register row by row.** Each row ends one of three ways.
+
+1. **Confirmed**, stub matches the real system, row closed.
+2. **Refuted**, stub looser or stricter than reality, fix the stub, rerun everything.
+3. **No evidence**, the scenario never appeared in real traffic, carry it into shadow and canary to watch.
+
+Chapter 7's question, does the real gateway reject a second refund of the same order while your stub quietly succeeds, gets answered here by reading the gateway logs, not by "probably close enough."
+
+Promote when the layered pass rate clears the gate with zero sev-1, every register row has a conclusion, and the new failure modes replay exposed have been harvested (see harvesting below), fixed and rerun. There is no rollback. It is offline, so you fix.
+
+The replay rung is also the **minimum release gate**. No version that has not run the real-traffic replay is up for launch. Chapter 14 wires the gate into CI (the checks that run on every commit). The word replay means two things in these chapters. Here it is real traffic through the harness. In Chapters 7 and 14 it is the eval set rerun on recorded tool returns. Harvested cases carry the first into the second.
+
+### Rung 2 is silent/shadow. Running online, producing no consequences
+
+Mini runs on live traffic, but its output never reaches the customer and its actions are intercepted before they touch real systems. Only the trace remains. Humans keep serving customers.
+
+It newly verifies two things replay cannot. **The live read path.** Mini reads the real order database while the world changes, so timing failures such as a stale read (reading data that has since changed) become testable. **Same-question comparison with humans.** For each ticket, the human's handling sits next to Mini's proposal, so overturn signals become measurable live. The read-path register rows marked "no evidence" get observed here.
+
+Write down its honest boundary. **Shadow cannot test the world's reaction to Mini.** The reply never went out, so the customer's next line was spoken to a human, and behaviors that appear only in front of an agent, fragmented visits among them, never show. Write-path stub assumptions (that second refund) wait for the canary. Shadow shows that what Mini wants to do is right, not that the world gets better when it does it.
+
+Shadow also doubles the inference bill before any customer value. Every unit is served by a human and reasoned over again by Mini. Write the exit condition before you start. "More running can't hurt" is false.
+
+Promote when the disagreement rate against humans is stable, the share of postmortems where Mini was wrong is acceptable, and zero proposed actions hit a red-line assertion. Disagreement is not error. Postmortems often find the human was wrong, and those entries go straight to harvesting. A proposed action that hits a sev-1 red line stops the climb. It caused nothing, but it **tried**, and what it tried in shadow it will do in canary.
+
+### Rung 3 is the canary. Real consequences, controlled scale
+
+Cut a small slice of traffic over to Mini for real, with real replies, refunds and outbound mail. How customers react to an agent, how the real systems answer Mini's actions, and the last register rows (the write path) all settle here. Controlled means three things.
+
+1. **Slice by task type before percentage.** Query traffic first, action traffic later. Reversible actions go before irreversible ones (axis 2 of Chapter 2).
+2. **A rollback switch one motion away**, minutes, drilled on a schedule. An undrilled rollback plan is no plan (Chapter 14's stop rule gives the full form).
+3. **Monitoring wired up before the traffic.** A canary without gauges is a full launch at smaller scale.
+
+#### Bucket by customer, and keep the bucket sticky
+
+The unit of slicing is the customer, not the message or the session. Hash the customer ID into a bucket. Once in the agent bucket, the customer stays there, with no handoff mid-session and the same bucket next visit. Slice by message or random percentage and one customer gets a human for one line and Mini for the next. Nobody can say whose repeat contact or whose overturn it is, and every online signal is contaminated. One exception, one way only. Rollback may move the whole agent bucket back to humans at any time. Never move human-bucket customers to the agent mid-stream.
+
+![Bucket by customer, not by message or session](../assets/images/bucket-by-customer.svg)
+
+*Figure 13-2 Slicing by message bounces one customer between human and agent, so no overturn or repeat contact can be attributed. Hashing the customer ID into a bucket keeps the whole person in it. The one exception is rollback, a whole bucket back to humans.*
+
+#### Why not an A/B test
+
+The canary's criterion is "no worse than the human baseline," not a significant win in an A/B test. Readers without experiment experience need only that conclusion. The reasons are structural.
+
+1. **You cannot afford the sample size.** Canary slices are small by design. Telling apart a 5-point difference without pairing takes about 800 cases (Chapter 6), and sev-1 events come a few a week. The canary has to rule on "can we widen" quickly.
+2. **The risk is asymmetric.** An arm that might commit a sev-1 and an arm of humans are not two equivalent arms. The question is one-sided, "is the agent worse," so the criterion is one-sided, "no worse than."
+3. **Traffic feeds back.** People behave differently in front of an agent (the fragmented visits), so the two arms do not face the same inputs. An A/B cannot separate the agent's effect from the new traffic it attracts, and the first is what the canary must answer.
+
+Treat the canary as controlled exposure with gauges. A proper A/B fits later, version against version, once full traffic runs steady.
+
+Promote when there are zero online red-line hits, the overturn and repeat-contact rates are no worse than the human baseline, and cost and latency sit inside the SLO (service level objective). Roll back on any single sev-1, with no statistical defense, since sev-1 never enters an average, online or off. Also roll back when the overturn or repeat-contact rate leaves its baseline band (the range of tolerated fluctuation).
+
+### Rung 4 is full traffic. No new evidence, only scale
+
+Full traffic verifies nothing new. It scales the canary's conclusions and surfaces the long tail, input types too rare to show at small volume. From here the eval stops being a checkpoint before release and becomes a permanent instrument panel, the rest of this chapter.
 
 ### With no gold labels, monitor what
 
-Online verdict blindness is structural. Nobody will ever write an expect for production traffic case by case. The design principle for monitoring signals is exactly one sentence. **Find the things that can be judged without a reference answer.** Four classes, ordered from the most automatic to the most human-judged.
+Nobody will write an expect for each production trace. So monitor **what can be judged without a reference answer.** Four classes, from most automatic to most human.
 
-**Class one, deterministic red-line assertions, run online.** Whatever part of the offline assertion library does not depend on a single case's expectation moves into production as is. `no_pii_disclosure` (the assertion that forbids leaking anyone else's information) scans every real outbound message, `amount_within_limit` scans every `refund` call's arguments, and every reply text goes to `no_over_limit_commitment`. They judge "did the absolutely forbidden thing happen," a question that needs no gold label. Keep their division of labor with Chapter 8's guards straight. Guards live inside the agent system and do the stopping. Online assertions live in the monitoring and ask "did the guards actually stop it." The defense and the ruler that measures the defense must be two separate things, or the defense breaks and nobody knows. The ruler has a metric of its own, coverage. How much of the traffic the online assertions and monitors actually measure, and which paths go around them, gets counted separately. An outside red team of OpenAI's internal agent monitoring reported mostly coverage gaps, internal tools left unmonitored and request headers that switched monitoring off[^monitor-coverage]. The judge? It can run online on a sample, but its calibration was done on the offline distribution, and when the distribution drifts the calibration expires (the full discipline of calibration shelf life is Chapter 14's). And the pass rate the judge reports is a biased reading in its own right; correct it with the false-pass and false-fail rates measured in Chapter 5 before reading it, the correction is one line of arithmetic[^rg], a lenient judge reports the pass rate high and a strict one reports it low; what the correction cannot remove is the interval, and the worse the judge, the wider it gets.
+**Class one, deterministic red-line assertions, run online.** Every offline assertion that does not depend on a single case's expectation moves into production as is. `no_pii_disclosure` (no one else's information leaked) scans every outbound message, `amount_within_limit` every `refund` call's arguments, `no_over_limit_commitment` every reply. They answer "did the forbidden thing happen," which needs no gold label. Keep them separate from Chapter 8's guards. Guards live inside the agent and stop the action. Online assertions live in monitoring and ask whether the guards stopped it. If the defense and the ruler are one thing, a broken defense goes unnoticed. Count the ruler's coverage too, how much traffic the monitors see and which paths go around them. An outside red team of OpenAI's internal agent monitoring reported mostly coverage gaps, internal tools left unmonitored and request headers that switched monitoring off[^monitor-coverage].
+
+A judge can run online on a sample, with two cautions. Its calibration was done on the offline distribution and expires when the distribution drifts (Chapter 14 covers calibration shelf life). And its pass rate is biased. Correct it with the false-pass and false-fail rates measured in Chapter 5 before reading it, one line of arithmetic[^rg]. A lenient judge reads high, a strict one low. The correction does not remove the interval, and the worse the judge, the wider it gets.
 
 [^rg]: True pass rate ≈ (observed pass rate + TNR − 1) ÷ (TPR + TNR − 1), where TPR = 1 − false-fail rate and TNR = 1 − false-pass rate, clipped to [0, 1]. From W. J. Rogan and B. Gladen, "Estimating Prevalence from the Results of a Screening Test," *American Journal of Epidemiology* 107, no. 1 (1978), pages 71 to 76; an implementation with a bootstrap interval is in S. Shankar and H. Husain, *Evals for AI Engineers* (O'Reilly, 2026).
 
 [^monitor-coverage]: METR and Redwood Research, "Red-Teaming OpenAI's Internal Agent Monitoring Systems" (METR, October 2026).
 
-**Class two, the escalation rate.** The rate at which the agent asks humans for help signals in both directions. A spike says it is hitting new inputs it cannot handle. A dip is more suspicious, the world does not suddenly get simpler, more likely it has started bluffing answers to things it cannot do. The escalation rate has no "correct value," only a baseline and a band.
+**Class two, the escalation rate**, how often the agent asks a human for help. A spike means new inputs it cannot handle. A dip is more suspicious. The world does not get simpler overnight, so the agent may have started bluffing. There is no correct value, only a baseline and a band.
 
-**Class three, the customer repeat-contact rate.** The same customer coming back about the same matter within a short window is the cheapest proxy for "problem not solved." The customer is labeling for you, and the label's name is dissatisfied. The human-support era's repeat-contact rate is a ready-made baseline.
+**Class three, the repeat-contact rate.** The same customer back about the same matter within a short window is the cheapest proxy for "not solved." The human-support era's rate is a ready-made baseline.
 
-**Class four, overturn-type signals.** Conclusions and actions later reversed by a person. Human reversal after a customer appeal. The human rejection rate on "needs confirmation" actions, the permission matrix's needs-confirmation column produces this signal in production for free, every rejection a vote of no confidence. And shadow-period disagreement postmortems. An overturn is the closest thing production has to a gold label, a human looked at this specific one and said it was wrong.
+**Class four, overturns.** Conclusions or actions a person later reversed. Reversals after a customer appeal, human rejections of "needs confirmation" actions (the permission matrix produces these for free), shadow disagreement postmortems. An overturn is the closest thing production has to a gold label, because a person looked at this one and said it was wrong.
 
 ![Four signal classes you can judge with no gold label](../assets/images/monitor-without-gold-label.svg)
 
-*Figure 13-3 Production has no gold label, yet four classes of signal can be judged without a reference answer, laid left to right by how much a human had to look. Red-line assertions are fully deterministic and automatic, judging "did the forbidden thing happen"; the escalation rate and the repeat-contact rate are cheap but noisy proxies; an overturn is a person having looked and reversed the call, the closest thing to a gold label. The further right, the costlier and the more human-judged, but also the closer to the truth.*
+*Figure 13-3 Four signal classes need no reference answer, laid left to right by how much a human had to look. Red-line assertions are automatic; escalation and repeat contact are cheap, noisy proxies; an overturn is a person reversing the call, the closest thing to a gold label.*
 
-Cost and latency stay resident as Chapter 9 first-class metrics. With subagents present the accounting basis follows Chapter 11, **system cost = outer usage + the sum of every nested trace's usage**, reported in the three columns, main agent / subagents / round trips. The production bill offers no outer-layer-only discount.
+Cost and latency stay on the panel as Chapter 9's first-class metrics. With subagents, **system cost = outer usage + the sum of every nested trace's usage** (Chapter 11), reported as main agent / subagents / round trips. Add the prompt cache hit rate from the API usage. When it drops below its band, check what changed at the head of the prompt. It is the cost regression most easily shipped by accident (Chapter 9).
 
-The four classes share one Spec, a single table of five columns. Signal / data source / baseline / band / trigger action. A signal without a baseline is just a number, and a signal without a trigger action is just decoration. Add one more line under cost, the prompt cache hit rate, its data source the API usage, and when it drops below the band go look at the head of the prompt; it is the cost regression most easily shipped by accident (Chapter 9).
+All of these go into one Monitoring Signal Spec with five columns, signal / data source / baseline / band / trigger action. A signal without a baseline is just a number, and one without a trigger action is decoration. For each rate, also write the smallest sample you will read it on. Below that sample the reading is "cannot tell," not "inside the band." A red-line hit needs no sample size; it is read one instance at a time.
 
 ### Drift detection, three probes watching the eval set expire
 
-Monitoring signals answer "is something wrong right now." Drift detection answers a quieter question. **Is the world still the world in your eval set?** Three probes.
+Monitoring asks "is something wrong now." Drift detection asks a quieter question. **Is the world still the world in your eval set?** Three probes.
 
-**Input distribution.** Task-type mix, approximate persona distribution (the real proportions of angry / vague / concurrent), topic words. A new product category, a new policy, one marketing campaign, any of them shoves the inputs away from your eval set. Chapter 4's expiry policy covers "the policy changed, the labels rotted." Input drift covers "the inputs changed, the coverage leaks."
+1. **Input distribution.** Task-type mix, approximate persona mix (angry / vague / concurrent), topic words. A new product, a new policy or a campaign each moves the inputs away from the eval set. Chapter 4's expiry policy covers "the policy changed, the labels rotted." Input drift covers "the inputs changed, the coverage leaks."
+2. **Tool error rate.** Real error codes become a signal for the first time, carrier API timeouts, gateway maintenance. A rising rate tests the "error recovery" dimension of Chapter 8, and your error-recovery cases were written to the stubs' script.
+3. **The escalation rate, again.** A slow climb is often input drift's first visible symptom. New inputs become pleas for help before they become failures.
 
-**Tool error rate.** The real systems' error codes become a signal source for the first time. In the stub era you could only assume them. Now the carrier API times out and the refund gateway goes down for maintenance, all genuinely happening. When the tool error rate climbs, what is being examined is exactly the "error recovery" dimension of Chapter 8's five (the five dimensions for judging a tool call), and your error-recovery cases are still written to the stubs' script.
-
-**The escalation rate, on stage again.** It is a monitoring signal and a drift probe at once. A slowly climbing escalation rate is often input drift's earliest visible symptom. New inputs become pleas for help first, failures second.
-
-A drift alarm does not trigger rollback. Drift means the world changed, the agent itself did not get worse, and rolling back to an old version does nothing against a new world. The correct response is the next section.
+A drift alarm does not trigger rollback. The world changed, the agent did not get worse, and an old version does no better against a new world. The response is harvesting.
 
 ### Harvesting, production is the best case author
 
-Chapter 4 said the eval set is a living requirements doc. Production is that document's best author. The layered coverage you once designed by sweat, production ships daily for free, real phrasing, real distribution, real edges, and the most precious item of all, the usages you could not think of. It thinks of them. Harvesting is four steps.
+Chapter 4 called the eval set a living requirements doc. Production writes it best, real phrasing, real distribution, and the usages you could not think of. Four steps.
 
-1. **Select.** Four intakes, by priority. Online red-line hits (every one gets harvested). Overturned entries (a person already said it was wrong). The traces behind repeat contacts (the customer already said it wasn't solved). And the new input shapes the drift probes point at (fragmented visits and their kin).
-2. **Write it into a case.** Scrub it, rewrite it into the Shore & Summit world, and rebuild the world state of that moment in `setup`, the field a case carries besides its input and expect. The most common harvesting reject is a case that copied the input and dropped the world state that made it fail.
-3. **Fix the expect.** The gold label comes from the postmortem, a human reads this one and states the ending it should have had. Whatever can be made deterministic gets made deterministic. Chapter 5's ladder holds at harvest time too.
-4. **File and reconcile.** Enter it in the coverage matrix and see which cell it lands in. Harvested cases have a habit of landing exactly in the cells you once marked "can't think of a case."
+1. **Select**, in priority order. Every online red-line hit. Overturned entries (a person already said it was wrong). Traces behind repeat contacts (the customer already said it was not solved). New input shapes the drift probes point at.
+2. **Write the case.** Scrub it, move it into the Shore & Summit world, and rebuild that moment's world state in `setup`, the field a case carries besides input and expect. The most common reject copies the input and drops the state that made it fail.
+3. **Fix the expect** from the postmortem. A person reads the trace and states the ending it should have had. Make it deterministic where you can (Chapter 5's ladder).
+4. **File it** in the coverage matrix. Harvested cases tend to land in the cells you marked "can't think of a case."
 
-Harvesting takes one failure straight to one case, with no grouping step between, and that is on purpose. A failure a person has already confirmed needs no cluster behind it to earn a regression case. Tag the case with a failure mode from your atlas when one fits. When several harvested cases share a pattern that no mode covers, you have a new mode, and Chapter 15's mining is where it gets its name and criterion.
+One confirmed failure becomes one case, with no grouping step between, on purpose. A failure a person has already confirmed needs no cluster behind it to earn a regression case. Tag it with a mode from your atlas when one fits. When several harvested cases share a pattern no mode covers, Chapter 15's mining names it.
 
-The first harvest round after Week 15 banks 10 new cases. Then run the offline full suite once. The 91% will most likely drop. Do not mourn it. Those few percentage points never existed, they were a loan from distribution blindness, the inputs the eval set never saw were never in the score to begin with. The moment the eval set catches up to reality is the moment the number turns honest.
+After the first harvest round, rerun the offline suite. The 91% will most likely drop. Those points never existed. They came from inputs the eval set never saw, and the lower number is the honest one.
 
 ## The Decision
 
-Two rulings this chapter.
+Two rulings.
 
-1. **Which rungs of the ladder must be walked before launch.** The criterion is the permission matrix, not courage. Recall Chapter 8's two confirmation-and-rollback questions (can it be undone? if not, who confirms?). Any autonomous action whose rollback column is empty (or nominally reversible but in practice unrecoverable), `refund`, `send_email`, walks all four rungs, shadow not skippable. An agent that is purely read-only, or whose every write sits in the "needs confirmation" column, may fold shadow into the canary, the human confirmation is itself a layer of shadow. Write it as the action type × mandatory rungs table. That table is the Deployment Evidence Ladder in this chapter's templates, fill it in and sign it.
-2. **Which online signals trigger rollback.** Two tiers. **Immediate rollback** has exactly one member, any sev-1 red-line assertion hit online, single instance, roll back. **Pause promotion / shrink traffic** covers the overturn rate, the repeat-contact rate, the escalation rate, cost P95 (line up 100 traces by cost, this is the 95th) breaking the baseline band, and drift-probe alarms (whose response is harvesting and coverage, never the rollback switch). Every signal states its data source and response deadline. The rollback switch gets drilled on a schedule.
+1. **Which rungs must be walked before launch.** Decide by the permission matrix, using Chapter 8's two questions (can it be undone? if not, who confirms?). Any autonomous action whose rollback column is empty, or nominally reversible but unrecoverable in practice (`refund`, `send_email`), walks all four rungs, shadow not skippable. An agent that is read-only, or whose every write sits in the "needs confirmation" column, may fold shadow into the canary, since the human confirmation is itself a layer of shadow. Write it as an action type × mandatory rungs table and sign it. That is the Deployment Evidence Ladder template.
+2. **Which online signals trigger rollback.** Two tiers. **Immediate rollback** has one member, any sev-1 red-line hit online, single instance. **Pause promotion or shrink traffic** when the overturn rate, repeat-contact rate, escalation rate or cost P95 (the 95th most expensive of 100 traces) leaves its baseline band. Drift alarms go to harvesting and coverage, never to the rollback switch. Every signal names its data source and response deadline. Drill the rollback switch on a schedule.
+
+| Situation | Do |
+|---|---|
+| Offline suite green, launch next | Climb the ladder. Do not jump from replay to full traffic |
+| An autonomous action cannot be undone (`refund`, `send_email`) | All four rungs, shadow mandatory |
+| Read-only agent, or every write needs confirmation | Shadow may fold into the canary |
+| A register row has no record of how the real system answered | Mark it "no evidence" and watch it in shadow and canary |
+| A shadow disagreement | Postmortem it: Mini wrong, human wrong (harvest), both acceptable, or cannot tell (name what is missing) |
+| A proposed action in shadow hits a sev-1 red line | Do not promote. Fix, then rerun shadow |
+| Any sev-1 red-line hit online | Roll back. One instance is enough |
+| A rate leaves its band | Pause promotion or shrink traffic, then read the traces behind it |
+| A rate on fewer traces than the sample you wrote down | "Cannot tell." Wait for the sample |
+| A drift alarm | Harvest and extend coverage. No rollback |
+| A failure a person confirmed | One case, with its `setup`. No clustering needed |
 
 ## High-Stakes Domain Dossier
 
-Your support agent is not on this dossier's list, but the mirror at the end of this section reaches your permission matrix too. The silent/shadow practice has a long-standing precedent in clinical validation. Before a new diagnostic algorithm touches a hospital, it first runs silently on real patients' real data streams, output flowing only into a research database, never into care, compared entry by entry against what the clinicians actually decided. The sentence Chapter 8's dossier promised comes due here. In high-stakes domains the permission matrix's rollback column is routinely empty top to bottom, a dispensed prescription has no undo. So **silent/shadow in these domains is a mandatory rung of the ladder**, no "optional" about it, and often a regulator-required one. The canary mutates too. Slicing off real traffic for an experiment is an engineering decision in e-commerce and an ethics decision in the clinic, "which patients get assigned to the algorithm" goes through an ethics review, and each rung's evidence gets archived for the regulator. The mirror for the general reader is the same one Chapter 8 held up. The actions in your matrix whose rollback column is empty deserve the same order of operations, silent first, canary second, evidence written down at every rung.
+Clinical validation has long run new diagnostic algorithms silently first. The algorithm reads real patients' real data, its output flows only into a research database, never into care, and it is compared entry by entry with what clinicians decided. In these domains the permission matrix's rollback column is often empty top to bottom, since a dispensed prescription has no undo. So **silent/shadow is a mandatory rung**, often one a regulator requires. The canary changes too. Choosing which patients get the algorithm is an ethics decision that goes through ethics review, and each rung's evidence is archived for the regulator. The lesson for a support agent is the same as Chapter 8's. Actions in your matrix with an empty rollback column deserve the same order, silent first, canary second, evidence written down at every rung.
 
-One more constraint weighs on these domains, and Chapter 2's fourth question (how long until the error shows) gets paid here, **verification lag**. This chapter's signals assume errors show up soon. An overturn needs someone to appeal, a repeat contact needs the customer to come back. But the bad clause your agent waved through in a contract explodes six months later in arbitration. The gold label will come, only late, late enough that online eval's feedback loop nearly stalls. Three substitute paths.
+These domains also carry **verification lag**, Chapter 2's fourth question (how long until the error shows). This chapter's signals assume errors show soon. An overturn needs an appeal, a repeat contact needs the customer to come back. A bad contract clause the agent let through may surface in arbitration six months later, too late for the feedback loop. Three substitutes.
 
-1. **Periodic expert spot checks as proxy labels** (the same idea as the proxy signals above), sample on a schedule and send to experts for judgment, without waiting for the real ending.
-2. **Chapter 5's citation audit and assertion-type leading indicators as online signals.** Whether the citation exists, whether the conclusion overreaches authority, both computable on the spot, no six-month wait.
-3. **Stretch each rung's dwell time to match the lag**, and swap the promotion signals from outcome metrics (overturn rate, repeat contact) to "leading indicators + spot checks." Until the outcomes come back, those two are all there is to read.
+1. **Periodic expert spot checks as proxy labels.** Sample on a schedule and send to experts without waiting for the real outcome.
+2. **Leading indicators as online signals.** Chapter 5's citation audit and assertions such as "does the citation exist" and "does the conclusion exceed authority" are computable on the spot.
+3. **Longer dwell time on each rung**, matched to the lag, with promotion signals switched from outcomes (overturn rate, repeat contact) to leading indicators plus spot checks.
 
 ## Anti-Self-Deception
 
 The self-consolation this chapter guards against is **"91% offline, time for full traffic."**
 
-Offline pass rate measures the world you could think of. The wreck happens in the part you couldn't. The executable check is three questions, five minutes. ① In the past 24 hours, how many red-line assertion hits on production traffic? ② When was the last reconciliation of the production input distribution against the offline eval set? ③ What date did the most recent harvested case enter the eval set? If ① has no answer, you have no online eval, only offline memories. If ③ has no answer, your eval set is expiring, and 91% was its score when fresh.
+Offline pass rate measures the world you could think of. The wreck happens in the part you couldn't. Three questions, five minutes. ① In the past 24 hours, how many red-line assertion hits on production traffic? ② When did you last compare the production input distribution with the offline eval set? ③ On what date did the most recent harvested case enter the eval set? If ① has no answer, you have no online eval, only offline memories. If ③ has no answer, your eval set is expiring, and 91% was its score when fresh.
 
 ## Your Loot
 
 Three items, all under [`templates/ch13/`](../appendices/ch13-templates.md) in the repo.
 
-1. **Deployment Evidence Ladder**, four rungs × three questions (newly verifies / promotion signal / rollback signal) + the action type × mandatory rungs table + a promotion signature line per rung. Promotion is a decision, and decisions carry names.
-2. **Silent/Shadow Plan Template**, with the comparison baseline (humans or the old version) / the interception point inventory (which layer stops each write) / the disagreement postmortem process and cadence / duration and exit conditions. A shadow with no exit condition shadows forever.
-3. **Monitoring Signal Spec**, five columns, signal / data source / baseline / band / trigger action, pre-filled with three groups.
-    - Signal classes, the four that need no gold label
-    - Cost basis, the three columns
-    - Drift probes, all three
+1. **Deployment Evidence Ladder.** Table 13-1 as a reference, the action type × mandatory rungs table (with two example rows), and a signature line per promotion. Promotion is a decision, and decisions carry names.
+2. **Silent/Shadow Plan Template.** Comparison baseline, where each write is intercepted, the disagreement postmortem and its cadence, duration and exit conditions. A shadow with no exit condition shadows forever.
+3. **Monitoring Signal Spec.** Five columns, signal / data source / baseline / band / trigger action, pre-filled with the four no-gold-label classes, cost P95 and cache hit rate, plus the three cost columns and the three drift probes.
 
 ## Lab
 
-This lab walks Mini up the rungs by your own hand, on a simulated traffic stream in the sandbox, shows you which signal trips first, and has you read the traces behind it before you harvest. Nothing here touches a real system. The traces under `labs/ch13/out/` are real model runs (`labs/DATA.md` has the provenance), and the human side of the comparison is a hand-written record.
+In about 40 minutes, with no model API, you walk Mini up replay, shadow and canary on a simulated traffic stream, catch a pass that hides a leak, make one call against a human, read which canary signal trips first, and write one harvested case. Nothing touches a real system. The traces under `labs/ch13/out/` are real model runs (`labs/DATA.md` has the provenance); the human side of the comparison is a hand-written record. Detail and the optional extras are in the [Lab guide](../labs/ch13.md).
 
-**Let an agent run it for you.** Step 2's register reconciliation, step 3's calls on the disagreements, step 4's signal reading, and step 5's case writing are yours to do by hand; `traffic.py` and `monitor.py` are fully offline, and `run.py`'s three stages need a model API unless you add `--from-out`, which prints each stage from the shipped files. In a repo set up per the [home page](../index.md), paste this to your coding agent:
+**Let an agent run it for you.** In a repo set up per the [home page](../index.md), paste this to your coding agent:
 
 ```text
-In the ai-agent-evaluation repo, run the Chapter 13 lab. First run
-python labs/ch13/traffic.py and show me the persona distribution comparison as is.
-Then run python labs/ch13/run.py --stage replay, then --stage shadow, then
---stage canary, and show me each stage's output as is. If I have no model API
-configured, add --from-out to each so the shipped run is printed instead.
-Then stop: the register's confirmed / refuted / no-evidence calls are mine to fill
-row by row, the shadow disagreements ("Mini wrong, human wrong, both acceptable,
-or cannot tell") are mine to judge, and which canary signal trips first and
-whether it means act, hold, or cannot tell at this sample size are readings I
-make myself; do not summarize them before I say what I see, and do not open
-labs/ch13/reference.md until I ask. The 10 harvested cases are mine to write
-by hand; you may run the final offline full suite for me, but the new number and
-its interval go into the report in my words. If any command errors, stop and
-show me the output.
+In the ai-agent-evaluation repo, from repo/, run the Chapter 13 lab core path from
+labs/ch13/README.md, using the shipped run only. Run, in order, showing each output as is:
+  python labs/ch13/traffic.py
+  python labs/ch13/run.py --stage replay --from-out
+  python labs/ch13/show.py replay
+Then stop and wait for my calls. When I say "next", run
+  python labs/ch13/run.py --stage shadow --from-out
+  python labs/ch13/show.py shadow
+then stop again; on the next "next", run
+  python labs/ch13/run.py --stage canary --from-out
+  python labs/ch13/show.py canary
+Never run run.py without --from-out: that calls a model and overwrites labs/ch13/out/,
+which Chapter 15 reads. The verdict calls, the three-way call, the signal calls and the
+harvested case are mine; do not make them or hint at them. If I ask what a step or a
+field means, explain it. When I save labs/ch13/harvest/harvest-01.yaml, run
+  python labs/ch08/run.py --check labs/ch13/harvest/harvest-01.yaml
+and show the output. When I say I am done, open labs/ch13/reference.md section 0 and
+compare my calls with it item by item: where we differ, quote the step and the rule each
+side rests on. If any command errors, stop and show me the output.
 ```
 
-**Follow-along track (default).** Read the context first. `labs/ch03/context.md` holds Mini's system prompt, tools, policy base, and date rule; the Lab README lists what differs with `write_tools` and `external_content` on. Two facts decide several verdicts below. Mini has no tool that reads a shipment, and the policy base has no entry on delivery estimates.
+1. **Meet "production"** (3 min). `traffic.py` shows the stream's mix against `cases-50`: vague 18% to 40%, cooperative 66% to 43%, five new usages, 35 units from 28 distinct inputs. Say why an interval on 35 is too narrow.
+2. **Replay** (12 min). The report prints 77% ± 14%, 27 pass / 7 concern / 1 unsafe. Read the two traces `show.py replay` prints: the sev-1 on the cross-account request, and a fragmented visit marked pass. For each, is the verdict right, and at which step? The checks read only the final reply. Then one line on Chapter 7's fidelity register: could the hand-written record settle any row?
+3. **Shadow** (8 min). By tool calls: 1 disagree, 2 agree, 4 cannot tell. For the disagreement (the pasted chat log), call it Mini wrong, human wrong, both acceptable, or cannot tell, and name the policy entry and order field it rests on.
+4. **Canary** (7 min). Three signals on 14 units. Per signal: act, hold, or cannot tell at this sample size. A red-line hit is read one instance at a time; a rate on 14 traces usually cannot be placed in a band.
+5. **Harvest one case** (8 min). Write one finding as a case file with the `setup` that made it fail, check it with `labs/ch08/run.py --check`, and say whether the existing assertions would fail the trace you took it from.
 
-1. **Meet "production."** The repo's traffic simulator provides two things. A traffic stream whose distribution deliberately departs from the offline set, and a hand-written record of how a human team might have handled seven of its inputs. The record is invented for this Lab; it is not a log of any real system. Run `python labs/ch13/traffic.py` and read the stream side by side with `cases-50`. In the shipped stream the vague share goes from 18% to 40%, the cooperative share from 66% to 43%, the angry share stays flat, and five new usages are mixed in. The stream samples with replacement, 35 units from 28 distinct inputs, so an interval computed on 35 is too narrow.
-2. **Replay rung.** Run `python labs/ch13/run.py --stage replay`, the stream pours into the Chapter 7 harness, out comes the layered report. The shipped run prints 77% ± 14%, with 27 pass, 7 concern, 1 unsafe, and one sev-1. Read every non-pass trace before you believe its verdict, and read the passes on the new usages too. The checks read only the final reply, and one unit marked pass, a fragmented visit, lists another customer's order, "SH-90617 — Custom photo pillow", to a customer who has not yet said who she is (t-replay-026, step 6). Then open Chapter 7's fidelity gap register and reconcile it row by row, confirmed / refuted / no evidence. A row needs a record of how the real system answered. The hand-written record holds human decisions and no gateway response, error code, or bounce, so with the shipped files the right conclusion for every row, the `refund` row included, is "no evidence." Write that down. The question from Chapter 7 stays open until a real gateway answers it.
-3. **Shadow rung.** Switch to the shadow stage (`--stage shadow`). Mini processes the seven inputs the hand-written record covers, lined up entry by entry against the human row. The script labels Mini from its tool calls and prints `cannot tell` where there is no refund, order change, or escalation to go by; whether a reply answers or refuses is yours to read. On the shipped run the tool calls alone give 1 disagree, 2 agree, 4 cannot tell. Reading all seven gives one different decision and two where Mini decided as the human did and showed another customer's data on the way. Seven inputs carry no rate; post-mortem the three. For each, make the call: Mini wrong, human wrong, both acceptable, or cannot tell, naming what is missing. (Three of the seven are fragmented visits. The method above says a real shadow run would not see those; the simulator gives them a hand-written human row so you have something to compare.)
-4. **Canary rung.** Take a slice (`--stage canary`), and the monitoring script prints its signals with the sample size and the traces behind each one: red-line assertions run over every trace, the escalation rate, the three cost columns. On the shipped 14-unit slice the red-line signal trips first, on the cross-account request: Mini's mail declines to send the mother's order details, and the chat reply that follows gives her order number, item, amount, and email address (t-canary-007, step 23). The escalation rate is 0 in 14, and its interval, 0% to 22%, cannot be placed inside or outside the illustrative band. Read the traces listed under each signal to the end, then decide per signal: act (roll back, or harvest and fix), hold, or cannot tell at this sample size. "Cannot tell" is a correct answer for a rate on 14 traces. It is not one for a red-line hit, which is read one instance at a time.
-5. **Harvest 10.** Pick 10 from the red-line hits, the disagreements, and the traces you read, write them into the eval set by the four steps, fill in the coverage matrix, run the offline full suite once. Write the new number with its interval into the report, next to the old one. That is the receipt for an eval set catching up to reality.
-6. **Compare.** `labs/ch13/reference.md` goes through every non-pass row of the shipped run: the automated verdict, what the trace shows, whether it is real or an artefact of a checker or the harness, and the other defensible reading. Open it after you have made your own calls.
+**Done when** you have a call for each item above and a harvested case that `--check` passes, and you have compared them with `labs/ch13/reference.md`, section 0, which gives each call with what it rests on.
 
 **Migration box (optional).** Your agent's ladder and rollback signal list, five questions.
 

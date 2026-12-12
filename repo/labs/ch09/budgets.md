@@ -25,7 +25,7 @@ They are not calibrated to the shipped run, and the shipped verdicts were comput
 | Task type | Reference path (actions) | Reference trace steps | Reference × 2 | Shipped step target | Shipped cost target (illustrative USD) |
 |---|---|---|---|---|---|
 | query | one lookup (e.g. `get_order`) | ≈ 5 | 10 | **14** | **0.05** |
-| action | look up order -> check policy -> execute (3 actions) | ≈ 11 | 20 | **24** | **0.15** |
+| action | look up order -> check policy -> execute (3 actions) | ≈ 11 | 22 | **24** | **0.15** |
 | investigate | read ticket + several searches + write report | ≈ 14 | 28 | **36** | **0.90** |
 
 The shipped step targets sit a few steps above the chapter's first anchor (reference steps × 2). In cases-50,

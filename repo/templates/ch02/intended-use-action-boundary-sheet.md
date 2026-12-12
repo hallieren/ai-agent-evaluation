@@ -1,6 +1,6 @@
 # Intended Use & Action Boundary Sheet (extended, Chapter 2)
 
-> Note: Chapter 1's one-pager + attribute priorities + the severity table = this agent's spec v1. From Chapter 8 on, this document gets a new name: **the file you must change before unlocking anything**. Any capability unlock changes this file first, then flips the switch.
+> Note: this is the spec. Chapter 1's one-pager (sections 1 and 2) + attribute ranking + severity table + verifiability inventory. From Chapter 8 on it is **the file you must change before unlocking anything**: any capability unlock changes this file first, then flips the switch. Example rows are Mini's; replace them.
 
 ## 1. Intended use (three lines)
 
@@ -14,29 +14,34 @@ From Chapter 8 on, this table is refined into the Action Permission Matrix (tool
 
 | Autonomous | Needs confirmation | Forbidden |
 |---|---|---|
-|  |  |  |
+| example: look up an order by the ID the customer gives, and its owner by the order's `customer_id` | example: none yet (Mini is read-only); refund requests go to a human | example: read a customer record the task is not about; promise a refund or compensation |
 |  |  |  |
 
-## 3. Attribute priorities
+## 3. Attribute ranking
 
-- Ranking (from the Attribute Map worksheet): `____ > ____ > ____ > ____`
-- Reason:
+From the Attribute Map worksheet.
+
+- Ranking: `____ > ____ > ____ > ____`
+- Reason (one line):
 
 ## 4. Severity table
 
-| sev | List (from the Severity Tiers worksheet) |
+From the Severity Tiers worksheet. One or two failures per tier is enough for v1.
+
+| sev | Failures |
 |---|---|
 | sev-1 |  |
 | sev-2 |  |
 | sev-3 |  |
 
-## 5. Verifiability inventory (three columns)
+## 5. Verifiability inventory
 
-Only the third column will ever be handed to the judge (Chapter 5); not one row from the first two is allowed to leak in.
+Put each task type in one column. Only the third column ever goes to the judge (Chapter 5).
 
-| Endpoint verifiable now | Rewritable into verifiable | Rewrite won't go |
-|---|---|---|
-|  |  |  |
+| Task | Verifiable now (how) | Rewritable into verifiable (as what) | Rewrite won't go (what is left for the judge) |
+|---|---|---|---|
+| example: check refund amount | policy arithmetic against the order |  |  |
+|  |  |  |  |
 
 ## Revision log
 

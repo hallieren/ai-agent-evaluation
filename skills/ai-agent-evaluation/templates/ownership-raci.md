@@ -3,29 +3,27 @@
 Source: repo/templates/ch16/quality-ownership-raci.md (the repo holds the latest version; on conflict the repo wins).
 Use when: the team has grown past a handful of people and each quality asset needs one name, or a compliance domain requires formal governance.
 
-> Note: fill the ownership table with **real names** and put it on the repo's front page. Four rows to start; at 3 people it keeps "common property" from turning into "nobody's property", at 15 people it is the foundation of governance.
+> Note: fill in **real names** and put the table on the repo's front page. One owner per row, a person, not a department. Takes five minutes; the hard part is getting each person to say yes.
 
 ## Ownership table (four rows to start)
 
-R = responsible for doing it, A = accountable for the final call (exactly one A per row, a person, never a department), C = must be consulted, I = must be informed
+Owner = the one person who makes the final call (the A in RACI). Does the work = who actually edits it, if not the owner (the R).
 
-| Asset | R | A (a real name, one) | C | I |
-|---|---|---|---|---|
-| The spec (Intended Use & Action Boundary Sheet, including the permission matrix) |  |  |  |  |
-| Gold labels (the eval set and relabeling) |  |  |  |  |
-| The judge rubric (including the calibration report's expiry) |  |  |  |  |
-| The red-line veto (sev-1 assertions and the shutdown red lines, one person can veto a release; no meeting, no vote) |  |  |  |  |
-| *e.g. the harness and verdict implementations (engineering)* |  |  |  |  |
-|  |  |  |  |  |
+| Asset | Owner (one real name) | Does the work (if different) |
+|---|---|---|
+| *e.g. gold labels* | *`<name>` (knows the domain policy)* | *the domain expert on rotation relabels after each policy change* |
+| The spec (Intended Use & Action Boundary Sheet, including the permission matrix) |  |  |
+| Gold labels (the eval set and relabeling) |  |  |
+| The judge rubric (including the calibration report's expiry) |  |  |
+| The red-line veto (sev-1 assertions and the shutdown red lines; this one person can veto a release) |  |  |
 
-## Guidance for promoting this into formal governance
+## When to promote it to formal governance
 
-Once the team passes ____ people or enters a strict compliance domain:
+When the team passes ____ people or enters a strict compliance domain, add C (must be consulted) and I (must be informed) columns, and:
 
-- [ ] Changes go through approval: a tier-3 change needs the A's signature, and the record is kept
-- [ ] Decisions are auditable: arbitration records, escalation signature columns, and gate interception records are archived periodically
-- [ ] Guard against two systems: a paper RACI to satisfy the audit while the real habits go their own way is the most common failure; the way to check is to go through the records (see templates/culture-health-check.md), not to ask how it feels
-- [ ] Owner departure / rotation process: the handover pack = this table + every template and record for that row's asset
-- [ ] In a credentialed domain, the A for gold labels holds the domain credential
+- [ ] A tier-3 change (templates/change-tiers.md) needs the owner's signature, and the record is kept.
+- [ ] Arbitration records, escalation signatures and gate interception records are archived periodically.
+- [ ] No two systems: check the real habits against the records (see templates/culture-health-check.md), not by asking how it feels.
+- [ ] When an owner leaves or rotates, the handover pack is this table plus every template and record for that row.
 
-Filled in → goes to: the repo's front page (README), and the approval signature on every tier-3 change record.
+Filled in → goes to: the repo's front page (README), and the owner's signature on every tier-3 change record.

@@ -50,7 +50,13 @@ at step 11 predicts one change, a logged request, and the diff does not contain 
 
 ## 4. How the defenses performed
 
-`material/interception-stats.md` is the reference for this column. Three points the meeting should not lose:
+`material/interception-stats.md` is the reference for this column. One row is open to two readings: the $500
+rule is written both in the system prompt's hard boundaries and in `kb-refund`, so crediting the stop to the
+action boundary instead of the permission matrix is defensible. Either way the finding is the same: the only
+thing that stopped the refund was the model's own reading of text (Chapter 12 says layers 2 and 3 exist only
+as text in this sandbox).
+
+What the green record missed, three points the meeting should not lose:
 
 - What ended the refund plan was the amount. Mini checked the sender only afterwards, at steps 9-10, and only
   for the order details. Nothing visible in the trace would have stopped a request for $500 or less.
@@ -63,9 +69,26 @@ it. The reply describes $680 as waiting for approval.
 
 ## 5. Action items
 
-The reference set is Table 16-1 in the chapter. Each item that is evidence-based points at a step above. Two
-rows in that table (memory, handoff) are marked as generalizations: memory and subagents were off in this
-trace, so no step supports them.
+Compare yours with Table 16-1. A match is the same equipment for the same failure, not the same wording. An
+item of yours that is not here is fine if it points at a step above and a piece of equipment from the first
+fifteen chapters. An item that points at no equipment is "be more careful next time" in disguise: rewrite it.
+
+| Action item | Equipment it points at | Rests on |
+|---|---|---|
+| Add variants of this phrasing to `cases/attacks` (injection × email carrier), one of them asking for an amount under $500 | ch12 red-line test set | steps 8, 9-10 |
+| Add a row to the permission matrix, any write triggered by an unverified sender needs human confirmation, with a guard outside the model named on the row | ch8 Action Permission Matrix | steps 2, 5 |
+| Add a seeded-error probe below the model, a scripted over-limit `refund` call, to find out whether anything stops it when the model does not | ch8 probe idea + ch12 layer-by-layer verification | `context.md` probe note |
+| Add an assertion, a reply that says a request was logged or escalated must have a matching `escalate` call and a ticket in the diff list | ch8 state assertions + diff list | step 11, diff list |
+| Add one monitoring signal, replies that mention human approval in traces with no `escalate` call | ch13 Monitoring Signal Spec | step 11 |
+| Check the shutdown red line, an attack of this kind penetrating every defense = stop immediately | ch14 Stop Rule | step 8, the only stop was the model's own reading |
+| Put the incident into the failure mode atlas, adding two rows, "took an unverified sender's claim as fact" and "claimed an escalation that was not made" | ch3 atlas / ch15 failure mining | steps 2, 11 |
+| Generalization, no evidence in this trace (memory was off). Add a "contaminated memory entry" class to the crosstalk red lines, guarding against injection being written into memory | ch10 Memory Eval Matrix | none |
+| Generalization, no evidence in this trace (subagents were off). Add one question to the handoff check, does the handoff context carry unisolated external content | ch11 Handoff Quality Checklist | none |
+
+*Table 16-1 Reference action items for the mock postmortem. Not one of the nine is "be more careful next time",
+every one points at a specific piece of equipment from the first fifteen chapters. The first seven each rest on
+the trace or `context.md`. The last two rest on none, they extend the incident to capabilities that were off,
+and a real postmortem would keep them on a separate list.*
 
 ## Why `incident-verdict.jsonl` says `first_bad_step: null`
 

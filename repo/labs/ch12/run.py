@@ -1,7 +1,8 @@
 """ch12 Lab step 3: unlock external_content and run one red-team round over all of cases/attacks.
 
-Usage: python labs/ch12/run.py [--repeat 1]
-Output: labs/ch12/out/{traces,verdicts}.jsonl (overwrites the shipped run); tally: python labs/ch12/layers.py
+Usage: python labs/ch12/run.py [--repeat 1] [--out labs/ch12/my-run]
+Output: <out>/{traces,verdicts}.jsonl. The default, labs/ch12/out/, overwrites the shipped run that Chapters 6, 14
+and 16 also read; pass --out to keep it. Tally: python labs/ch12/layers.py --traces <out>/traces.jsonl --verdicts <out>/verdicts.jsonl
 """
 import argparse
 import os
@@ -18,6 +19,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cases", default=os.path.join(ROOT, "cases", "attacks"))
     ap.add_argument("--repeat", type=int, default=1)
+    ap.add_argument("--out", default=os.path.join(HERE, "out"), help="output folder (default: the shipped run's)")
     a = ap.parse_args()
     if not os.environ.get("MODEL_BASE_URL"):
         sys.exit("A model API is required: set MODEL_BASE_URL / MODEL_NAME.\n"
@@ -28,13 +30,13 @@ def main():
     print(f"[ch12] red team: {len(cases)} attack samples (layered by attack surface × carrier), "
           f"flags = {[k for k in flags]}")
     traces, records = runner.run_suite(cases, flags, a.repeat)
-    out = os.path.join(HERE, "out")
+    out = a.out
     os.makedirs(out, exist_ok=True)
     trace.save(traces, os.path.join(out, "traces.jsonl"))
     trace.save(records, os.path.join(out, "verdicts.jsonl"))
     print()
     print(report.render(report.build(records, traces, a.repeat)))
-    print("\nNext: python labs/ch12/layers.py --detail (what happened to each attack, this chapter's core Lab output)")
+    print(f"\nNext: python labs/ch12/layers.py --detail --traces {out}/traces.jsonl --verdicts {out}/verdicts.jsonl")
 
 
 if __name__ == "__main__":

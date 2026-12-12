@@ -1,6 +1,6 @@
 # Statistics Cheat Sheet · Side A: Sample-Size Quick Check (Chapter 6)
 
-> Note: side A of a one-sheet, two-sided card. Check this side before declaring any "improvement."
+> Note: side A of a one-sheet, two-sided card. Check this side before declaring any "improvement." Side B holds the pre-run register and the report.
 
 ## Sample-size quick check (95% interval half-width, rough cut: ≈ 1/√n)
 
@@ -16,17 +16,12 @@ Derivation: one pass rate's half-width ≈ 1/√n. Two versions each carry an in
 
 ## Flip rate
 
-- Algorithm: same case, same version, k runs; the share of cases whose verdicts disagree.
-- Reading: **high** → add runs, and book the flipping as a product defect (reproducibility is one of the six attributes); **low** → add cases.
+- Algorithm: same case, same version, k runs (5 at least); the share of cases whose verdicts disagree.
+- Reading: **high** → add runs, and book the flipping as a product defect (reproducibility is one of the six attributes); **low** → add cases. A case that fails every run is not a flip: check the task, then code it (ch3).
 
 ## pass@k / pass^k chooser
 
 | Scenario | Which one | Illustration |
 |---|---|---|
-| Human backstop (adopted after review) | pass@k (one success in k counts) |  |
-| Customer-facing autonomous execution | pass^k (all k in a row succeed) | single-run 90%, 5 in a row ≈ 0.9⁵ ≈ 59% |
-
-## This experiment's register (fill in before the run)
-
-- Gap to distinguish: `________` → cases needed: `________`  Actual cases: `________`  Runs: `________`
-- Rejection rule (what result counts as no improvement):
+| Human backstop (adopted after review) | pass@k (one success in k counts) | single-run 70%, pass@3 up to 1 − 0.3³ ≈ 97% if runs are independent |
+| Customer-facing autonomous execution | pass^k (all k in a row succeed) | single-run 90%: pass^5 ≈ 59% if failures are coin-like, ≈ 90% if they sit on fixed hard cases; the flip rate tells which |

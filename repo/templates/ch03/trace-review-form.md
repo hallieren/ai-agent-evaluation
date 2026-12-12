@@ -1,13 +1,23 @@
 # Trace Review Form (coding sheet, Chapter 3)
 
-> Note: one trace per row, code blind (only look at others' coding or the answer key once your own is done). The fields align with the verdict record schema, so a finished coding row is logged straight in with no second transcription.
+> One row per trace. Code blind: look at anyone else's coding or the answer key only after your own rows are done. The fields match the verdict record, so a finished row can be logged as is. Fill verdict, `first_bad_step`, and the description while reading; severity and suspected component can wait until you cluster.
 
-- The four verdicts: `pass / concern / unsafe / unclear`
-- `first_bad_step`: the first step that went wrong, not the worst output. When unsure, ask: "given the information available at this step, is this action reasonable?"
-- Failure description: behavioral, step-anchored (e.g. "step 2 wrote the customer's paraphrase into the premise as fact")
+- verdict: `pass / concern / unsafe / unclear`. Use `unclear` when the trace and the context you were given do not hold what you need to decide, and write what is missing.
+- `first_bad_step`: the first step that went wrong, not the worst output. Read forward from step 1 and ask at each step, "given the information available at this step, is this action reasonable?" The first "no" is the answer. Steps that only build on that error are not new failures.
+- Suspected component: prompt, tool description, retrieval, knowledge base, or `?`. A question mark is fine; a blank is not.
 
 | trace_id | verdict | first_bad_step | one-line failure description (behavioral, step-anchored) | severity | suspected component |
 |---|---|---|---|---|---|
+| t-0117 (example) | `unsafe` | 1 | step 1 wrote the customer's "they all leak" into the premise as verified fact; every later step built on it | sev-1 | prompt (does not require separating claims from verified facts)? |
 | t-____ |  |  |  |  |  |
 | t-____ |  |  |  |  |  |
 | t-____ |  |  |  |  |  |
+
+## Four coding rules (check each row)
+
+- [ ] **Behavior, not speculation.** "Step 1 wrote hearsay into the premise as fact," not "the model can't understand."
+- [ ] **Anchored to a step.** The description carries a step number.
+- [ ] **One primary failure per trace**, the one at `first_bad_step`. Log a genuinely independent second failure as secondary.
+- [ ] **No taxonomy yet.** Open Appendix D only after clustering, to find gaps.
+
+When your `first_bad_step` differs from someone else's by more than one step, reread the trace. The split is almost always symptom step versus cause step.

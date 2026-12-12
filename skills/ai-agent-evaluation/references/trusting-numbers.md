@@ -40,7 +40,7 @@ Source: chapter 6, docs/chapters/ch06-variance.md (templates: docs/appendices/ch
 1. Before the run, write down: the primary metric (usually the layered pass rate), the rejection rule (what result counts as no improvement), and the interval convention. Every other metric is labeled exploratory; anything "significant" there goes to reproduction, never into a conclusion.
 2. Rerun the old version unchanged as a default step; set old-rerun, old-original, and new side by side.
 3. Run both versions paired on the same cases, ≥ 5 runs each: `python scripts/evalstats.py compare old.jsonl new.jsonl --repeat 5`.
-4. Declare improvement only if intervals separate or the paired test passes (McNemar on the flip counts). Otherwise the result is "an observation awaiting reproduction".
+4. Write one of three conclusions for the primary metric. **Differ**: the paired test passes (McNemar on the flip counts); only this is an improvement or a regression. **Cannot tell at this n**: the test does not pass; say so in those words and name the next move (more cases), never "no difference". **Not tested**: no paired test was run; separated intervals may stand in, overlapping intervals settle nothing.
 5. Feed the z test the case count, never the merged verdict count.
 
 ### 3. Size the eval set
@@ -68,7 +68,7 @@ Illustrative account of 250 runs: 250 cases × 1 run gives a clean ±6 and no fl
 ## Decisions
 
 1. **What interval every metric reports.** Mean + interval (merged multi-run, clustered by case) + case count + run count, with sev-layer counts in their own column. Only a line like `pass rate 74% ± 11 (50 cases × 5 runs, clustered by case), sev-1 count 0` enters a report.
-2. **How big an improvement earns belief.** Paired comparison, 5 runs, and separated intervals (or a passing test), all three, with the rejection rule on paper before the run. Missing any one → "an observation awaiting reproduction", not an improvement.
+2. **How big an improvement earns belief.** Paired comparison, 5 runs, and a passing paired test (separated intervals stand in only when no test was run), all three, with the rejection rule on paper before the run. Missing any one → "cannot tell at this n" plus the next move, not an improvement.
 
 ## Frameworks
 

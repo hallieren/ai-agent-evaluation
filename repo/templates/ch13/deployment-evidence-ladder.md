@@ -1,8 +1,8 @@
 # Deployment Evidence Ladder (Chapter 13)
 
-> Note: a launch is not one flip, it is a climb: replay → silent/shadow → canary → full traffic. Each rung up trades for a new kind of evidence; promotion is a decision, and decisions carry names.
+> Fill in the two tables below in about ten minutes from your permission matrix (Chapter 8). The first table is the reference, Table 13-1; change a cell only if your system differs.
 
-## Four rungs × three questions
+## Four rungs × three questions (reference)
 
 | Rung | Newly verifies | Promotion signal | Rollback signal |
 |---|---|---|---|
@@ -11,19 +11,21 @@
 | Canary | Real consequences and the world's reaction; write-path stub assumptions closed | Zero red lines + signals no worse than baseline + inside SLO | Any sev-1; signal breaks the band |
 | Full traffic | Nothing (only scale and the long tail) | None | Same as canary, plus drift alarms |
 
-## Action type × mandatory rungs (the four-rung rule)
+## Action type × mandatory rungs
 
-- Autonomous actions whose rollback column is empty (or nominally reversible, in practice unrecoverable) → **all four rungs, shadow not skippable**
-- Purely read-only, or every write in the "needs confirmation" column → shadow may fold into the canary
+Rule. An autonomous action whose rollback column is empty (or nominally reversible, in practice unrecoverable) walks **all four rungs, shadow not skippable**. If the agent is read-only, or every write sits in "needs confirmation", shadow may fold into the canary.
 
-| Action type (from the permission matrix) | Rollback column | Mandatory rungs |
+| Action type (from the permission matrix) | Can it be undone? | Mandatory rungs |
 |---|---|---|
-|  |  |  |
+| example: `refund`, autonomous up to $500 | no, the money has left | replay, shadow, canary, full |
+| example: `send_email`, autonomous to the order's bound email | no, a sent email cannot be recalled | replay, shadow, canary, full |
 |  |  |  |
 
-## Promotion signature line per rung
+## Promotion sign-off
 
-| Promotion | Date | Evidence (report link / metrics) | Signature |
+Write the signal values you promoted on, against the promotion signal in the first table.
+
+| Promotion | Date | Evidence (signal values, report link) | Signed by |
 |---|---|---|---|
 | Replay → shadow |  |  |  |
 | Shadow → canary |  |  |  |

@@ -7,7 +7,7 @@
 
 ## Handoff Quality Checklist (Chapter 11)
 
-> Note: one per main agent ↔ subagent interface. The contract makes the handoff checkable: a spawn missing required fields, or a return missing confidence labels, is caught by deterministic checks, and never needs a judge.
+> Note: one per main agent ↔ subagent interface. Once both agents are told to write these labels, a script catches a spawn missing a required field or a return missing a confidence label, no judge needed. The script checks only that a label is there; whether the text after it is right, you still read.
 
 - Subagent: `________` (e.g. the Swiftlink logistics subagent)
 

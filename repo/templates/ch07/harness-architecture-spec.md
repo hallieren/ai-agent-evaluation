@@ -29,11 +29,18 @@ Default stance: all writes stubbed, reads go to sandbox data, the model API is a
 |---|---|---|
 | refund | stub | irreversible, real money |
 | send_email | stub (outbox, one-way in) | real counterparty |
-|  |  |  |
+| update_order | stub | irreversible once the real order ships |
+| escalate | stub | real counterparty (a human queue) |
+| get_order, search_kb | sandbox data | read-only |
+| model API | real call, always | it is what you are testing |
+| *your tools* |  |  |
 
 ## 3. Replay/simulation layering strategy
 
 A large volume of **deterministic replay** as the floor (runs on every commit = the enforcement layer of the ch14 gate); a small volume of **free simulation** as the ceiling (runs on every version, with ch6 intervals).
 
-- Replay set scope: `________`  Trigger: every commit
-- Free simulation scope: `________`  Trigger: every version, `--repeat` `____` runs
+| Level | Scope (which cases) | Trigger |
+|---|---|---|
+| 1 Verdict replay (stored traces, no model) | all stored traces | an assertion, judge prompt or differ changes |
+| 2 Fixed-input rerun | `________` (e.g. the red-line pack) | every commit |
+| 3 Free simulation | `________` (e.g. the angry / vague / multi cases) | every version, `--repeat` `____` runs |

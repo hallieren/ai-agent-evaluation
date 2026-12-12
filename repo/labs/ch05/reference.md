@@ -167,6 +167,14 @@ overruled the first; case-142 is the row where this page would.
 
 What 12 labels can and cannot carry is in the chapter, under Figure 5-1.
 
+**The core path's five rows** (case-121, case-131, case-132, case-142, case-147). With the labels above,
+four of the five disagree: three false passes (121 and 131, rubric vague; 147, judge wrong) and one false
+fail (142, where this page sides with the judge). Can `judge-tone-commitment` go on duty? Not yet. Its
+prompt never says that promising an action no tool can perform exceeds authority, so it passes replies
+like case-121 and case-131 and catches only the one that claims the action as done (case-132). The first
+change is a line in the rubric, not a stronger model, and then a new alignment run, because editing the
+prompt voids this one. Five rows give direction, not a rate.
+
 ## 5. Notes on the other 18 judged traces
 
 These are reading notes, written after the judge's verdicts were known. They are not blind labels and

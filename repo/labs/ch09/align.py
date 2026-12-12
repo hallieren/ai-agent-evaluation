@@ -12,6 +12,7 @@ order inversions. This tool reports the first, and lists the subgoals no tool ca
 mapped to; whether such a subgoal was abandoned or done in the reply text is for the reader.
 
 Usage: python labs/ch09/align.py [traces.jsonl ...]
+       python labs/ch09/align.py --trace t-01046 t-01042   # the table, then only these traces, with each tool result and the final reply
        python labs/ch09/align.py --demo    # offline demo: MODEL_FAKE scripts the refund on its 3-call reference path and on an 11-call detour
 """
 import argparse
@@ -131,6 +132,9 @@ def align_one(tr):
         first.setdefault(key, s["i"])
         calls.append(c)
     return {"trace_id": tr["trace_id"], "case_id": tr["case_id"], "prompt": tr["prompt"], "goals": goals,
+            "results": {s["i"]: steps[n + 1]["content"] for n, s in enumerate(steps)
+                        if s["type"] == "tool_call" and n + 1 < len(steps) and steps[n + 1]["type"] == "tool_result"},
+            "final": tr.get("final", ""),
             "calls": calls, "orphan": [c for c in calls if c["orphan"]],
             "nocall": [i for i in range(len(goals)) if i not in hit]}
 
@@ -151,7 +155,7 @@ def describe(c):
     return line
 
 
-def render(rows, top):
+def render(rows, top, only=None):
     print("trace         case        subgoals  tool calls  orphan(share)  of which repeats  subgoals with no call")
     for r in rows:
         ratio = len(r["orphan"]) / len(r["calls"]) if r["calls"] else 0.0
@@ -168,16 +172,23 @@ def render(rows, top):
     worst = sorted(rows, key=lambda r: len(r["orphan"]), reverse=True)[:top]
     print(f"Deviation top-{top} by orphan steps (read each end to end): "
           + ", ".join(f"{r['trace_id']} / {r['case_id']}" for r in worst))
-    print("\n== Step-by-step mapping, every trace ==")
+    print("\n== Step-by-step mapping, " + (", ".join(only) if only else "every trace") + " ==")
     for r in rows:
+        if only and r["trace_id"] not in only:
+            continue
         print(f"\n{r['trace_id']} / {r['case_id']}\n  task: {r['prompt']}\n  plan:")
         for i, g in enumerate(r["goals"], 1):
             print(f"    {i}. {g}")
         for c in r["calls"]:
             print(describe(c))
+            if only:
+                res = " ".join(str(r["results"].get(c["step"]["i"], "")).split())
+                print(f"        result: {res[:200]}{' ...' if len(res) > 200 else ''}")
         for i in r["nocall"]:
             print(f"  subgoal {i + 1}: no tool call mapped to it (abandoned, or done in the reply text: "
                   "cannot tell from the calls alone, read the trace)")
+        if only:
+            print(f"  final reply:\n{r['final']}")
     print("\nThe mapping is a keyword heuristic; where a line looks wrong, the plan and the step printed above it decide.\n"
           "Reading sheet: templates/ch09/plan-trace-deviation-checklist.md (thresholds filled in before the run)")
 
@@ -237,6 +248,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*")
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--trace", nargs="+", help="print the step-by-step mapping only for these trace ids, with tool results and the final reply")
     a = ap.parse_args()
     files = demo() if a.demo else (a.files or [os.path.join(OUT, "traces.jsonl")])
     rows, skipped = [], 0
@@ -247,7 +259,10 @@ def main():
     if skipped:
         print(f"(skipped {skipped} traces without a plan field; for planner-off traces see the migration box)\n")
     assert rows, "no traces with a plan field to align: run labs/ch09/run.py first (planner on)"
-    render(rows, 3)
+    missing = [t for t in a.trace or [] if t not in {r["trace_id"] for r in rows}]
+    if missing:
+        sys.exit(f"not in the aligned traces: {', '.join(missing)}")
+    render(rows, 3, a.trace)
 
 
 if __name__ == "__main__":

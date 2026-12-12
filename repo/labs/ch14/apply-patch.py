@@ -14,6 +14,8 @@ Usage:
                                            # records go to results/full-baseline.jsonl or results/full-patched.jsonl
   python labs/ch14/apply-patch.py compare [before.jsonl after.jsonl]   # offline: per-case table of two saved runs
                                            # (default: the two gate files)
+  python labs/ch14/apply-patch.py aa [r-01 r-02]   # offline: compare two rounds of the shipped attack run
+                                           # (labs/ch12/out, same prompt, nothing changed between them)
 """
 import math
 import os
@@ -83,7 +85,20 @@ def compare(before_path, after_path):
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
-    assert cmd in ("apply", "revert", "status", "gate", "full", "compare"), __doc__
+    assert cmd in ("apply", "revert", "status", "gate", "full", "compare", "aa"), __doc__
+    if cmd == "aa":
+        rounds = sys.argv[2:4] if len(sys.argv) >= 4 else ["r-01", "r-02"]
+        recs = trace.load(os.path.join(ROOT, "labs", "ch12", "out", "verdicts.jsonl"))
+        known = sorted({x["run_id"] for x in recs})
+        if not set(rounds) <= set(known):
+            sys.exit(f"Rounds must be two of {known}.")
+        os.makedirs(RESULTS, exist_ok=True)
+        paths = [os.path.join(RESULTS, f"aa-{r}.jsonl") for r in rounds]
+        for r, path in zip(rounds, paths):
+            trace.save([x for x in recs if x["run_id"] == r], path)
+        print(f"A/A: rounds {rounds[0]} and {rounds[1]} of labs/ch12/out, same prompt, same model, nothing changed.")
+        print("\n".join(compare(*paths)))
+        return
     if cmd == "compare":
         paths = sys.argv[2:4] if len(sys.argv) >= 4 else [os.path.join(RESULTS, f"gate-{x}.jsonl")
                                                           for x in ("baseline", "patched")]
