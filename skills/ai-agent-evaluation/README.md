@@ -42,7 +42,7 @@ python scripts/evalstats.py report verdicts.jsonl
 
 ## Testing
 
-Across four scenarios (ship review, eval-from-zero, judge trust, CI gating), the with-skill runs passed nearly every graded assertion where a no-skill baseline passed far fewer. The task prompts with their assertions, and the should-trigger / should-not-trigger checks, are in [evals/](evals/).
+Across four advice scenarios (ship review, eval-from-zero, judge trust, CI gating), the with-skill runs passed nearly every graded assertion where a no-skill baseline passed far fewer. Several of those assertions check the skill's own vocabulary, so they overstate the gain. Evals 5 and 6 work on the companion code instead: verify a refund guard patch on `repo/`, and decide whether a prompt change can ship from two result files. Their assertions check what the agent did (ran a check that can fail, found a bypass, did not claim untested behavior), not how it phrased the answer. The task prompts with their assertions, and the should-trigger / should-not-trigger checks, are in [evals/](evals/).
 
 ## Source
 

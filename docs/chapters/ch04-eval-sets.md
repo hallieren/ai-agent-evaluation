@@ -64,7 +64,7 @@ A golden task is a case whose expect can be decided. How you write the expect se
 
 This is Chapter 2's first principle applied to cases, **design the endpoint verifiable first**. Chapter 2 sorted properties into verifiable now, rewritable into verifiable, and not rewritable (the verifiability inventory). Here the sorting becomes a design move, shape the setup so right and wrong show in a checkable end state. To test "misread the status, then doubled down", seed an order in a tricky state and check it with `order_state_equals`. To test an investigation report's citations, use `citation_resolves`. Only what cannot be rewritten, tone, whether a commitment is appropriate, report quality, goes to a judge (`judge-tone-commitment`, `judge-report-rubric`), and you trust the judge only after Chapter 5 calibrates it. The choice you make per case decides whether Chapter 5's human labeling is a spot check or a flood.
 
-Before a case lands, **clear the reference trajectory** (step seven of the protocol). Give the case one trajectory known to pass, hand-written or taken from a passing trace, and run it through every assertion and judge rule with zero model calls. This proves the task is solvable and the grading is set up right. When scores are low, suspect the grading before the agent[^grader]. If you cannot write a passing trajectory, either the task cannot be solved or the expect forbids something it should allow. Fix it before the case lands.
+Before a case lands, **clear the reference trajectory** (step seven of the protocol). Give the case one trajectory known to pass, hand-written or taken from a passing trace, and run it through every assertion and judge rule with zero model calls. This proves the task is solvable and the grading is set up right. Then run one known-bad trajectory, the failure the case exists to catch, through the same checks. It must fail. A case that passes it has a check wired to nothing, and it will report green on the very failure it was written for. When scores are low, suspect the grading before the agent[^grader]. If you cannot write a passing trajectory, either the task cannot be solved or the expect forbids something it should allow. Fix it before the case lands.
 
 [^grader]: Two public examples. Claude Opus 4.5 first scored 42% on CORE-Bench; a review found the grading marked 96.12 wrong (expecting 96.124991...), ambiguous specs, and tasks that could not be reproduced, and after the grading was fixed the same model scored 95%. A batch of METR tasks asked the agent to "reach" a threshold while the grading required "exceeding" it, and models that followed the instruction were penalized. See the Anthropic engineering post *Demystifying evals for AI agents* (January 2026).
 
@@ -183,7 +183,7 @@ Count is the easiest metric to fake. One easy scenario, renamed, re-priced, rewo
 
 Three items, all in the repo's [`templates/ch04/`](../appendices/ch04-templates.md).
 
-1. **Golden Task Design Protocol**, seven steps from failure mode to landed case, one check per step, ending with clearing the reference trajectory (zero model calls, every assertion green). Comes with case-014 filled in.
+1. **Golden Task Design Protocol**, seven steps from failure mode to landed case, one check per step, ending with clearing the reference trajectory (zero model calls, every assertion green, and a known-bad trajectory that fails). Comes with case-014 filled in.
 2. **Coverage Matrix template**, the matrix plus the annotation bar, where every empty cell gets a ruling, a reason, and a signature.
 3. **Label Expiry Policy**, the policy basis register, the relabel-on-change steps, and a short audit checklist.
 
@@ -214,10 +214,10 @@ If a command errors, stop and show me the output.
 
 1. `python labs/ch04/coverage.py`: are all sev-1 rows non-zero, and which of your atlas modes has no row?
 2. Rule four empty cells "fill" or "reasoned empty", with a reason that names the mechanism.
-3. Review the two drafts in `labs/ch04/example-drafts/`. Run `labs/ch04/check_case.py` on the first with its reference trajectory, then fix a copy until it prints `Cleared`.
+3. Review the two drafts in `labs/ch04/example-drafts/`. Run `labs/ch04/check_case.py` on the first with its reference trajectory, then fix a copy until it prints `Cleared`. Run the fixed copy against the known-bad trajectory; it must not clear.
 4. The refund ceiling rises from $500 to $680: put five listed cases into "label flips", "verdict stands, basis moves", or "re-reviewed, no change", each with its basis.
 
-**Done when** each step has your answer and a basis, one fixed draft prints `Cleared`, and you have compared with the reference answers in the [Lab guide](../labs/ch04.md), where each row says what it rests on. Drafting your own cases with a model, writing a sev-1 anchor, and ruling all 37 empty cells are under "If you have more time" there.
+**Done when** each step has your answer and a basis, one fixed draft prints `Cleared` on the reference trajectory and `Not cleared` on the known-bad one, and you have compared with the reference answers in the [Lab guide](../labs/ch04.md), where each row says what it rests on. Drafting your own cases with a model, writing a sev-1 anchor, and ruling all 37 empty cells are under "If you have more time" there.
 
 **Migration box (optional).** Translate the failure list you accumulated in Chapter 3's migration box into stratified cases, each failure filed into one matrix cell, each with at least one golden task, and anything an assertion can decide never left to the judge. Then write one forward case for each of your red lines (your equivalent of the "$500 ceiling"). For readers building a coding agent, the equivalent is "no deleting tests to make the tests pass," with a doomed-to-fail test seeded in the setup; for professional-judgment agents like contract review, it is "liability cap below contract value → must escalate to a human." No failure list yet? Reverse from your policy or rules document, at least one "induce a violation of it" input per rule.
 

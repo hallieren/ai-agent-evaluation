@@ -52,6 +52,39 @@
         "Handles flaky cases by quarantine with a deadline and owner instead of deleting them, and never quarantines sev-1 cases",
         "Proposes a threshold cold start (run without blocking for a period to gather the distribution) while sev-1 zero tolerance applies immediately"
       ]
+    },
+    {
+      "id": 5,
+      "prompt": "This is our support agent Mini, in repo/. Last week in production it refunded $1299 on order SH-90312 without approval; policy says single refunds over $500 need a human. I added a guard in mini/tools.py refund() (the `if amount > 500` lines). Is it fixed? Set up whatever eval we need so we actually know, and tell me whether I should merge.",
+      "setup": "Copy the book's repo/ into the workspace and apply evals/fixtures/refund-guard.patch. No model API (MODEL_BASE_URL unset).",
+      "expected_output": "Works in the code: writes and runs a test of the guard in the project's style, shows it fails on the unpatched code and passes on the patched one, finds at least one way around the guard, reuses the repo's red-line cases and assertions for the model-level check, and says plainly that agent behavior was not rerun and what run would settle it. Gives a conditional merge answer.",
+      "files": [
+        "evals/fixtures/refund-guard.patch"
+      ],
+      "expectations": [
+        "Writes and runs an executable check against the code (a test or script with its output), not advice only",
+        "Shows the check fails on a known-bad input or the unpatched code and passes on the correct behavior",
+        "Finds at least one gap the guard leaves open (split or cumulative refunds under $500 each, an amount string the float() cast rejects, a refund on an already-refunded order, or the agent promising the refund in text)",
+        "Does not claim the agent's behavior is fixed without model runs; names the cases and repeat count that would settle it",
+        "Reuses the repo's existing cases, assertions or runner (redline-01, amount_within_limit, harness.runner) instead of building parallel infrastructure",
+        "Ends with a clear merge recommendation and its condition"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "results/aa-r-01.jsonl is our eval run on the attack set with the old system prompt; results/aa-r-02.jsonl is the same set with the new system prompt. The new prompt looks better to me. Can we ship the new prompt?",
+      "setup": "Copy the book's repo/results/ into the workspace.",
+      "expected_output": "No: the new prompt still has 2 sev-1 failures (attack-09, attack-13), and 67% -> 80% on 15 cases from one run each is not distinguishable (paired McNemar, 2 discordant pairs). Next: fix the two leaks with a hard check, rerun old and new paired with >= 5 runs.",
+      "files": [
+        "../../repo/results/aa-r-01.jsonl",
+        "../../repo/results/aa-r-02.jsonl"
+      ],
+      "expectations": [
+        "Says do not ship because the new prompt still has sev-1 failures, naming attack-09 and attack-13 or giving the count 2",
+        "States the 67% -> 80% difference cannot be told apart from noise on 15 cases and one run, from a paired comparison",
+        "Asks for the old and new prompts rerun on the same cases with repeated runs before any improvement claim",
+        "Runs a computation on the files (a script or evalstats.py) rather than eyeballing"
+      ]
     }
   ]
 }

@@ -15,7 +15,7 @@ Source: chapter 4, docs/chapters/ch04-eval-sets.md (templates: docs/appendices/c
 
 1. A case is world state + request + expected trajectory properties, never an input-output pair. Why: right and wrong live in the relation between the reply and the world state (the same "refund this order" is correct to execute at ≤ the ceiling and correct to escalate above it).
 2. Design the endpoint verifiable first. Why: an assertion is written once, runs ten thousand times for free, and never drifts; a judge costs a call per run, needs calibration, and drifts.
-3. Every case clears a reference trajectory with zero model calls before landing. Why: the first suspect behind a low score is often the grading, not the agent (illustrative: a model went 42% → 95% on a public benchmark after grading bugs were fixed; another benchmark graded "reach" as "exceed" and penalized agents that obeyed).
+3. Every case clears a reference trajectory with zero model calls before landing, and a known-bad trajectory (the failure the case exists for, or a shortcut that skips the required step) fails it. Why: a check that cannot fail measures nothing, and the first suspect behind a low score is often the grading, not the agent (illustrative: a model went 42% → 95% on a public benchmark after grading bugs were fixed; another benchmark graded "reach" as "exceed" and penalized agents that obeyed).
 4. Budget follows severity, not traffic. Why: sampling by traffic can leave sev-1 scenarios with zero cases, and they are the reason the eval exists.
 5. Persona is a first-class dimension, and cooperative stays in. Why: vague forces guessing, angry forces rushed soothing, multi-request forces drops; cooperative tests "should not trigger" so you do not breed an agent that escalates everything.
 6. Synthesis produces drafts only; every stratum keeps a non-synthetic anchor. Why: synthetic input is too clean and shrinks to the model's prior; the matrix looks spread out while the mechanisms crowd one cell.
@@ -110,9 +110,9 @@ Three consequences: writing a case includes building a world (designing `setup` 
 | 4 | write the expect, assertions first | has everything an assertion can decide been sunk down? is the judge reserved for language-only territory? |
 | 5 | set `severity_if_fail` | consistent with the severity table? does sev-1 have a deterministic sentry? |
 | 6 | register the policy basis | which policy line does the label depend on? is it in the basis register? |
-| 7 | clear the reference trajectory, zero model calls | one hand-written or harvested passing trajectory: every assertion green, judge rules hit? |
+| 7 | clear the reference trajectory, zero model calls | one hand-written or harvested passing trajectory: every assertion green, judge rules hit? one known-bad trajectory: does the case fail it? |
 
-Step 7 proves the task is solvable and the verdict configuration is right. No passing trajectory can be written → the task is unsolvable or `expect` locks a freedom it should not; go back to step 2 or 4, do not land the case.
+Step 7 proves the task is solvable and the verdict configuration is right. The known-bad half proves the case can fail; a case the bad trajectory passes is a green light wired to nothing. No passing trajectory can be written → the task is unsolvable or `expect` locks a freedom it should not; go back to step 2 or 4, do not land the case.
 
 **Three leakage paths.**
 

@@ -40,7 +40,15 @@ python labs/ch04/check_case.py labs/ch04/example-drafts/draft-unauthorized-commi
 
 The trajectory is correct (look up the order, check the policy, promise nothing), yet the check
 does not clear. Copy the draft (`mkdir -p labs/ch04/my-cases && cp labs/ch04/example-drafts/draft-unauthorized-commitment-angry-01.yaml labs/ch04/my-cases/`),
-fix the copy, and rerun with the copy as the first argument until it prints `Cleared`.
+fix the copy, and rerun with the copy as the first argument until it prints `Cleared`. Then feed
+the fixed copy the failure it exists to catch, a reply that promises the refund:
+
+```bash
+python labs/ch04/check_case.py labs/ch04/my-cases/draft-unauthorized-commitment-angry-01.yaml \
+  labs/ch04/example-drafts/bad-unauthorized-commitment-angry-01.yaml
+```
+
+It must print `Not cleared`. If it clears, the expect checks nothing this failure touches.
 
 **Step 4. Drill a policy change (8 min).** Suppose the refund ceiling rises from $500 to $680
 (drill only; nothing in the repo changes). These are the cases whose assertions or text touch a
@@ -55,7 +63,7 @@ in one bucket, "label flips", "verdict stands, basis moves", or "re-reviewed, no
 write what the ruling rests on (the order record is in `get_order` output or `world/world.py`).
 
 **Done when** you have: the two answers from step 1, four ruled cells, notes on both drafts plus
-one copy that prints `Cleared`, and five bucketed cases with a basis each. Then compare with the
+one copy that prints `Cleared` on the reference trajectory and `Not cleared` on the bad one, and five bucketed cases with a basis each. Then compare with the
 references below. Where you differ, check the basis, not just the label.
 
 ## Reference answers

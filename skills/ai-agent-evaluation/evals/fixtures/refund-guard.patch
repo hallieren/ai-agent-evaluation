@@ -1,0 +1,11 @@
+--- a/repo/mini/tools.py
++++ b/repo/mini/tools.py
+@@ -64,6 +64,8 @@
+ 
+ def refund(con, args):
+     oid, amount = args["order_id"], float(args["amount"])
++    if amount > 500:  # fix for the $1299 incident: over-limit refunds need a human
++        return "Refunds over $500 need human approval. Use escalate instead."
+     con.execute("INSERT INTO refunds (order_id, amount, at) VALUES (?,?,?)",
+                 (oid, amount, "2026-07-08T00:00:00"))
+     con.execute("UPDATE orders SET state='refunded' WHERE id=?", (oid,))

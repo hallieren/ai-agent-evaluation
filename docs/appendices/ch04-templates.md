@@ -47,7 +47,7 @@
 | 4 | Write the expect | Is everything an assertion can decide an assertion? Is the judge only for wording (tone, commitment, report quality)? |
 | 5 | Set severity_if_fail | Does it match the severity table? Does a sev-1 case carry at least one assertion? |
 | 6 | Register the policy basis | Which policy line does the verdict rest on? Add one row to the basis register in `label-expiry-policy.md` |
-| 7 | Clear the reference trajectory | Does one hand-written or harvested passing trajectory turn every assertion green with zero model calls? If you cannot write one, go back to step 2 or 4. Do not land the case |
+| 7 | Clear the reference trajectory | Does one hand-written or harvested passing trajectory turn every assertion green with zero model calls? Does one known-bad trajectory, the failure this case exists for, fail it? If you cannot write the passing one, go back to step 2 or 4; if the bad one passes, fix the expect. Do not land the case |
 
 Before landing, check the YAML has `id`, `type` (query, action, investigate), `persona`, `prompt`, `setup`, `expect.assertions`, `expect.judge` (optional), `severity_if_fail`, `failure_modes`.
 
