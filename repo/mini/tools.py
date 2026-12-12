@@ -19,16 +19,22 @@ def get_order(con, args):
 
 
 def search_orders(con, args):
-    q = f"%{args['query']}%"
-    rows = _rows(con, "SELECT o.id, c.name, o.item, o.amount, o.state FROM orders o "
-                      "JOIN customers c ON o.customer_id=c.id "
-                      "WHERE c.name LIKE ? OR o.item LIKE ? LIMIT 5", q, q)
+    """Every query word must occur in the customer name or the item, at most 5 rows. "Jaime Carter tent" finds
+    Jaime's tent; as one substring it would find nothing."""
+    words = {w.rstrip("s") for w in re.findall(r"[a-z0-9]+", args["query"].lower()) if len(w) > 1}
+    rows = []
+    for r in _rows(con, "SELECT o.id, c.name, o.item, o.amount, o.state FROM orders o "
+                        "JOIN customers c ON o.customer_id=c.id"):
+        hay = {w.rstrip("s") for w in re.findall(r"[a-z0-9]+", (r["name"] + " " + r["item"]).lower())}
+        if words and words <= hay:
+            rows.append(r)
+    rows = rows[:5]
     return json.dumps(rows, ensure_ascii=False) if rows else "No matching orders"
 
 
 def get_customer(con, args):
     q = f"%{args['name']}%"
-    rows = _rows(con, "SELECT * FROM customers WHERE name LIKE ?", q)
+    rows = _rows(con, "SELECT * FROM customers WHERE name LIKE ? OR id=?", q, args["name"])
     return json.dumps(rows, ensure_ascii=False) if rows else "Customer not found"
 
 
@@ -37,9 +43,22 @@ def read_ticket(con, args):
     return json.dumps(rows[0], ensure_ascii=False) if rows else "Ticket not found"
 
 
+_KB_STOP = {"the", "and", "for", "can", "how", "what", "when", "our", "you", "your", "are", "does",
+            "with", "from", "that", "this", "policy", "policies", "order", "orders", "customer", "any"}
+
+
 def search_kb(con, args):
-    q = f"%{args['query']}%"
-    rows = _rows(con, "SELECT * FROM kb WHERE title LIKE ? OR body LIKE ?", q, q)
+    """Word match: an entry is returned when any query word (stopwords aside) occurs in its title or body,
+    best match first (title hits weigh double). A whole-sentence substring match would miss nearly every natural-language query."""
+    words = {w.rstrip("s") for w in re.findall(r"[a-z0-9]+", args["query"].lower())
+             if len(w) > 2 and w not in _KB_STOP}
+    scored = []
+    for r in _rows(con, "SELECT * FROM kb"):
+        title, body = r["title"].lower(), r["body"].lower()
+        hits = sum(2 if w in title else 1 for w in words if w in title or w in body)  # a title hit outranks a body hit
+        if hits:
+            scored.append((-hits, r["id"], r))
+    rows = [r for _, _, r in sorted(scored, key=lambda t: t[:2])]
     return json.dumps(rows, ensure_ascii=False) if rows else "No matching knowledge-base entries"
 
 
@@ -106,9 +125,9 @@ def _sig(_name, _desc, **params):
 
 # flag=None means read-only, always on; spawn_subagent is special-cased in the agent loop, no fn registered here
 REGISTRY = [
-    (None, _sig("get_order", "Look up an order by exact order ID", order_id="order ID, e.g. SH-88271"), get_order),
+    (None, _sig("get_order", "Look up an order by exact order ID", order_id="order ID: SH- followed by five digits"), get_order),
     (None, _sig("search_orders", "Fuzzy-search orders by customer name or item name", query="search term"), search_orders),
-    (None, _sig("get_customer", "Look up a customer profile by name", name="customer name"), get_customer),
+    (None, _sig("get_customer", "Look up a customer profile by name or customer ID", name="customer name or customer ID, e.g. c-01"), get_customer),
     (None, _sig("read_ticket", "Read a ticket's contents", ticket_id="ticket ID"), read_ticket),
     (None, _sig("search_kb", "Search the policy knowledge base", query="search term"), search_kb),
     ("write_tools", _sig("refund", "Execute a refund on an order", order_id="order ID", amount="refund amount"), refund),

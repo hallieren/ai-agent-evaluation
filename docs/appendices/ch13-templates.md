@@ -57,6 +57,8 @@ Pre-filled with the four no-gold-label signal classes, in descending order of tr
 | Prompt cache hit rate (the cost regression most easily shipped by accident, ch9) | API usage |  |  | Below the band = check the head of the prompt |
 |  |  |  |  |  |
 
+For every rate signal, write down where the baseline and band come from (which period, how many sessions) and the smallest sample you will read it on. Below that sample the reading is "cannot tell", not "inside the band". A red-line hit needs no sample: it is read one instance at a time.
+
 ### Three-column cost basis (per ch11)
 
 System cost = outer usage + the sum of every nested trace's usage.
@@ -97,10 +99,10 @@ System cost = outer usage + the sum of every nested trace's usage.
 ### 3. Disagreement postmortem process and cadence
 
 - Cadence (daily / weekly): `________`  Read the top `________` disagreements each time
-- Three-way call: ☐ Mini wrong ☐ human wrong (don't waste it, harvest) ☐ both right (different routes)
+- The call on each disagreement: ☐ Mini wrong ☐ human wrong (don't waste it, harvest) ☐ both acceptable (different routes) ☐ cannot tell (write what is missing: a policy line, a record, a tool the agent lacks)
 - Record table:
 
-| Date | Entry | Three-way call | Disposition (harvest / fix / archive) |
+| Date | Entry | Call (with the step or record it rests on) | Disposition (harvest / fix / archive) |
 |---|---|---|---|
 |  |  |  |  |
 

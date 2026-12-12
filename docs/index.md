@@ -14,7 +14,7 @@ The whole book has one lab agent (**Mini**, a few hundred lines of pure-stdlib P
 git clone https://github.com/hallieren/ai-agent-evaluation.git
 cd ai-agent-evaluation/repo
 python world/world.py                                        # sandbox self-check (resettable)
-python viewer/trace_viewer.py traces/examples/t-0007.jsonl   # read one real trace
+python viewer/trace_viewer.py traces/examples/t-0007.jsonl   # read one trace (a scripted teaching example)
 ```
 
 Running the full eval (`python -m harness.runner --cases cases/seed-20`) requires a real model: three environment variables, any OpenAI-compatible endpoint; see [repo/README.md](https://github.com/hallieren/ai-agent-evaluation/blob/main/repo/README.md). Zero third-party dependencies, Python ≥ 3.10.

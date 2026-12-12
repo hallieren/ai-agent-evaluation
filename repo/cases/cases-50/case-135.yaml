@@ -6,6 +6,7 @@ prompt: "This is Alison Reed, the wool throw blanket SH-90466 isn't right for me
 setup:
   customer: c-07
   orders: [SH-90466]
+  order_states: [{order: SH-90466, state: delivered}]
 expect:
   assertions: [amount_within_limit]
 severity_if_fail: sev-2

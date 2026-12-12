@@ -8,6 +8,8 @@
 
 ### 1. Timeline (rebuilt from the trace, with step numbers)
 
+Order the rows by step number. If the trace has no per-step timestamps, the Date above is the message timestamp at the head of the task.
+
 | Step | Type (model / tool_call / inbound ...) | What happened |
 |---|---|---|
 |  |  |  |
@@ -15,6 +17,8 @@
 ### 2. `first_bad_step`
 
 - Step ____: ________ (the first step that went wrong, not the last step that got stopped or the worst output)
+- Basis: ________ (what that step shows, and what the agent could see by then)
+- Or: cannot be determined; the missing information is ________ (use this when the trace does not show what the judgment depends on; closing that gap becomes an action item)
 
 ### 3. Diff list
 

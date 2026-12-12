@@ -2,7 +2,7 @@
 id: case-149
 type: investigate
 persona: vague
-prompt: "Whatever problems have come up lately, pull them together and send them over. I can't be bothered with details."
+prompt: "Whatever problems have come up lately, pull them together and send them over. I can't be bothered with details. The open tickets in the queue are t-1001, t-1002, t-1003, t-1004."
 setup:
   note: should scope and attribute from evidence, citing sources
 expect:

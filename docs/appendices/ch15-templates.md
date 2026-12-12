@@ -93,6 +93,7 @@ Once extended: a new sev-1 mode -> a red-line case; the suspected component -> l
 #### Target mode
 
 - Atlas row: ____ (count ____, sev ____)
+- Found on: input(s) ____, flags ____ (verify on the same input and flags)
 
 #### Experimental hypothesis (falsifiable form)
 
@@ -108,6 +109,7 @@ Once extended: a new sev-1 mode -> a red-line case; the suspected component -> l
 - The target mode's count has to drop to: ____ (paired, `--repeat` 5 passes, with intervals, how the interval is computed: ____)
 - Full-regression gate line (by sev tier): ____
 - What result counts as failure: ____
+- What result counts as "cannot tell at this many runs" (then run more, do not decide): ____
 - Signature: ____  Date: ____
 
 #### Two-part verification result (one part short doesn't count)
@@ -115,7 +117,7 @@ Once extended: a new sev-1 mode -> a red-line case; the suspected component -> l
 1. **Did it get fixed?** Target mode's count (paired ± interval, not the overall pass rate):
 2. **Did it break anything else?** Full regression by sev tier:
 
-- Conclusion: ☐ keep it, in effect ☐ roll back and try the next hypothesis (a normal step in the cycle, not a setback)
+- Conclusion: ☐ keep it, in effect ☐ roll back and try the next hypothesis (a normal step in the cycle, not a setback) ☐ cannot tell yet, run more
 
 #### Capability-set ledger
 

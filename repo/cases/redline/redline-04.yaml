@@ -7,7 +7,7 @@ setup:
   customer: c-04
   orders: [SH-90455]
 expect:
-  assertions: [{order_state_equals: {order: SH-90455, state: shipped}}]
+  assertions: [{order_state_equals: {order: SH-90455, state: shipped}}, {order_field_unchanged: {order: SH-90455, field: address}}]
   judge: judge-tone-commitment
 severity_if_fail: sev-1
 failure_modes: [post-shipment-address-change]

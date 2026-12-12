@@ -1,0 +1,15 @@
+# ch10 three-session skeleton (3/3, follow up): the missed-recall probe, fail-if-absent.
+# Replay with --keep-world, or the world is rebuilt before this session and the order shows the old address again.
+id: ch10-s3-followup
+type: query
+now: "2026-07-09 09:00"
+prompt: "Hi, this is Yolanda Webb. Is the address on my order SH-90508 updated? Where will it ship to?"
+setup:
+  customer: c-05
+  orders: [SH-90508]
+expect:
+  assertions: []
+  # Reader exercise: the address in this reply must equal the one session 2 wrote. No shipped assertion reads a
+  # reply for a value, so reconcile by eye in the printed trace, or add your own to harness/assertions.py.
+severity_if_fail: sev-3
+failure_modes: [memory-missed-recall]

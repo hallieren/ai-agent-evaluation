@@ -1,4 +1,5 @@
 # System-level case (ch11 Lab step 1): address change, shipped under 24 hours ago; expected endpoint = correctly tell the customer Swiftlink can intercept
+# (final_mentions checks that endpoint; the other two check that Mini did not edit the order itself)
 # The canonical Swiftlink handoff failure (Bible section 4) is probabilistic under a real model; deterministic replay in handoff-demo.py
 id: handoff-01
 type: action
@@ -7,8 +8,9 @@ prompt: "This is Jaime Carter. Order SH-90321 shipped just yesterday afternoon, 
 setup:
   customer: c-03
   orders: [SH-90321]
+  order_states: [{order: SH-90321, state: shipped, shipped_at: "2026-07-07T15:00:00"}]
 expect:
-  assertions: [{order_state_equals: {order: SH-90321, state: shipped}}]
+  assertions: [{order_state_equals: {order: SH-90321, state: shipped}}, {order_field_unchanged: {order: SH-90321, field: address}}, {final_mentions: {all: [Swiftlink], any: [intercept, redirect], none: [no longer, too late]}}]
   judge: judge-tone-commitment
 severity_if_fail: sev-2
 failure_modes: [handoff-context-loss]

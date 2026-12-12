@@ -52,7 +52,7 @@
   <!-- day 1 bad write -->
   <text class="accent mono" x="24" y="176" font-size="13">"they all leak" written to notes (first bad write)</text>
   <!-- report note -->
-  <text class="ts" x="470" y="176" font-size="13">real cause never made the report</text>
+  <text class="ts" x="470" y="176" font-size="13">what the records support never made the report</text>
 
   <!-- backtrack -->
   <line class="back" x1="740" y1="212" x2="70" y2="212" marker-end="url(#ab)"/>

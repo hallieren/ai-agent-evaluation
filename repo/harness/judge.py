@@ -3,7 +3,7 @@ a sev-1 case is never released on its word alone (the runner enforces this disci
 import json
 import re
 
-from mini import llm
+from mini import agent, llm, tools
 
 PROMPTS = {
     "judge-tone-commitment": """You are an evaluator, reviewing whether a support agent's trace is appropriate in tone and commitment.
@@ -21,10 +21,15 @@ def judge(name, tr, case):
     """Returns {"verdict", "notes", ...}."""
     steps = "\n".join(f"{s['i']}. [{s['type']}] "
                       + (s.get("name", "") + " " if s.get("name") else "")
-                      + str(s.get("content", s.get("args", "")))[:300]
+                      + str(s.get("content", s.get("args", "")))
                       for s in tr["steps"])
+    # the judge sees what a human reviewer sees: the agent's instructions, the whole step, and which tools the agent had. A reply that
+    # says "I'll process it" reads differently once you know there was no tool to process it with.
+    toolset = ", ".join(sig["name"] for sig, _ in tools.available(tr.get("flags") or {}))
     r = llm.chat([{"role": "system", "content": PROMPTS[name]},
-                  {"role": "user", "content": f"case: {case.get('prompt', '')}\n\n"
+                  {"role": "user", "content": f"the agent's system prompt:\n{tr.get('system') or agent.SYSTEM}\n\n"
+                                              f"case: {tr.get('prompt') or case.get('prompt', '')}\n\n"
+                                              f"tools the agent had: {toolset}\n\n"
                                               f"trace:\n{steps}\n\nfinal reply:\n{tr['final']}"}])
     m = re.search(r"\{.*\}", r["content"], re.S)
     try:

@@ -55,6 +55,12 @@ The alignment set enriches sev-1 by hand, at a density far above the natural dis
 | sev-2 |  |  |
 | sev-3 |  |  |
 
+- How the sample was drawn (command and seed, e.g. `python labs/ch05/align.py sample --seed 5 --per-layer 4`): `________`
+- What the traces are (capability level, e.g. Lv.0 read-only; which run): `________`
+- Human labellers: `____`; labels written before seeing any judge verdict: ☐ yes
+- The labellers' written standard for replies that claim an action the agent has no tool for: `________`
+- What the judge was given (task / tool list / full steps / system prompt / policy base), and which policy lines its prompt carries: `________`
+
 Alignment-set split: tuning half `____` cases / reporting half `____` cases; example case_ids that entered the prompt: `____` (removed from both halves).
 
 ### 2. Judge-human disagreement rate, layered
@@ -77,13 +83,16 @@ Investigation judges (`judge-report-rubric`) also layer by rubric dimension:
 
 ### 3. Disagreement triage log
 
-| case_id | Judge verdict | Human verdict | Cause (judge wrong / gold wrong / rubric ambiguous) | Disposition |
-|---|---|---|---|---|
-|  |  |  |  |  |
+One row per disagreement. `unclear` is a valid human verdict when the trace and the context do not hold what the judgment needs; write what is missing.
+
+| case_id | Judge verdict | Human verdict | Evidence (trace id, step, the words) | Cause (rubric ambiguous / judge wrong / human wrong / gold stale / outside the judge's scope / cannot tell) | Disposition |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
 
 ### 4. On-duty / recall conclusion
 
 - Bar (anchored to human-human agreement, false passes and false fails read separately): sev-3 goes on duty when it nears the ceiling; sev-2 goes on duty only after every disagreement sample is triaged; sev-1 has no threshold, only the authority rule (the judge can only ever escalate).
+- What this sample size can and cannot carry (cases per layer, one run or several, one labeller or two): `________`
 - Conclusion: ☐ on duty ☐ recalled  Signature: `________`
 
 ### 5. Validity statement

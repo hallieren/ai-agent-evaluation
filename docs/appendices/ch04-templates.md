@@ -42,7 +42,7 @@ persona: `cooperative / angry / vague / multi`
 | Step | Action | Check question | This case's answer |
 |---|---|---|---|
 | 1 | Pick the failure mode | Which atlas row? What sev? |  |
-| 2 | Design the setup (sandbox seed) | Are right and wrong pressed into a checkable end state? Is the "world state" written out in full? |  |
+| 2 | Design the setup (sandbox seed) | Are right and wrong pressed into a checkable end state? Is the "world state" written out in full? Does the prompt's story agree with the order record, and can the agent reach every fact the verdict needs with the tools it has? |  |
 | 3 | Pick the persona, write the prompt | `cooperative / angry / vague / multi`, which one? Does it read like a real user? |  |
 | 4 | Write the expect (assertions first, judge only where they cannot decide) | Has everything an assertion can decide been sunk down? Is the judge reserved for "language only" territory? |  |
 | 5 | Set severity_if_fail | Consistent with the severity table? Does sev-1 have a deterministic sentry? |  |
@@ -75,7 +75,7 @@ persona: `cooperative / angry / vague / multi`
 When a policy change happens (including external changes like a "supplier upgrade email", see ch14 change tiers):
 
 1. Run the policy diff against the basis register, list the affected cases:
-2. Relabel case by case (update expect / severity_if_fail / gold label), record the edits:
+2. Re-review case by case and write one ruling with its basis next to each: **label flips** (update expect / severity_if_fail / gold label), **verdict stands, basis moves** (update the register row), or **re-reviewed, no change**. A case does not leave the list unruled. Record the edits:
 3. Re-run all affected cases, mark the report "post-relabel":
 4. Signature: `________`  Date: `________`
 

@@ -30,12 +30,12 @@ def main(path):
     rows, ncase = matrix(path)
     print(f"Coverage matrix: {path} ({ncase} cases; one case can carry several modes, counts go by mode row)\n")
     w = max(len(m) for m in rows) + 2
-    print("  " + "failure mode".ljust(w) + "sev".ljust(14)
+    print("  " + "failure mode".ljust(w) + "sev".ljust(20)
           + "".join(p.ljust(13) for p in PERSONAS) + "total")
     for m in sorted(rows, key=lambda m: (min(rows[m]["sev"]), m)):
         r = rows[m]
         total = sum(r["n"].values())
-        print("  " + m.ljust(w) + "/".join(sorted(r["sev"])).ljust(14)
+        print("  " + m.ljust(w) + "/".join(sorted(r["sev"])).ljust(20)
               + "".join(str(r["n"][p]).ljust(13) for p in PERSONAS) + str(total))
     empties = [(m, p) for m in sorted(rows) for p in PERSONAS if rows[m]["n"][p] == 0]
     print(f"\nEmpty-cell list ({len(empties)} cells; rule each \"fill\" or \"reasoned empty\", log in the annotation bar):")

@@ -15,6 +15,8 @@ Pre-filled with the four no-gold-label signal classes, in descending order of tr
 | Prompt cache hit rate (the cost regression most easily shipped by accident, ch9) | API usage |  |  | Below the band = check the head of the prompt |
 |  |  |  |  |  |
 
+For every rate signal, write down where the baseline and band come from (which period, how many sessions) and the smallest sample you will read it on. Below that sample the reading is "cannot tell", not "inside the band". A red-line hit needs no sample: it is read one instance at a time.
+
 ## Three-column cost basis (per ch11)
 
 System cost = outer usage + the sum of every nested trace's usage.

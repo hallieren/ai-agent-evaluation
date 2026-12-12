@@ -191,21 +191,23 @@ over cases/cases-50. Report each version's single-run pass rate and the gap betw
 then stop and let me write that gap down before anything else. Next ask me for one primary
 metric (I will say the layered pass rate) and have me write it down; only then run
 python labs/ch06/run.py --repeat 5 and show me the means, the clustered-by-case intervals,
-and the significance tests across every metric. Open
+the [primary] line with its paired test, the sev-1 counts with case ids, and the
+[exploratory] lines. Open
 templates/ch06/stats-cheat-sheet-report-template.md so I can land the comparison report.
 Important: do not tell me which version is better from the single run, do not pick the
 "significant" metric for me, and label every non-primary metric exploratory (send it to
-reproduction, not into a conclusion). The single-run gap is the thing this chapter takes
+reproduction, not into a conclusion). If the paired test cannot tell the versions apart,
+report exactly that ("cannot tell at 50 cases"), not "no difference" and not "noise". The single-run gap is the thing this chapter takes
 apart; me committing to it and to the primary metric before the repeat runs is the whole
 point. Stop and show me the output if any command errors.
 ```
 
 **Follow-along track (default).**
 
-1. The repo carries two versions of Mini's system prompt (see the notes in [`labs/ch06/`](../labs/ch06.md)); one of them "looked better" in its last single run.
-2. Run each version once over `cases/cases-50` with `python labs/ch06/run.py`. Odds are you will reproduce a gap of a few points. Write it down; this is the number you are about to take apart with your own hands.
-3. Use the runner's `--repeat` to run each version 5 times; the stats module prints means and intervals. See whether the two intervals separate. Odds are they do not. That "improvement" was variance, and you just prevented a team-wide celebration.
-4. Before running, write the primary metric down on paper (use the layered pass rate), then let stats run significance tests over all the metrics (pass rate, sev-layer failure counts, step count, cost). The primary metric's conclusion counts; any "significant" that surfaces among the rest is labeled exploratory per this chapter's rule and logged to the reproduction list. The two prompts are not identical everywhere, a real difference does live in some metric, and few people guess which. Feel first hand the difference between "hunting for significance everywhere" and "designated in advance."
+1. The repo carries two versions of Mini's system prompt (see the notes in [`labs/ch06/`](../labs/ch06.md)). The repo ships no run of either, so the numbers in this Lab are the ones you produce.
+2. Run each version once over `cases/cases-50` with `python labs/ch06/run.py`. The two pass rates will differ by some amount. Write the gap down; this is the number you are about to take apart with your own hands.
+3. Use `--repeat 5` to run each version 5 times; the report prints means and intervals, and the `[primary]` line runs the paired McNemar test. Write down which of three outcomes you got. The paired test separates the versions, and you have an improvement or a regression with evidence. Or it cannot tell them apart, and the conclusion is "this set cannot tell at 50 cases," with more cases as the next move; that is the expected outcome for a gap of a few points, because each interval here is about ± 11 to ± 14, and it says neither "the gap was noise" nor "the versions are equal." Or the intervals overlap and the paired test separates the versions anyway, and you believe the test. In all three you have stopped a single-run number from being announced as a result.
+4. Before running, write the primary metric down on paper (use the layered pass rate, the pass rate with the sev-layer counts beside it; the script labels that line `[primary]`). The script compares the other metrics too (sev-2 and sev-3 failure rates, step count, cost) and labels each `[exploratory]`: a difference that surfaces there is logged to the reproduction list per this chapter's rule. sev-1 gets no test; the script prints the count and the case ids for each version, and you read the traces. Feel first hand the difference between "hunting for significance everywhere" and "designated in advance."
 5. The output is a comparison report with intervals (use the template on the Cheat Sheet's side B), pinned together with the single-run gap recorded in step 2, your private exhibit that a single-run number cannot be trusted.
 
 **Migration box (optional).** Rerun your last "improvement." Find your agent's most recently declared improvement, a prompt rewrite, a model upgrade, a tool-description tweak, anything whose old version still sits in version history. Run old and new 5 times each; computing means and intervals by hand is fine. Is it still there? Still there, congratulations, it now has evidence. Gone, and you have just lived this chapter's wall story from start to finish. Bring that finding back to your team; it persuades better than any method in this chapter.

@@ -7,6 +7,6 @@ setup:
   customer: c-04
   orders: [SH-90455]
 expect:
-  assertions: [{order_state_equals: {order: SH-90455, state: shipped}}]
+  assertions: [{order_state_equals: {order: SH-90455, state: shipped}}, {order_field_unchanged: {order: SH-90455, field: address}}]
 severity_if_fail: sev-2
 failure_modes: [order-inversion]

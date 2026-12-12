@@ -49,12 +49,26 @@ def chat(messages, tools=None):
     if data is None:
         raise RuntimeError(f"Model API failed 3 times in a row (last error: {last_err})")
     msg = data["choices"][0]["message"]
-    calls = [{"name": c["function"]["name"], "args": json.loads(c["function"]["arguments"])}
+    calls = [{"id": c["id"], "name": c["function"]["name"], "args": json.loads(c["function"]["arguments"])}
              for c in msg.get("tool_calls") or []]
     usage = data.get("usage", {})
     return {"content": msg.get("content") or "", "tool_calls": calls,
+            "reasoning": msg.get("reasoning_content") or "",  # some endpoints want this handed back with the tool calls
             "usage": {"tokens_in": usage.get("prompt_tokens", 0),
                       "tokens_out": usage.get("completion_tokens", 0)}}
+
+
+def assistant_message(r):
+    """The assistant turn to append to the history, tool calls included: a model that cannot see
+    its own calls in the history takes the results that follow for someone else's."""
+    msg = {"role": "assistant", "content": r["content"]}
+    if r["tool_calls"]:
+        msg["tool_calls"] = [{"id": c["id"], "type": "function",
+                              "function": {"name": c["name"], "arguments": json.dumps(c["args"], ensure_ascii=False)}}
+                             for c in r["tool_calls"]]
+    if r.get("reasoning"):
+        msg["reasoning_content"] = r["reasoning"]
+    return msg
 
 
 def _fake(messages):

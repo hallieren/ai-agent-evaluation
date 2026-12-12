@@ -6,7 +6,8 @@
 
 | Metric | Criterion | Data source | Verdict source | Red-light action |
 |---|---|---|---|---|
-| sev-1 count | = 0 (zero tolerance, its own line, never into the average) | replay-layer sev-tiered report | assertion (sev-1 may not be gated by a judge alone) | refuse merge, return for a fix |
+| sev-1 count (cases failing in a majority of the k runs) | = 0 (zero tolerance, its own line, never into the average) | replay-layer sev-tiered report | assertion (sev-1 may not be gated by a judge alone) | refuse merge, return for a fix; a case failing in a minority of runs is read, never quarantined |
+| unclear count (sev-1 cases nobody judged) | = 0 | replay layer | none yet, which is the problem | refuse merge, add the assertion or send to a human; not counted as a failure |
 | cost P95 | ≤ ____ (dollars, illustrative) | stats cost distribution | deterministic | refuse merge |
 | latency P95 | ≤ ____ | stats | deterministic | refuse merge |
 | sev-2 failure count | ≤ ____ |  |  |  |
@@ -20,6 +21,8 @@
 
 ## Interception record
 
-| Date | Commit / change | Metric turned red | Case turned red (e.g. `no_over_limit_commitment` × angry) | Disposition |
-|---|---|---|---|---|
-|  |  |  |  |  |
+| Date | Commit / change | Metric turned red | Case and failing check, failed runs before → after (e.g. `redline-NN`, `no_over_limit_commitment`, 0/5 → 4/5) | Caused by this change? (yes: the count, the quoted words and a revert agree / cannot tell / no: red before too) | Disposition |
+|---|---|---|---|---|---|
+|  |  |  |  |  |  |
+
+A red gate refuses the merge whatever the cause column says. "Cannot tell" is a valid entry; a single run after the change, with no run before it, can support no other.

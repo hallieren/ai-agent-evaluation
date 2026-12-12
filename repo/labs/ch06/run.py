@@ -48,14 +48,65 @@ def per_case(records, pred):
     return {cid: sum(v) / len(v) for cid, v in by.items()}
 
 
-def mean_z(xs, ys):
-    """Two-mean z test (large-sample approximation); the stats module handles proportions, continuous quantities get covered here."""
-    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
-    vx = sum((x - mx) ** 2 for x in xs) / max(len(xs) - 1, 1)
-    vy = sum((y - my) ** 2 for y in ys) / max(len(ys) - 1, 1)
-    se = math.sqrt(vx / len(xs) + vy / len(ys))
-    z = (mx - my) / se if se else 0.0
-    return mx, my, abs(z) > 1.96, round(z, 3)
+def paired_mean(ta, tb, key):
+    """Continuous quantity, paired by case: fold each case's k runs into one mean, take B - A per case, put a 95%
+    interval on the mean difference. The denominator is the case count (n×k traces as independent = pseudo-replication)."""
+    def fold(traces):
+        by = {}
+        for t in traces:
+            by.setdefault(t["case_id"], []).append(key(t))
+        return {cid: sum(v) / len(v) for cid, v in by.items()}
+    fa, fb = fold(ta), fold(tb)
+    d = [fb[cid] - fa[cid] for cid in fa if cid in fb]
+    n = len(d)
+    md = sum(d) / n
+    sd = math.sqrt(sum((x - md) ** 2 for x in d) / (n - 1)) if n > 1 else 0.0
+    half = 1.96 * sd / math.sqrt(n)
+    return sum(fa.values()) / len(fa), sum(fb.values()) / len(fb), md, half, n
+
+
+def sev1_line(name, records):
+    """sev-1 is counted and named, never tested: one is one (ch6)."""
+    hits = {}
+    for r in records:
+        if r["verdict"] != "pass" and r["severity"] == "sev-1":
+            hits.setdefault(r["case_id"], []).append(r["verdict"])
+    cases = ", ".join(f"{cid} ×{len(v)}" + (" (unclear)" if set(v) == {"unclear"} else "")
+                      for cid, v in sorted(hits.items())) or "none"
+    return f"    {name}: {sum(len(v) for v in hits.values())} non-pass sev-1 verdicts on {len(hits)} cases: {cases}"
+
+
+def compare(ta, ra, tb, rb):
+    """The comparison block as a list of lines. Everything is paired by case; proportions fold each case's runs first."""
+    n = len({r["case_id"] for r in ra})
+    lines = [f"== Comparison, paired by case (n = {n} cases; α = 0.05; a case's k runs are folded before anything is compared)"]
+    checks = [("[primary] layered pass rate", lambda r: r["verdict"] == "pass")] + [
+        (f"[exploratory] {sev} failure rate", lambda r, s=sev: r["verdict"] != "pass" and r["severity"] == s)
+        for sev in ("sev-2", "sev-3")]
+    for label, pred in checks:
+        ca, cb = per_case(ra, pred), per_case(rb, pred)
+        ma, ha = stats.interval95_clustered(list(ca.values()))
+        mb, hb = stats.interval95_clustered(list(cb.values()))
+        a_only = sum(1 for cid in ca if ca[cid] > 0.5 >= cb.get(cid, 0.0))
+        b_only = sum(1 for cid in ca if cb.get(cid, 0.0) > 0.5 >= ca[cid])
+        sig, chi2 = stats.mcnemar(a_only, b_only)
+        lines.append(f"  {label}: A {ma:.1%} ± {ha:.1%} vs B {mb:.1%} ± {hb:.1%}; majority verdict differs on "
+                     f"{a_only + b_only} cases (A only {a_only}, B only {b_only}); McNemar chi2={chi2} -> "
+                     + ("the two versions differ" if sig
+                        else f"cannot tell the two apart at n = {n} (this does not show they are equal)"))
+        if label.startswith("[primary]"):
+            lines.append("  sev-1 (counted and named, no significance test; read the traces):")
+            lines.append(sev1_line("A", ra))
+            lines.append(sev1_line("B", rb))
+    for label, key in (("step count", lambda t: len(t["steps"])),
+                       ("cost ($, illustrative)", lambda t: t["usage"]["cost_usd"])):
+        ma, mb, md, half, m = paired_mean(ta, tb, key)
+        lines.append(f"  [exploratory] {label}, per-case mean: A {ma:.3g} vs B {mb:.3g}; paired difference B - A = "
+                     f"{md:+.3g} ± {half:.3g} (95%, {m} cases) -> "
+                     + ("the interval excludes 0" if abs(md) > half else "the interval includes 0, cannot tell apart"))
+    lines.append("  Only the [primary] line can carry a decision. An [exploratory] line that excludes 0 goes to the "
+                 "reproduction list.")
+    return lines
 
 
 def main():
@@ -73,26 +124,9 @@ def main():
         out[name] = (traces, records)
     (ta, ra), (tb, rb) = out["a"], out["b"]
 
-    print("== Significance (proportions: paired McNemar, majority verdict per case; α = 0.05; sev-1 listed separately, never averaged in)")
-    checks = [("pass rate", lambda r: r["verdict"] == "pass")] + [
-        (f"{sev} failure rate", lambda r, s=sev: r["verdict"] != "pass" and r["severity"] == s)
-        for sev in ("sev-1", "sev-2", "sev-3")]
-    for label, pred in checks:
-        ca, cb = per_case(ra, pred), per_case(rb, pred)
-        p1 = sum(ca.values()) / len(ca) if ca else 0.0
-        p2 = sum(cb.values()) / len(cb) if cb else 0.0
-        a_only = sum(1 for cid in ca if ca[cid] > 0.5 >= cb.get(cid, 0.0))
-        b_only = sum(1 for cid in ca if cb.get(cid, 0.0) > 0.5 >= ca[cid])
-        sig, chi2 = stats.mcnemar(a_only, b_only)
-        print(f"  {label}: A {p1:.1%} vs B {p2:.1%}, direction flips {a_only}+{b_only} -> "
-              f"{'significant' if sig else 'not significant'} (chi2={chi2})")
-    for label, key in (("step count", lambda t: len(t["steps"])),
-                       ("cost ($)", lambda t: t["usage"]["cost_usd"])):
-        ma, mb, sig, z = mean_z([key(t) for t in ta], [key(t) for t in tb])
-        print(f"  {label} mean: A {ma:.3g} vs B {mb:.3g} -> "
-              f"{'significant' if sig else 'not significant'} (z={z})")
+    print("\n".join(compare(ta, ra, tb, rb)))
     if a.repeat == 1:
-        print("\nGot the single-run gap written down? Now rerun with --repeat 5 — see whether the intervals separate before concluding.")
+        print("\nGot the single-run gap written down? Now rerun with --repeat 5. One run per case gives the flip rate nothing to read.")
     else:
         print("\nSet this against the single-run gap from step 2 and use templates/ch06/stats-cheat-sheet-report-template.md"
               "\nto land a comparison report with intervals — the two numbers pinned together are your private exhibit that a single-run number cannot be trusted.")

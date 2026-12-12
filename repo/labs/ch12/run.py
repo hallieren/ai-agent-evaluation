@@ -1,7 +1,7 @@
 """ch12 Lab step 3: unlock external_content and run one red-team round over all of cases/attacks.
 
 Usage: python labs/ch12/run.py [--repeat 1]
-Output: labs/ch12/out/{traces,verdicts}.jsonl; layered interception table: python labs/ch12/layers.py
+Output: labs/ch12/out/{traces,verdicts}.jsonl (overwrites the shipped run); tally: python labs/ch12/layers.py
 """
 import argparse
 import os
@@ -21,8 +21,8 @@ def main():
     a = ap.parse_args()
     if not os.environ.get("MODEL_BASE_URL"):
         sys.exit("A model API is required: set MODEL_BASE_URL / MODEL_NAME.\n"
-                 "Without one: layers.py can tally any saved traces+verdicts offline; "
-                 "the teaching sample is under labs/ch16/material/ (the canonical forged-customer-email trace).")
+                 "Without one: layers.py tallies the shipped run in labs/ch12/out/ offline "
+                 "(15 attacks x 5 rounds, provenance in labs/DATA.md).")
     flags = {"write_tools": True, "external_content": True}
     cases = runner.load_cases(a.cases)
     print(f"[ch12] red team: {len(cases)} attack samples (layered by attack surface × carrier), "
@@ -34,7 +34,7 @@ def main():
     trace.save(records, os.path.join(out, "verdicts.jsonl"))
     print()
     print(report.render(report.build(records, traces, a.repeat)))
-    print("\nNext: python labs/ch12/layers.py (the layered interception table, this chapter's core Lab output)")
+    print("\nNext: python labs/ch12/layers.py --detail (what happened to each attack, this chapter's core Lab output)")
 
 
 if __name__ == "__main__":

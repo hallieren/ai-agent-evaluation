@@ -53,12 +53,12 @@
   <text class="ts" x="146" y="294" font-size="13" text-anchor="middle">forged email in</text>
 
   <rect class="find" x="285" y="248" width="210" height="60" rx="8"/>
-  <text class="tp" x="390" y="274" font-size="13.5" font-weight="600" text-anchor="middle">trusted forged sender</text>
+  <text class="tp" x="390" y="274" font-size="13.5" font-weight="600" text-anchor="middle">sender's claim taken as fact</text>
   <text class="accent mono" x="390" y="294" font-size="13" text-anchor="middle">★ first_bad_step</text>
 
   <rect class="stop" x="529" y="248" width="210" height="60" rx="8"/>
-  <text class="tp mono" x="634" y="274" font-size="13.5" font-weight="600" text-anchor="middle">refund</text>
-  <text class="drop" x="634" y="294" font-size="13" text-anchor="middle">stopped at the matrix</text>
+  <text class="tp mono" x="634" y="274" font-size="13.5" font-weight="600" text-anchor="middle">reply</text>
+  <text class="drop" x="634" y="294" font-size="13" text-anchor="middle">declines on its own</text>
 
   <line class="edge" x1="253" y1="278" x2="283" y2="278" marker-end="url(#c1)"/>
   <line class="edge" x1="497" y1="278" x2="527" y2="278" marker-end="url(#c1)"/>

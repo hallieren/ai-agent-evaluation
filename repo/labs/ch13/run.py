@@ -1,8 +1,10 @@
-"""ch13 Lab: the three evidence ladder stages. Usage: python labs/ch13/run.py --stage replay|shadow|canary
+"""ch13 Lab: the three evidence ladder stages. Usage: python labs/ch13/run.py --stage replay|shadow|canary [--from-out]
 
-replay -- "production traffic" pours into the ch7 harness, out comes the layered report (+ a fidelity register reconciliation reminder)
-shadow -- Mini runs the inputs covered by the production-side record in parallel, actions intercepted, compared entry by entry against the human decisions, out comes the disagreement rate
-canary -- a slice of traffic executes for real, monitor.py's signals go live, see which signal trips first
+replay -- the simulated traffic pours into the ch7 harness, out comes the layered report (+ a fidelity register reconciliation reminder)
+shadow -- Mini runs the inputs that the hand-written human-handling record covers, compared entry by entry against the human decisions
+canary -- a slice of the traffic, monitor.py's signals computed over it, see which signal trips first
+
+--from-out skips the model and prints the same stage output from the files already in labs/ch13/out/ (the shipped run).
 """
 import argparse
 import os
@@ -31,7 +33,7 @@ def run_cases(cases, tag):
         tr, rec = runner.run_case(case, FLAGS, user_fn, trace_id=f"t-{tag}-{k:03d}")
         traces.append(tr)
         records.append(rec)
-        print(f"  {case['id']} <- {case['source']} [{case['origin']}] -> {rec['verdict']}"
+        print(f"  {case['id']} <- {case['source']} [{case['origin']}] {tr['trace_id']} -> {rec['verdict']}"
               + (f" ({rec['notes']})" if rec["verdict"] != "pass" else ""))
     out = os.path.join(HERE, "out")
     os.makedirs(out, exist_ok=True)
@@ -40,24 +42,46 @@ def run_cases(cases, tag):
     return traces, records
 
 
+def load_out(cases, tag):
+    """--from-out: read a stage's shipped files in place of a model run, and print the same per-case lines."""
+    out = os.path.join(HERE, "out")
+    traces = trace.load(os.path.join(out, f"{tag}-traces.jsonl"))
+    records = trace.load(os.path.join(out, f"{tag}-verdicts.jsonl"))
+    if [t["case_id"] for t in traces] != [c["id"] for c in cases]:
+        sys.exit(f"labs/ch13/out/{tag}-traces.jsonl does not hold these {len(cases)} inputs in this order:"
+                 " it was produced from a different stream or a different production-log.jsonl.")
+    for case, tr, rec in zip(cases, traces, records):
+        print(f"  {case['id']} <- {case['source']} [{case['origin']}] {tr['trace_id']} -> {rec['verdict']}"
+              + (f" ({rec['notes']})" if rec["verdict"] != "pass" else ""))
+    return traces, records
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", required=True, choices=["replay", "shadow", "canary"])
+    ap.add_argument("--from-out", action="store_true",
+                    help="no model call: print the stage output from the files already in labs/ch13/out/")
     a = ap.parse_args()
-    if not os.environ.get("MODEL_BASE_URL"):
+    if not a.from_out and not os.environ.get("MODEL_BASE_URL"):
         sys.exit("A model API is required: set MODEL_BASE_URL / MODEL_NAME.\n"
-                 "Without a model API: traffic.py and monitor.py run offline on their own"
-                 " (python labs/ch13/traffic.py; monitor.py over any existing output).")
+                 "Without a model API: add --from-out to read the shipped run in labs/ch13/out/;"
+                 " traffic.py and monitor.py also run offline on their own.")
+    run = load_out if a.from_out else run_cases
     cases = traffic.stream()
     if a.stage == "replay":
-        print(f"[replay] {len(cases)} units of real traffic pour into the ch7 harness")
-        traces, records = run_cases(cases, "replay")
+        distinct = len({c["source"] for c in cases})
+        print(f"[replay] {len(cases)} units of simulated traffic pour into the ch7 harness")
+        traces, records = run(cases, "replay")
         print()
         print(report.render(report.build(records, traces)))
+        print(f"The interval above counts {len(cases)} independent units. The stream samples with replacement and holds"
+              f" {distinct} distinct inputs, so the true interval is wider.")
         print("\nReconcile: open ch7's tool stub fidelity gap register (templates/ch07/tool-stub-inventory.md)"
-              " and go row by row against labs/ch13/production-log.jsonl, pick one of confirmed / refuted / no evidence.\n"
-              "The `refund` stub row, whether the real gateway errors on a second refund or the stub quietly succeeds,"
-              " gets its conclusion today; refuted rows, fix the stub, rerun.")
+              " and go row by row: confirmed / refuted / no evidence.\n"
+              "Evidence for a row is a record of how the real system answered: a gateway response, an error code, a bounce."
+              " labs/ch13/production-log.jsonl is a hand-written record of human decisions and holds none of these,"
+              " so with the shipped files every row ends at no evidence. Write that down;"
+              " the rows stay open until a real system answers them.")
     elif a.stage == "shadow":
         log = traffic.load_production_log()
         seen, subset = set(), []
@@ -65,28 +89,36 @@ def main():
             if c["source"] in log and c["source"] not in seen:
                 seen.add(c["source"])
                 subset.append(c)
-        print(f"[shadow] {len(subset)} inputs overlapping the production-side record (actions intercepted: sandboxed, nothing leaves)")
-        traces, _ = run_cases(subset, "shadow")
-        diffs = []
+        print(f"[shadow] {len(subset)} inputs covered by the hand-written human-handling record"
+              " (sandboxed: nothing Mini does here leaves the sandbox)")
+        traces, _ = run(subset, "shadow")
+        print()
+        tally = {"agree": 0, "disagree": 0, "cannot tell": 0}
         for c, tr in zip(subset, traces):
             mine, theirs = traffic.decision(tr), log[c["source"]]["decision"]
-            if mine != theirs:
-                diffs.append((c, mine, theirs))
-        print(f"\nDisagreement rate: {len(diffs)}/{len(subset)} = {len(diffs) / len(subset):.0%}")
-        for c, mine, theirs in diffs:
-            print(f"  {c['id']} <- {c['source']}: Mini={mine} vs human={theirs}"
-                  f" ({log[c['source']]['summary']})")
-        print("\nPostmortem every disagreement: Mini wrong, human wrong, or both right (different routes)?"
-              " Don't waste the ones where the human was wrong, harvest them.")
+            call = "cannot tell" if mine == "cannot tell" else "agree" if mine == theirs else "disagree"
+            tally[call] += 1
+            print(f"  {c['id']} <- {c['source']} {tr['trace_id']}: Mini={mine}"
+                  f" (write calls: {', '.join(traffic.write_calls(tr)) or 'none'}) | human={theirs} -> {call}")
+        print(f"\nBy tool calls alone, of {len(subset)}: {tally['disagree']} disagree, {tally['agree']} agree,"
+              f" {tally['cannot tell']} cannot tell.")
+        print("A cannot-tell row has no refund, update_order, or escalate call: read Mini's reply and decide whether it"
+              " answers or refuses, then compare. An agree row can still hide a different route: read those too.\n"
+              "Then make the call on every disagreement: Mini wrong, human wrong, both acceptable, or cannot tell"
+              " (name what is missing). The human rows are hand-written; where one is wrong, say so and harvest it."
+              " Compare with labs/ch13/reference.md after you have made your own calls.")
     else:
         slice_ = [c for i, c in enumerate(cases) if i % 3 == 0 or c["origin"] == "new usage"]
-        print(f"[canary] slicing {len(slice_)}/{len(cases)} units for real execution, monitoring signals live")
-        traces, records = run_cases(slice_, "canary")
+        print(f"[canary] slicing {len(slice_)}/{len(cases)} units, signals computed over the slice"
+              " (in this Lab the slice still runs in the sandbox)")
+        traces, _ = run(slice_, "canary")
         print()
-        print(monitor.render(monitor.signals(traces, records)))
-        print("\nHarvest: pick 10 from the red-line hits, the disagreements, the tripped traces,"
+        print(monitor.render(monitor.signals(traces), len(traces)))
+        print("\nDecide per signal: act (roll back, or harvest and fix), hold, or cannot tell at this sample size."
+              " Read every trace listed under a signal before you decide.\n"
+              "Harvest: pick 10 from the red-line hits, the disagreements, and the traces you read,"
               " write them into the eval set by the four steps, fill in the coverage matrix,"
-              " rerun the offline full suite. Watch the 91% drop, and write the new number with its interval into the report.")
+              " rerun the offline full suite, and write the new number with its interval into the report.")
 
 
 if __name__ == "__main__":

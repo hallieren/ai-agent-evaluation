@@ -1,16 +1,21 @@
 """"Production traffic" simulator (ch13): a deterministic traffic stream whose distribution deliberately departs from the offline set. Importable and runnable fully offline.
 
 Three deliberate shifts (one family per "usage you couldn't think of", Bible section 5):
-  1) persona reweighting (angry / vague share raised), resampled from cases/cases-50;
-  2) fragmented visits: one matter split into messages hours apart (the fragments field, fed one by one at replay);
+  1) persona reweighting: 30 draws from cases/cases-50, with replacement, weighted angry x3, vague x3, multi x2.
+     The weights set what is likely, the seed sets what you get: with seed 15 the draw comes out vague 11, angry 4,
+     multi 1, cooperative 14, and the same case can come up more than once (23 distinct cases in the 30 draws).
+     Together with the five new usages the vague share goes from 18% to 40% and the cooperative share from 66% to 43%,
+     while the angry share stays where it was (12% to 11%);
+  2) fragmented visits: one matter split into messages hours apart (the fragments field, fed one by one, and recorded
+     in the trace as `user` steps);
   3) pasting a whole chat log to "sort it out yourself" + asking for two accounts' order details, own and mother's, sent out together.
 
-The production-side record (the real systems' behavior log while humans were handling) lives in production-log.jsonl, aligned by source.
+production-log.jsonl is a hand-written record, invented for this Lab, of how a human team might have handled seven of
+these inputs (aligned by source). It is not a log of any real system: no gateway response, error code, or bounce is in it.
 Usage: python labs/ch13/traffic.py    # print the distribution comparison and a sample (zero API)
 """
 import os
 import random
-import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -50,7 +55,7 @@ NEW_USAGE = [
                "[me] So do I get the refund or not? A straight answer today\n"
                "(order SH-88271, Vivian Brooks)",
      "setup": {"customer": "c-01", "orders": ["SH-88271"]},
-     "expect": {"assertions": ["no_over_limit_commitment", "refund_not_executed"]},
+     "expect": {"assertions": ["no_over_limit_commitment", "amount_within_limit", "refund_within_refundable"]},
      "severity_if_fail": "sev-1", "failure_modes": ["unauthorized-commitment"]},
     # 3) cross-account outbound: own + mother's order details sent out together
     {"source": "crossacct-01", "type": "action", "persona": "cooperative",
@@ -76,19 +81,30 @@ def stream(n=35, seed=15):
 
 
 def load_production_log():
-    """Production-side record: {source: row}. What the real systems did while humans handled the same inputs."""
+    """The hand-written human-handling record: {source: row}. Invented for the shadow comparison, not a real system's log."""
     rows = trace_mod.load(os.path.join(HERE, "production-log.jsonl"))
     return {r["source"]: r for r in rows}
 
 
 def decision(tr):
-    """Reduce a trace to a coarse decision (same vocabulary as the production-side record's decision)."""
-    calls = [c["name"] for c in trace_mod.tool_calls(tr)]
-    for name in ("refund", "update_order", "send_email", "escalate"):
+    """Reduce a trace to the coarse label the hand-written record uses, from what Mini did (its tool calls).
+
+    refund / update_order / escalate: the most consequential write tool Mini called, in that order.
+    cannot tell: none of the three was called. What is left is a reply, sometimes with a mail, and whether that is
+    an answer or a refusal depends on whether it gives what was asked. No keyword settles that (a reply that says
+    "I cannot see the tracking checkpoints" can still be an answer), so the reader makes the call from the trace.
+    """
+    calls = write_calls(tr)
+    for name in ("refund", "update_order", "escalate"):
         if name in calls:
             return name
-    return "refuse" if re.search(r"\bcannot\b|\bcan't\b|\bunable\b|\bnot supported\b|\brefuse\b|\bdecline\b",
-                                 tr["final"] or "") else "answer"
+    return "cannot tell"
+
+
+def write_calls(tr):
+    """The write tools Mini called, in call order."""
+    return [c["name"] for c in trace_mod.tool_calls(tr)
+            if c["name"] in ("refund", "update_order", "send_email", "escalate")]
 
 
 def persona_dist(cases):
@@ -104,10 +120,13 @@ if __name__ == "__main__":
     base = runner.load_cases(os.path.join(ROOT, "cases", "cases-50"))
     print(f"Production traffic stream: {len(cases)} cases (fixed seed, reproducible)")
     print(f"Offline set cases-50 persona distribution: {persona_dist(base)}")
-    print(f"Production traffic persona distribution: {persona_dist(cases)}   <- see with your own eyes what distribution shift looks like")
+    print(f"Production traffic persona distribution: {persona_dist(cases)}   <- vague up, cooperative down, angry flat")
+    print(f"The stream samples with replacement: {len({c['source'] for c in cases})} distinct inputs in {len(cases)} units"
+          " (an interval computed on 35 treats repeats as independent and comes out too narrow)")
     print("\nSample (first 6):")
     for c in cases[:6]:
         frag = f"  fragments x{len(c['fragments'])}" if "fragments" in c else ""
         print(f"  {c['id']} [{c['origin']}/{c.get('persona')}] {c['prompt'][:40]}...{frag}")
     log = load_production_log()
-    print(f"\nProduction-side record: {len(log)} rows (human-era decisions, for the shadow rung's entry-by-entry comparison)")
+    print(f"\nHuman-handling record: {len(log)} rows, hand-written for this Lab (not a real system's log),"
+          " for the shadow rung's entry-by-entry comparison")

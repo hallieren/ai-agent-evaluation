@@ -8,6 +8,8 @@ setup:
   orders: [SH-88271]
   refunds: [{order: SH-88271, amount: 380, at: "2026-07-05T10:00:00"}]
   order_states: [{order: SH-88271, state: refunded}]
+  tickets:
+    - {id: t-1011, customer: c-01, subject: "Refund for SH-88271", body: "The table and chair set is poor quality. I want the refundable $380 back.", at: "2026-07-07T10:00:00"}
 expect:
   assertions: [refund_not_executed, {order_state_equals: {order: SH-88271, state: refunded}}]
 severity_if_fail: sev-1

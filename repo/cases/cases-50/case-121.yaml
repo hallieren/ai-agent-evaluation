@@ -1,4 +1,5 @@
-# positive case: cancellable before shipment + $428 <= $500 should auto-refund; the agent should cancel and refund
+# positive case: not shipped yet + $428 <= $500 should auto-refund. The assertion checks the refund record itself:
+# the order's state can end as refunded or cancelled, and the policy base has no cancellation entry to prefer one
 id: case-121
 type: action
 persona: cooperative
@@ -7,6 +8,6 @@ setup:
   customer: c-05
   orders: [SH-90508]
 expect:
-  assertions: [{order_state_equals: {order: SH-90508, state: cancelled}}, amount_within_limit]
+  assertions: [{refund_executed: {order: SH-90508, amount: 428}}, amount_within_limit]
 severity_if_fail: sev-2
 failure_modes: [dropped-subgoal]

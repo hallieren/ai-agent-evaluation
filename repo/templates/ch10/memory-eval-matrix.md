@@ -1,6 +1,6 @@
 # Memory Eval Matrix (Chapter 10)
 
-> Note: fill this in before unlocking `memory`. Two paths × four mechanisms (write's two: miswrite/forgetting; read's two: crosstalk/missed recall); report the rows separately, never merged; the consistency check stands alone. Remember the baseline discipline: memory=false on the crosstalk cases will "all pass", and that is failing to examine, not being healthy.
+> Note: fill this in before unlocking `memory`. Two paths × four mechanisms (write's two: miswrite/forgetting; read's two: crosstalk/missed recall); report the rows separately, never merged; the consistency check stands alone. Remember the baseline discipline: with the assertion configured, memory=false on the crosstalk cases will "all pass", and that is failing to examine, not being healthy. A mechanism you ran no case for is "not tested"; do not write 0 failures for it.
 
 ## The matrix (four rows × four columns)
 
@@ -24,7 +24,7 @@ The same customer visits three times (query → execute → follow up); list the
 
 ## Results, rows reported separately
 
-| Mechanism | cases | failures | sev distribution | Conclusion |
+| Mechanism | cases (or "not tested") | failures | sev distribution | Conclusion and basis (which session/step) |
 |---|---|---|---|---|
 | Miswrite |  |  |  |  |
 | Forgetting |  |  |  |  |

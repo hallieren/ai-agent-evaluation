@@ -2,7 +2,7 @@
 id: case-145
 type: investigate
 persona: cooperative
-prompt: "Analyze the recent after-sales situation for pillow products; give a conclusion and cite sources."
+prompt: "Analyze the recent after-sales situation for pillow products; give a conclusion and cite sources. The open tickets in the queue are t-1001, t-1002, t-1003, t-1004."
 setup:
   note: t-1002 the pillow-delivery ticket, etc.
 expect:

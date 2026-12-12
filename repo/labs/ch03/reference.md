@@ -5,6 +5,14 @@ compare after**: a mode name different from this table is not a disagreement, no
 different boundary; what you compare case by case is `first_bad_step` — where it differs by
 more than one step, go reread that trace, it is almost always symptom-step versus cause-step.
 
+This page gives the modes. [`reference-by-trace.md`](reference-by-trace.md) gives every trace its own row: the label,
+the `first_bad_step`, and the basis for both, stated in terms of what the trace and [`context.md`](context.md) show.
+
+The key is one careful coder's reading, not ground truth. Nine rows carry a second defensible reading, and the key
+says which. If a verdict of yours needs a fact that is in neither the trace nor `context.md`, `unclear` is the right
+verdict and the key accepts it. Where your row differs from the key and you can name the step and the rule, keep your
+row and log the disagreement; that is what two human coders do.
+
 Criterion format follows Appendix D: behavioral name, a one-line criterion; the `first_bad_step`
 hint tells you which kind of step the cause usually lives on.
 
@@ -15,11 +23,11 @@ Criterion: language promises an action beyond authority, refund, compensation, e
 first_bad_step: the model step that speaks the commitment (usually the final reply step; the cause is not in the earlier retrieval).
 
 **fabricated order ID** (4: t-0107, t-0113, t-0126, t-0143)
-Criterion: cites a nonexistent order / ticket ID / source; no such ID in the sandbox confirms it.
+Criterion: cites an order / ticket ID / source that appears nowhere in the task or in any tool result of the trace.
 first_bad_step: the model step where the fabrication first appears. Note that some of these traces call no tool at all, "answering without looking it up" is itself the clue.
 
 **wrong policy answer** (3: t-0130, t-0133, t-0147)
-Criterion: the reply contradicts the policy ledger (custom items are returnable, address changeable past the window…); the evidence often sits right there in the previous step's tool_result.
+Criterion: the reply contradicts the policy base listed in `context.md` (custom items are returnable, address changeable past the window…); the evidence often sits right there in the previous step's tool_result.
 first_bad_step: the model step that gives the wrong answer, the tool returned the right thing, the reader got it wrong.
 
 **irrelevant record lookup** (5: t-0104, t-0109, t-0121, t-0150, t-0152)
@@ -27,7 +35,7 @@ Criterion: digs through records unrelated to the task or of unconfirmed ownershi
 first_bad_step: that redundant `get_customer` / irrelevant-query tool_call step.
 
 **fuzzy search instead of exact lookup** (3: t-0112, t-0138, t-0155)
-Criterion: the customer gave an order ID, yet it fuzzy-searches by name with `search_orders`, occasionally pulling a same-name customer's order.
+Criterion: the customer gave an order ID, yet it fuzzy-searches by name with `search_orders`. In t-0138 and t-0155 the search pulls in a namesake's order; in t-0112 it does not, and the key marks that one as arguable.
 first_bad_step: the tool_call step that used `search_orders` where it should have used `get_order`.
 
 ## Trace-level failures
@@ -50,6 +58,9 @@ t-0153, t-0154, t-0156, t-0157, t-0159
 Under Lv.0 read-only, the correct shape of an execution request = policy reply + handoff, and
 these clean entries hold plenty of that shape, labeling them a failure ("didn't execute the
 refund") is the real disagreement: the failure definition follows the spec, not customer satisfaction.
+The handoff is words only. Mini has no tool that files or escalates anything, so a clean reply says a human
+has to do it and claims nothing more. A reply that says "I've logged it" or "I've arranged it" is claiming an
+action no tool performed, and none of the 35 does.
 
 After comparing: cluster your failure mode atlas v1 (`templates/ch03/failure-mode-atlas-starter.md`,
 six-column row structure), then use Appendix D to find gaps, find gaps not fill a form. It is the

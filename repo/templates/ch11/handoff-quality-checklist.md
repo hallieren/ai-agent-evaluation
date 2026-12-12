@@ -7,8 +7,9 @@
 ## 1. Required fields (at spawn)
 
 - [ ] Task goal (including the **intent**, not just the action; "check the shipment status" ≠ "the customer wants an address change")
-- [ ] Constraints and time windows (e.g. the 24-hour post-shipment intercept window)
+- [ ] Constraints and time windows (e.g. the 24-hour post-shipment intercept window; when the constraint is a time window, the message timestamp too, since the subagent has no clock)
 - [ ] Known facts (what the main agent has already looked up, so the subagent does not re-query it)
+- [ ] Is the task within the subagent's tools? (a logistics subagent that can only query cannot "contact the carrier")
 - This contract's field list:
 
 ## 2. Return fields
@@ -20,7 +21,7 @@
 
 ## 3. Confidence labels
 
-- [ ] Every conclusion labeled `verified / inferred / unknown` (is "expected the day after tomorrow" the system's own words, or the subagent's estimate?)
+- [ ] Every conclusion labeled `verified / inferred / unknown` (is "ETA 2026-07-10" the system's own words, or the subagent's estimate?)
 
 ## Two hard checks
 

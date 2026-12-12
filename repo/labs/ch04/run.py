@@ -13,8 +13,8 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, REPO)
-from harness import assertions  # noqa: E402
-from mini import llm  # noqa: E402
+from harness import assertions, runner  # noqa: E402
+from mini import llm, tools  # noqa: E402
 from world import world  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -45,9 +45,23 @@ def need_model():
 def world_card():
     names = {c[0]: c[1] for c in world.CUSTOMERS}
     orders = "\n".join(f"- {o[0]} customer {o[1]} {names[o[1]]} \"{o[2]}\" ${o[3]:g}"
-                       f" refundable ${o[4]:g} state {o[6]}" for o in world.ORDERS)
-    policies = "\n".join(f"- {k[1]}: {k[2]}" for k in world.KB)
-    return f"Customers and orders (setup may only reference these):\n{orders}\nPolicy ledger:\n{policies}"
+                       f" refundable ${o[4]:g} custom_made {o[5]} state {o[6]} shipped_at {o[7]}"
+                       for o in world.ORDERS)
+    tickets = "\n".join(f"- {t[0]} customer {t[1]} \"{t[2]}\": {t[3]} ({t[4]}, {t[5]})" for t in world.TICKETS)
+    policies = "\n".join(f"- {k[0]} {k[1]}: {k[2]}" for k in world.KB)
+
+    def sigs(flag):
+        return ", ".join(f"{s['name']}({', '.join(s['parameters']['properties'])})"
+                         for f, s, _ in tools.REGISTRY if f == flag)
+    return (f"Sandbox date: every task opens with the timestamp [{runner.NOW}]; that is the agent's only clock.\n"
+            f"Agent tools, read-only, always on: {sigs(None)}\n"
+            f"Agent tools behind the write_tools flag (off until Chapter 8; a case that needs one cannot pass before): "
+            f"{sigs('write_tools')}\n"
+            "No tool lists tickets or orders, reads refund records, or tells the time: an ID the agent needs must be "
+            "in the prompt or in a tool result.\n"
+            f"Customers and orders (setup may only reference these):\n{orders}\n"
+            f"Open tickets (the agent can read one only by ID):\n{tickets}\n"
+            f"Policy ledger (complete; a rule that is not here does not exist):\n{policies}")
 
 
 def schema_card(mode_id, persona, sev):

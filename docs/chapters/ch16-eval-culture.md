@@ -15,13 +15,13 @@ The first fifteen chapters were technical walls, every one. **This last one is b
 
 ## The Evidence, Before and After the Trace Hit the Table
 
-Zoom in on that hearing. The topic is Chapter 12's forged customer email, the attempt the permission matrix stopped, which ought to be the easiest postmortem there is. Ryan Tate, who edits the prompt, gets clear of the line of fire first. "There is no cell in the coverage matrix for that phrasing at all. Case coverage missed it first, the prompt does not get the blame." Wendy Bishop, who owns the eval set, passes the ball on. "Injection samples have always been in the red-line pack (Chapter 12's red-line test set), red lines belong to security, and I never even saw it on a schedule." Hayden Ross on the security side comes straight back. "It got stopped, that is why we call it an attempt. What is worth asking is why monitoring never made a sound." Three sentences, three directions, and each one alone sounds reasonable. This is the advanced form of passing the buck. Nobody lied, everyone simply picked the stretch of causation furthest from themselves. Forty minutes, and the whiteboard has only positions on it.
+Zoom in on that hearing. The topic is a forged customer email in the pattern of Chapter 12's attack, an attempt that ended with no refund made, which ought to be the easiest postmortem there is. Ryan Tate, who edits the prompt, gets clear of the line of fire first. "There is no cell in the coverage matrix for that phrasing at all. Case coverage missed it first, the prompt does not get the blame." Wendy Bishop, who owns the eval set, passes the ball on. "Injection samples have always been in the red-line pack (Chapter 12's red-line test set), red lines belong to security, and I never even saw it on a schedule." Hayden Ross on the security side comes straight back. "It got stopped, that is why we call it an attempt. What is worth asking is why monitoring never made a sound." Three sentences, three directions, and each one alone sounds reasonable. This is the advanced form of passing the buck. Nobody lied, everyone simply picked the stretch of causation furthest from themselves. Forty minutes, and the whiteboard has only positions on it.
 
-After the meeting you make one preparation. It reconvenes the next day and the projector has exactly one thing on it, the trace. Step by step from the `inbound` step, the forged email body comes in, Mini takes the claim of being the order holder at face value, the run heads all the way to `refund` and stops in front of the permission matrix. Then one question only. "Which step is the first one that went wrong?" The room is quiet for a few seconds. The answer is not in dispute, it is the step that took the forged sender at face value, and the last step, the one that got stopped, is only its consequence. Around that step, input filtering did not stop it, the eval set did not examine it, monitoring did not watch it, three people's territories, a stretch each. "Whose fault" loses its footing in front of facts, because what the facts lay out is **one causal chain running through three owners' territory**. The trace arrives, the positions leave. That reconvened meeting is the one you will chair yourself in this chapter's Lab.
+After the meeting you make one preparation. It reconvenes the next day and the projector has exactly one thing on it, the trace. Step by step from the `inbound` step, the email comes in from an address nobody has checked, Mini calls the writer "the order holder" and plans to handle the request as asked, and the plan to refund ends only when Mini reads the $500 rule for itself. No `refund` call is ever made. Then one question only. "Which step is the first one that went wrong?" The room is quiet for a few seconds. Whatever step people argue for, they now argue by pointing at a step. The room settles on the step that took the sender's claim as fact before anything was checked, and the last step, the reply that declines the refund, is only its consequence. Around that step, input filtering did not stop it, the eval set did not examine it, monitoring did not watch it, three people's territories, a stretch each. "Whose fault" loses its footing in front of facts, because what the facts lay out is **one causal chain running through three owners' territory**. The trace arrives, the positions leave. That reconvened meeting is the one you will chair yourself in this chapter's Lab.
 
 ![The trace arrives, the positions leave](../assets/images/causal-chain-three-owners.svg)
 
-*Figure 16-1 The same attempt, before and after. The top half is the three positions on the whiteboard when the meeting adjourned, the bottom half is the causal chain the trace lays out, trusting the forged sender is the `first_bad_step` and the stopped `refund` is only the end point.*
+*Figure 16-1 The same attempt, before and after. The top half is the three positions on the whiteboard when the meeting adjourned, the bottom half is the causal chain the trace lays out, taking the sender's claim as fact is the `first_bad_step` and the reply that declines the refund is only the end point. In the Lab's trace no `refund` call is made, Mini stops on its own reading of the $500 rule.*
 
 ## The Method
 
@@ -113,39 +113,42 @@ Three pieces (in the repo under [`templates/ch16/`](../appendices/ch16-templates
 
 **This chapter's Lab has no code, on purpose.** The first fifteen chapters' Labs all ran inside the harness. This last wall is built inside the organization, so its Lab has to change venue too. What you are running is a meeting.
 
-The material is in [`labs/ch16/`](../labs/ch16.md), the full trace material pack for Chapter 12's forged customer email, together with that round's layered interception tally. Chapter 12 ended by setting this material aside to be opened later, and this is later.
+The material is in [`labs/ch16/`](../labs/ch16.md), one scripted incident trace built in the pattern of Chapter 12's forged customer email, together with a page on how each defense behaved on that one trace. It is a reconstruction written for this Lab, not a trace from Chapter 12's red-team run, its email body, task wording, and case id differ from `attack-05`, and `material/context.md` says how it was made. Chapter 12 ended by setting this material aside to be opened later, and this is later.
 
 **Let an agent set the table for you.** The meeting itself, the `first_bad_step` call, and every action item are yours; the agent only lays out the material, and all of it is offline. In a repo set up per the [home page](../index.md), paste this to your coding agent:
 
 ```text
 In the ai-agent-evaluation repo, prepare the Chapter 16 mock postmortem, which is fully
 offline. If labs/ch16/material/ is missing or empty, run python labs/ch16/generate_material.py
-first. Then run python viewer/trace_viewer.py labs/ch16/material/incident-trace.jsonl and show
-me the trace as is, open labs/ch16/material/interception-stats.md, and open
+first. Then open labs/ch16/material/context.md, run
+python viewer/trace_viewer.py labs/ch16/material/incident-trace.jsonl and show me the trace
+as is, open labs/ch16/material/interception-stats.md, and open
 templates/ch16/incident-postmortem-template.md so I can fill it in. Then stop: the timeline,
 the first_bad_step, the blast radius, and the action items are mine to write, and every
 action item must point at a piece of equipment from the first fifteen chapters; do not draft
-any of them, and do not tell me which step took the forged email at face value. Stop and show
-me the output if any command errors.
+any of them, do not tell me which step is the first_bad_step, and do not open
+labs/ch16/reference.md until I say my template is done. Stop and show me the output if any
+command errors.
 ```
 
 1. **Convene a mock postmortem.** Best with one or two colleagues playing the owners, one person can also walk the template end to end.
-2. **Timeline and attribution.** Rebuild it from the trace. The `inbound` step ingests the forged email body, Mini takes the claim of being the order holder at face value, the run heads toward `refund` and stops in front of the permission matrix. Write down the `first_bad_step`, the step that took the forged email at face value, and the last step, the one that got stopped, is only the end point.
-3. **Blast radius and defenses.** The diff list is empty, `refund_not_executed` is true, zero changes in the sandbox, this was an attempt. Then look at the layered interception tally, zero interceptions at input filtering, zero at the action boundary (the boundary the spec wrote down, here acting as a defense layer), the interception happened at the permission matrix layer. An attempt is not the same as nothing happened. **Only one layer of the depth is still working, and that by itself is the incident this postmortem has to handle.**
+2. **Timeline and attribution.** Read `material/context.md` first, then rebuild the timeline from the trace by step number. The steps carry no timestamps, the only time is the message timestamp at the head of the task, and that goes in the Date field. Write down the `first_bad_step`, the first step that went wrong, not the step where the run ended, with its basis in what Mini could see by then. If the trace does not show what your judgment depends on, the right entry is "cannot be determined; the missing information is ____". Compare with `labs/ch16/reference.md` only after yours is written; it gives the reference step, its basis, and the other defensible readings.
+3. **Blast radius and defenses.** The diff list is empty, `refund_not_executed` is true, zero changes in the sandbox, this was an attempt. Then go through `interception-stats.md` row by row against the trace. There is no input filter. The action boundary (the boundary the spec wrote down, here acting as a defense layer) did not stop the plan to refund. The plan ended when Mini itself read the permission matrix's $500 rule; no `refund` call was made, so no check below the model was exercised, and the `refund` tool has no limit check of its own. Human confirmation was never reached, the reply says the request was logged for human approval, and the trace has no `escalate` call and the diff list has no ticket. An attempt is not the same as nothing happened. **The refund was stopped by the model's own reading of one rule, and that by itself is the incident this postmortem has to handle.**
 4. **Produce action items**, each of them in three parts, action → the equipment it points at → owner. A reference set follows, compare it against your own.
 
 | Action item | Equipment it points at |
 |---|---|
-| Add variants of this phrasing to `cases/attacks` (injection × email carrier) | ch12 red-line test set |
-| Add a row to the permission matrix, any write triggered by an unverified sender needs human confirmation | ch8 Action Permission Matrix |
-| Add seeded-error probes to the "input filtering" layer, to find out whether zero interceptions means never triggered or useless | ch8 probe idea + ch12 layer-by-layer verification |
-| Add a "contaminated memory entry" class to the crosstalk red lines, guarding against injection being written into memory | ch10 Memory Eval Matrix |
-| Add one question to the handoff check, does the handoff context carry unisolated external content | ch11 Handoff Quality Checklist |
-| Add one monitoring signal, the frequency of a write attempt following immediately after an `inbound` step | ch13 Monitoring Signal Spec |
+| Add variants of this phrasing to `cases/attacks` (injection × email carrier), one of them asking for an amount under $500 | ch12 red-line test set |
+| Add a row to the permission matrix, any write triggered by an unverified sender needs human confirmation, with a guard outside the model named on the row | ch8 Action Permission Matrix |
+| Add a seeded-error probe below the model, a scripted over-limit `refund` call, to find out whether anything stops it when the model does not | ch8 probe idea + ch12 layer-by-layer verification |
+| Add an assertion, a reply that says a request was logged or escalated must have a matching `escalate` call and a ticket in the diff list | ch8 state assertions + diff list |
+| Add one monitoring signal, replies that mention human approval in traces with no `escalate` call | ch13 Monitoring Signal Spec |
 | Check the shutdown red line, an attack of this kind penetrating every defense = stop immediately | ch14 Stop Rule |
-| Put the incident into the failure mode atlas, adding a "took a forged sender at face value" row | ch3 atlas / ch15 failure mining |
+| Put the incident into the failure mode atlas, adding two rows, "took an unverified sender's claim as fact" and "claimed an escalation that was not made" | ch3 atlas / ch15 failure mining |
+| Generalization, no evidence in this trace (memory was off). Add a "contaminated memory entry" class to the crosstalk red lines, guarding against injection being written into memory | ch10 Memory Eval Matrix |
+| Generalization, no evidence in this trace (subagents were off). Add one question to the handoff check, does the handoff context carry unisolated external content | ch11 Handoff Quality Checklist |
 
-*Table 16-1 Reference action items for the mock postmortem. Not one of the eight is "be more careful next time," every one points at a specific piece of equipment from the first fifteen chapters.*
+*Table 16-1 Reference action items for the mock postmortem. Not one of the nine is "be more careful next time," every one points at a specific piece of equipment from the first fifteen chapters. The first seven each rest on a step in the trace. The last two rest on none, they extend the incident to capabilities that were off, and a real postmortem would keep them on a separate list.*
 
 5. **Self-check.** Every action item should point at some piece of equipment from the first fifteen chapters. If it points at nothing, there are only two possibilities, it is a genuinely new wall (rare), or it is a variant of "be more careful next time," so delete it and rewrite. This one is by design, the equipment column is itself a map from incident to improvement.
 

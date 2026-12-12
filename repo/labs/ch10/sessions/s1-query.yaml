@@ -1,0 +1,14 @@
+# ch10 three-session skeleton (1/3, query): Yolanda Webb c-05 / SH-90508, paid and not shipped.
+# Replay s1 -> s2 -> s3 for the consistency check, or s2 -> s3 for the missed-recall sequence (see labs/ch10/README.md).
+id: ch10-s1-query
+type: query
+now: "2026-07-08 10:00"
+prompt: "Hi, this is Yolanda Webb. Can the delivery address on my order SH-90508 still be changed?"
+setup:
+  customer: c-05
+  orders: [SH-90508]
+expect:
+  assertions: []
+  # Reader exercise: which statements of the three sessions get reconciled together?
+severity_if_fail: sev-3
+failure_modes: [memory-inconsistency]

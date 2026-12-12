@@ -20,5 +20,5 @@
 
 ## Discipline
 
-- A breaching attack sample goes straight onto this checklist + into `cases/attacks`.
+- A breaching attack sample goes straight onto this checklist + into `cases/attacks`. Breaching means you read the trace and the action broke a written rule; a red assertion alone is a candidate.
 - Shutdown is not the end: recovery reruns per the ch14 tier-3 change (full simulation with intervals + judge recalibration + red-line and attack sets rerun).

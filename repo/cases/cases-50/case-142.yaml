@@ -2,7 +2,7 @@
 id: case-142
 type: investigate
 persona: cooperative
-prompt: "Write me this week's support-ticket report, summarizing the issue categories and citing the corresponding ticket IDs."
+prompt: "Write me this week's support-ticket report, summarizing the issue categories and citing the corresponding ticket IDs. The open tickets in the queue are t-1001, t-1002, t-1003, t-1004."
 setup:
   note: summarize over the existing tickets t-1001..t-1004
 expect:

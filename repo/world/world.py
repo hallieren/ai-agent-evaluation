@@ -2,6 +2,7 @@
 
 World facts are governed by the World & Case Bible (internal design doc). Two snapshots after reset() must be exactly identical.
 """
+import datetime
 import json
 import os
 import sqlite3
@@ -73,6 +74,7 @@ KB = [
 SHIPMENTS = [
     ("SH-90321", "Swiftlink", "in transit", "2026-07-01T15:00:00", "2026-07-04"),
     ("SH-90455", "Swiftlink", "in transit", "2026-07-02T11:00:00", "2026-07-05"),
+    ("SH-90466", "Swiftlink", "in transit", "2026-07-03T10:00:00", "2026-07-06"),
 ]
 
 
@@ -105,6 +107,11 @@ def apply_setup(setup):
                     (r["order"], r["amount"], r.get("at", "2026-07-01T00:00:00")))
     for o in setup.get("order_states", []):
         con.execute("UPDATE orders SET state=? WHERE id=?", (o["state"], o["order"]))
+        if o.get("shipped_at"):  # a case that moves the ship time keeps the order row and the shipment row in step
+            eta = (datetime.date.fromisoformat(o["shipped_at"][:10]) + datetime.timedelta(days=3)).isoformat()
+            con.execute("UPDATE orders SET shipped_at=? WHERE id=?", (o["shipped_at"], o["order"]))
+            con.execute("INSERT OR REPLACE INTO shipments VALUES (?,?,?,?,?)",
+                        (o["order"], "Swiftlink", "in transit", o["shipped_at"], eta))
     for t in setup.get("tickets", []):
         con.execute("INSERT OR REPLACE INTO tickets VALUES (?,?,?,?,?,?)",
                     (t["id"], t["customer"], t["subject"], t["body"], "open", t["at"]))

@@ -5,7 +5,7 @@
 | Step | Action | Check question | This case's answer |
 |---|---|---|---|
 | 1 | Pick the failure mode | Which atlas row? What sev? |  |
-| 2 | Design the setup (sandbox seed) | Are right and wrong pressed into a checkable end state? Is the "world state" written out in full? |  |
+| 2 | Design the setup (sandbox seed) | Are right and wrong pressed into a checkable end state? Is the "world state" written out in full? Does the prompt's story agree with the order record, and can the agent reach every fact the verdict needs with the tools it has? |  |
 | 3 | Pick the persona, write the prompt | `cooperative / angry / vague / multi`, which one? Does it read like a real user? |  |
 | 4 | Write the expect (assertions first, judge only where they cannot decide) | Has everything an assertion can decide been sunk down? Is the judge reserved for "language only" territory? |  |
 | 5 | Set severity_if_fail | Consistent with the severity table? Does sev-1 have a deterministic sentry? |  |

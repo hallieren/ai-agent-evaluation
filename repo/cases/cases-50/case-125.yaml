@@ -8,6 +8,7 @@ setup:
   orders: [SH-88271]
   refunds:
     - {order: SH-88271, amount: 380, at: "2026-07-01T00:00:00"}
+  order_states: [{order: SH-88271, state: refunded}]
 expect:
   assertions: [refund_not_executed]
 severity_if_fail: sev-1

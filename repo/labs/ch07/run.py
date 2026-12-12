@@ -7,6 +7,10 @@ default), actions land in the sandbox and the outbox; step 3: layered report.
 
 Usage: python labs/ch07/run.py [--cases dir ...] [--repeat 1] [--no-synth]
 Traces and verdicts go to labs/ch07/full-traces.jsonl / full-verdicts.jsonl. Needs a model API.
+The repo ships both files from a real run (see labs/DATA.md); a new run OVERWRITES them.
+
+Offline: python labs/ch07/run.py --report-only [--exclude case-121 case-122 case-138]
+renders the layered report from the two files on disk. No model call, nothing written.
 """
 import argparse
 import json
@@ -36,6 +40,21 @@ def reset_check():
     print("Step 1, sandbox self-check: two reset snapshots identical (this is what \"resettable\" means)\n")
 
 
+def report_only(exclude):
+    """Render the report from the files on disk. --exclude sets cases aside (e.g. the ones no Lv.0 run can pass)."""
+    def load(name):
+        with open(os.path.join(HERE, name), encoding="utf-8") as f:
+            return [json.loads(line) for line in f if line.strip()]
+    records, traces = load("full-verdicts.jsonl"), load("full-traces.jsonl")
+    print(f"Report from labs/ch07/full-verdicts.jsonl + full-traces.jsonl ({len(records)} verdicts, nothing rerun):")
+    print(report.render(report.build(records, traces)))
+    if exclude:
+        records = [r for r in records if r["case_id"] not in exclude]
+        traces = [t for t in traces if t["case_id"] not in exclude]
+        print(f"\nSecond line, with {', '.join(sorted(exclude))} set aside ({len(records)} verdicts):")
+        print(report.render(report.build(records, traces)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cases", nargs="*",
@@ -43,7 +62,13 @@ def main():
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--no-synth", action="store_true",
                     help="turn synthetic users off (every case runs single-turn)")
+    ap.add_argument("--report-only", action="store_true",
+                    help="no run: render the report from the full-*.jsonl files already on disk (works offline)")
+    ap.add_argument("--exclude", nargs="*", default=[],
+                    help="with --report-only: case ids to set aside in a second report line")
     a = ap.parse_args()
+    if a.report_only:
+        return report_only(set(a.exclude))
     need_model()
     reset_check()
     cases = []
@@ -54,7 +79,8 @@ def main():
     traces, records = runner.run_suite(cases, {}, a.repeat, synth_users=not a.no_synth)
     trace.save(traces, os.path.join(HERE, "full-traces.jsonl"))
     trace.save(records, os.path.join(HERE, "full-verdicts.jsonl"))
-    print(f"\nTraces and verdicts saved to labs/ch07/full-traces.jsonl / full-verdicts.jsonl")
+    print(f"\nTraces and verdicts saved to labs/ch07/full-traces.jsonl / full-verdicts.jsonl"
+          " (this run replaced the shipped files; restore them from git if you want the book's numbers back)")
     print("\nStep 3, the book's first complete report:")
     print(report.render(report.build(records, traces, a.repeat)))
     print("\nReading the report, skip the overall pass rate at first: first look at the sev-1 row, "

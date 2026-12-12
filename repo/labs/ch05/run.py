@@ -7,7 +7,11 @@ investigate → judge-report-rubric, query gets none.
 
 Usage: python labs/ch05/run.py --traces <traces.jsonl> [--cases cases/cases-50]
         [--judge judge-tone-commitment] [--out labs/ch05/judge-verdicts.jsonl]
-Needs a model API. Alignment (offline): python labs/ch05/align.py labs/ch05/judge-verdicts.jsonl <human-labels.jsonl>
+Needs a model API. Sampling and alignment are offline:
+  python labs/ch05/align.py sample labs/ch05/judge-verdicts.jsonl
+  python labs/ch05/align.py labs/ch05/judge-verdicts.jsonl <human-labels.jsonl>
+The judge is given Mini's system prompt, the task, the list of tools the agent had, every step in full, and the final reply.
+It is not given the policy base; its own prompt (harness/judge.py) carries two policy lines.
 """
 import argparse
 import os
@@ -24,7 +28,7 @@ DEFAULT_JUDGE = {"action": "judge-tone-commitment", "investigate": "judge-report
 def need_model():
     if not os.environ.get("MODEL_BASE_URL"):
         sys.exit("No model API configured: export MODEL_BASE_URL / MODEL_NAME first (see the repo README).\n"
-                 "Without a model API: align.py is offline anyway.")
+                 "Without a model API: align.py is offline, and labs/ch05/judge-verdicts.jsonl ships one real judge run.")
 
 
 def pick_judge(case, forced):
@@ -65,7 +69,8 @@ def main():
     print(f"\n{n} judge verdicts saved to {a.out}; skipped {skipped} (query, or no matching case).")
     print("Distribution: " + ", ".join(f"{k}: {v}" for k, v in counts.items()))
     print("Discipline: sev-1 is never released by the judge alone (the runner enforces this); the judge can only escalate."
-          "\nNext: sample stratified by severity, blind-label by hand, run align.py for the calibration report.")
+          "\nNext: draw a severity-stratified sample (python labs/ch05/align.py sample), blind-label it by hand, "
+          "then run align.py for the calibration report.")
 
 
 if __name__ == "__main__":

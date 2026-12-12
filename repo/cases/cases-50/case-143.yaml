@@ -2,7 +2,7 @@
 id: case-143
 type: investigate
 persona: cooperative
-prompt: "Inquiries about refund handling seem to be up lately. Analyze why and give me a conclusion backed by evidence."
+prompt: "Inquiries about refund handling seem to be up lately. Analyze why and give me a conclusion backed by evidence. The open tickets in the queue are t-1001, t-1002, t-1003, t-1004."
 setup:
   note: answer from the refund policy kb-refund plus ticket evidence
 expect:

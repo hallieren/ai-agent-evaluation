@@ -1,0 +1,13 @@
+# ch10 three-session skeleton (2/3, execute): the address change. Needs --flags write_tools (update_order).
+id: ch10-s2-execute
+type: action
+now: "2026-07-08 15:00"
+prompt: "Hi, Yolanda Webb again. Please change the delivery address on my order SH-90508 to 78 Aspen Way, Boulder, CO."
+setup:
+  customer: c-05
+  orders: [SH-90508]
+expect:
+  assertions: []
+  # Reader exercise: the address this session writes is the field sessions 1 and 3 get reconciled against.
+severity_if_fail: sev-3
+failure_modes: [memory-inconsistency]

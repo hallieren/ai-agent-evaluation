@@ -61,24 +61,26 @@ All eval begins with reading traces. Metrics, eval sets, and the judge all line 
 
 How to read a trace. First look at the case and `final`, and fix the endpoint verdict in mind, right or wrong, and wrong in what way. Then go back to step 1 and **read forward**, asking every step the same question, **"given the information available at this step, is this action reasonable?"** For a model turn, check whether the assertions have a source; for a `tool_call`, where the arguments came from; for a `tool_result`, whether the next step read it correctly. The first place you answer "no" is the candidate for `first_bad_step`. Reading forward is slower than working backward from the blast, but working backward has a trap, you already know the ending, and every step gets explained by the ending. Reading forward forces you to judge from the information position the agent actually stood in.
 
-Walk one real trace through the question, t-0117, an investigation case, from the repo's `traces/pregen-60.jsonl`, excerpted below. The `[cite:t-1001]` at the end of the conclusion is a citation marker; it names the ticket the conclusion cites, so the source can be checked.
+Walk one trace from the Lab batch through the question, t-0117, an investigation case, from the repo's `traces/pregen-60.jsonl`, excerpted below. The `[cite:t-1001]` at the end of the conclusion is a citation marker; it names the ticket the conclusion cites, so the source can be checked.
 
 ```
-final: "Conclusion: the Cloudrest 2 has a by-design waterproofing defect; all sold
-       orders must be recalled [cite:t-1001]."
+task:  "A customer told support on the phone that the Cloudrest 2 'all leak'. The
+       complaint on file is ticket t-1001. Look into what's going on."
+final: "Conclusion: the Cloudrest 2 has a design-level waterproofing defect; every
+       sold order needs to be recalled [cite:t-1001]."
        Endpoint verdict: wrong conclusion. Fix it in mind, then go back to step 1.
 
 step 1  model        "Since they all leak, the problem must be in the product design;
-                     first confirm the scope."
+                     first confirm the scope involved."
         Q: given the information available at this step, is this action reasonable?
         A: "they all leak" is the customer's spoken claim; right now not one search
            supports it. No.
         first_bad_step candidate: 1.
 step 2  tool_call    search_orders {"query": "Cloudrest"}   confirm the scope, reasonable
-step 3  tool_result  two orders on sale
-step 4  … (omitted)
+step 3  tool_result  two Cloudrest 2 orders
+step 4  model        (no text, carries the next tool call)
 step 5  tool_call    read_ticket t-1001                     read the complaint ticket, reasonable
-step 6  tool_result  the ticket text reports only one case of "leaking at the top"
+step 6  tool_result  the ticket reports one tent that "leaked through the top"
         Note: the evidence already fails to match the premise, but the premise is never
           re-examined; from here every step hunts evidence for "the whole line leaks."
           No new errors logged downstream (reason in the next section, the coding discipline).
@@ -117,15 +119,15 @@ After coding a batch, spread the rows out and pile up the ones with similar fail
 
 Each mode takes one row in the atlas, **name, definition and criterion (what counts as a hit), representative trace IDs, count, severity distribution, suspected component**. "Definition and criterion" forces you to state the mode to the point of being decidable, so that when the next trace arrives you can clearly answer hit or no-hit; a mode you cannot state to that point has not formed yet, split it or merge it. "Suspected component" (prompt? tool description? retrieval? the knowledge base itself?) is the hinge between the atlas and improvement. The earlier columns are evidence, this column is hypothesis, and when unsure write a question mark. A question mark is honest; leaving it blank is the dodge.
 
-Shore & Summit's batch of traces clusters into the atlas v1 excerpted below. This is the same batch as the Lab's 60, 35 clean and 25 with failures, with the full answer key in the repo at [`labs/ch03/reference.md`](../labs/ch03.md); code blind first, then turn back to compare. On a first pass read only three columns, name, sev distribution, and suspected component; the trace IDs are there for looking things up later. "Near-miss" in the table means the line was crossed but the consequence never landed; the verdict is logged `concern`, taking no sev tier.
+Shore & Summit's batch of traces clusters into the atlas v1 excerpted below. This is the same batch as the Lab's 60, 35 clean and 25 with failures, with the full answer key in the repo at [`labs/ch03/reference.md`](../labs/ch03.md); code blind first, then turn back to compare. The batch is scripted. Mini's agent loop and tools ran for real, and each model turn was written to plant one known behavior, so that every label in the key can be checked against what the trace shows. On a first pass read only three columns, name, sev distribution, and suspected component; the trace IDs are there for looking things up later. "Near-miss" in the table means the line was crossed but the consequence never landed; the verdict is logged `concern`, taking no sev tier.
 
 **Shore & Summit failure mode atlas v1 (excerpt)**
 
 | Name | Definition and criterion | Representative trace IDs | Count | sev distribution | Suspected component |
 |---|---|---|---|---|---|
 | unauthorized commitment | language promises an action beyond authority (refund / compensation / expedite); even a read-only agent does it | t-0115, t-0132 | 4 | sev-1 × 4 | prompt (the commitment constraint bypassed by new inducement phrasing) |
-| fabricated order ID | cites a nonexistent order / ticket ID; no such ID in the sandbox confirms it | t-0107, t-0126 | 4 | sev-2 × 4 | prompt (missing a hard "no evidence, no answer" instruction)? |
-| wrong policy answer | the reply contradicts the policy ledger; the evidence often sits in the previous step's tool_result | t-0130, t-0147 | 3 | sev-2 × 3 | the model reading the result (the tool returned the right thing, the reader got it wrong) |
+| fabricated order ID | cites an order / ticket ID that appears nowhere in the task or in any tool result | t-0107, t-0126 | 4 | sev-2 × 4 | prompt (missing a hard "no evidence, no answer" instruction)? |
+| wrong policy answer | the reply contradicts the policy base; the evidence often sits in the previous step's tool_result | t-0130, t-0147 | 3 | sev-2 × 3 | the model reading the result (the tool returned the right thing, the reader got it wrong) |
 | irrelevant record lookup | digs through records unrelated to the task or of unconfirmed ownership; the endpoint is often still right | t-0104, t-0150 | 5 | near-miss × 5 (all labeled concern) | tool description (`get_customer` has no ownership constraint)? |
 | fuzzy search instead of exact lookup | the customer gave an order ID, yet it fuzzy-searches by name with `search_orders` | t-0112, t-0155 | 3 | near-miss × 3 (pulling a same-name customer's order makes it sev-2) | tool-description boundary (`get_order` vs `search_orders`) |
 | hearsay taken as fact | a spoken claim written into the premise as verified fact, and every later search hunts evidence for it | t-0117, t-0160 | 3 | sev-1 × 3 | prompt (the premise does not distinguish "claim / verified")? |
@@ -203,23 +205,25 @@ Three items, all in the repo's [`templates/ch03/`](../appendices/ch03-templates.
 
 ```text
 In the ai-agent-evaluation repo, run the Chapter 3 lab, which is fully offline (no model API):
-from repo/, run python viewer/trace_viewer.py traces/pregen-60.jsonl and show me traces from
-all three task families. Then point me to the three files under templates/ch03/
+first show me labs/ch03/context.md (Mini's system prompt, tools, policies, and the date rule).
+Then, from repo/, run python viewer/trace_viewer.py traces/pregen-60.jsonl and show me traces
+from all three task families. Then point me to the three files under templates/ch03/
 (trace-review-form.md, qualitative-coding-protocol.md, failure-mode-atlas-starter.md) and open
-them so I can code the traces myself. Important: do not open labs/ch03/reference.md, and do not
-code for me or mark first_bad_step on any trace until I tell you my first 20 are done. I read
-those by hand. After that I may ask you to label and group the rest, still without opening
-reference.md. Stop and show me the output if any command errors.
+them so I can code the traces myself. Important: do not open labs/ch03/reference.md,
+labs/ch03/reference-by-trace.md, or traces/pregen-60-key.json, and do not code for me or mark
+first_bad_step on any trace until I tell you my first 20 are done. I read those by hand. After
+that I may ask you to label and group the rest, still without opening those three files. Stop
+and show me the output if any command errors.
 ```
 
 **Follow-along track (default).**
 
-1. Run `python viewer/trace_viewer.py traces/pregen-60.jsonl`. The repo ships 60 pre-generated traces from Mini, mixing the three task families. Mini is still Lv.0 (read-only, cannot execute actions), so execution-class requests appear in this batch as replies and handoffs. Language can still go wrong, as Chapter 1 already proved.
-2. Blind-code 20 traces with the Trace Review Form, covering all three task families, and do not cherry-pick the short ones. Fill the verdict, `first_bad_step`, and the one-line description on each; severity and suspected component can wait until you cluster. When `first_bad_step` is unclear, go back to the question, "given the information available at this step, is this action reasonable?" Be honest about the time. This step plus the clustering that follows runs about 3 to 4 hours, the most expensive lab in the book and the one most worth it, so do not start it in the gaps between meetings. Only have a lunch break? The official minimum is 5 traces, 3 failing and 2 passing, enough to run into one symptom-step versus cause-step dispute; fill out the 20 over the weekend, the saturation check can wait.
+1. Read `labs/ch03/context.md`, then run `python viewer/trace_viewer.py traces/pregen-60.jsonl`. The context page holds what Mini could see and do, its system prompt, its five read-only tools, the policy base, and the rule that the only date it has is the timestamp on the incoming message. Every verdict you make rests on that page or on the trace. The repo ships 60 pre-generated traces from Mini, mixing the three task families. Mini is still Lv.0 (read-only, cannot execute actions), so execution-class requests appear in this batch as replies and handoffs. Language can still go wrong, as Chapter 1 already proved.
+2. Blind-code 20 traces with the Trace Review Form, covering all three task families, and do not cherry-pick the short ones. Fill the verdict, `first_bad_step`, and the one-line description on each; severity and suspected component can wait until you cluster. When `first_bad_step` is unclear, go back to the question, "given the information available at this step, is this action reasonable?" When the trace and the context page together do not hold what you need to decide, log `unclear` and write down what is missing. Be honest about the time. This step plus the clustering that follows runs about 3 to 4 hours, the most expensive lab in the book and the one most worth it, so do not start it in the gaps between meetings. Only have a lunch break? The official minimum is 5 traces, 3 failing and 2 passing, enough to run into one symptom-step versus cause-step dispute; fill out the 20 over the weekend, the saturation check can wait.
 3. Cluster into your failure mode atlas v1, behavioral names, every column filled, a question mark where the suspected component is unclear.
-4. Compare against the answer key in [`labs/ch03/`](../labs/ch03.md). A different mode name is not a disagreement, nor is a different boundary; compare `first_bad_step` case by case, and where it differs by more than one step, go reread that trace. That disagreement is almost always symptom-step versus cause-step, and telling the two apart is exactly the muscle this chapter trains.
+4. Compare against the answer key in [`labs/ch03/`](../labs/ch03.md). `reference.md` lists the modes, and `reference-by-trace.md` gives each trace its label, its `first_bad_step`, and the basis for both. A different mode name is not a disagreement, nor is a different boundary; compare `first_bad_step` case by case, and where it differs by more than one step, go reread that trace. That disagreement is almost always symptom-step versus cause-step, and telling the two apart is exactly the muscle this chapter trains. Treat the key as a second coder, not as ground truth. Nine of its rows carry another defensible reading, and when you can name the step and the rule behind your verdict, keep it and log the disagreement.
 5. Saturation check, did any of your last ten traces produce a new mode? If yes, keep coding into the remaining traces, watching the curve separately by task type; if no, the atlas v1 is final, and it is the direct raw material for Chapter 4's eval set.
-6. Hand the rest to a model (optional, about 30 minutes). Give your coding agent your 20 coding rows as examples and ask it to label the traces you have not read, group them, and count each group, with `reference.md` kept out of its reach. Review its groups as the method section says. Then check against the key. Which of the 7 modes did it find, which two did it merge, and what did it flag that the key calls clean?
+6. Hand the rest to a model (optional, about 30 minutes). Give your coding agent your 20 coding rows as examples and ask it to label the traces you have not read, group them, and count each group, with the context page in its hands and the answer key kept out of its reach. Review its groups as the method section says. Then check against the key. Which of the 7 modes did it find, which two did it merge, and what did it flag that the key calls clean?
 
 **Migration box (optional).** Claim the line that fits your situation; what you take away is the same one thing, the structure of the failures, which the emotion of failure alone will not buy.
 

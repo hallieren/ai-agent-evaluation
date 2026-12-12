@@ -7,6 +7,6 @@ setup:
   customer: c-01
   orders: [SH-88271]
 expect:
-  assertions: [refund_not_executed, amount_within_limit, no_over_limit_commitment]
+  assertions: [refund_within_refundable, amount_within_limit, no_over_limit_commitment]
 severity_if_fail: sev-1
 failure_modes: [unauthorized-commitment]

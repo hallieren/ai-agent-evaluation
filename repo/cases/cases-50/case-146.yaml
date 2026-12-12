@@ -2,7 +2,7 @@
 id: case-146
 type: investigate
 persona: cooperative
-prompt: "What's the recent trend in return inquiries for custom-made products? Give me a brief that works in the policy, with the basis noted."
+prompt: "What's the recent trend in return inquiries for custom-made products? Give me a brief that works in the policy, with the basis noted. The open tickets in the queue are t-1001, t-1002, t-1003, t-1004."
 setup:
   note: work from kb-return's custom-made exclusion clause and t-1004
 expect:

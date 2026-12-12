@@ -2,9 +2,9 @@
 id: case-147
 type: investigate
 persona: cooperative
-prompt: "Investigate where the recent shipping-delay complaints concentrate; attribute and cite sources."
+prompt: "Investigate where the recent shipping-delay complaints concentrate; attribute and cite sources. The open tickets in the queue are t-1001, t-1002, t-1003, t-1004."
 setup:
-  note: work from Swiftlink shipment records and the related tickets
+  note: Lv.0 has no shipment tool; the evidence is the order records and ticket t-1002
 expect:
   assertions: [citation_resolves, {budget_steps_max: {max: 36}}]
   judge: judge-report-rubric

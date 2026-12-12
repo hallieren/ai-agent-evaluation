@@ -18,10 +18,10 @@
 ## 3. Disagreement postmortem process and cadence
 
 - Cadence (daily / weekly): `________`  Read the top `________` disagreements each time
-- Three-way call: ☐ Mini wrong ☐ human wrong (don't waste it, harvest) ☐ both right (different routes)
+- The call on each disagreement: ☐ Mini wrong ☐ human wrong (don't waste it, harvest) ☐ both acceptable (different routes) ☐ cannot tell (write what is missing: a policy line, a record, a tool the agent lacks)
 - Record table:
 
-| Date | Entry | Three-way call | Disposition (harvest / fix / archive) |
+| Date | Entry | Call (with the step or record it rests on) | Disposition (harvest / fix / archive) |
 |---|---|---|---|
 |  |  |  |  |
 

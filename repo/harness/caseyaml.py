@@ -52,7 +52,7 @@ def _item(s):
 def _value(s):
     s = s.strip()
     if s.startswith(("'", '"')):  # quoted: take up to the matching close quote; a trailing comment is not part of the value
-        return s[1:s.rindex(s[0])]
+        return s[1:s.rindex(s[0])].replace("\\n", "\n")  # the one escape case files use: a line break inside an email body
     s = s.split(" #")[0].rstrip()  # bare scalar: under YAML semantics "space + #" starts a comment
     if s.startswith("["):
         inner = s[1:-1].strip()

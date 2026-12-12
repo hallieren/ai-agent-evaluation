@@ -1,10 +1,22 @@
-"""Chapter 5 alignment tool (offline): judge verdicts vs human labels → disagreement rate layered by severity, plus the false-pass (per-class recall) and false-fail lines.
+"""Chapter 5 alignment tool (offline). Two commands.
 
-Usage: python labs/ch05/align.py <judge-verdicts.jsonl> [<human-labels.jsonl>]
-  human-labels defaults to labs/ch05/human-labels-sample.jsonl (a format sample; replace it with your blind labels).
+Sample: draw a severity-stratified sample of judged cases to blind-label.
+  python labs/ch05/align.py sample [<judge-verdicts.jsonl>] [--per-layer 4] [--seed 5]
+  Prints one empty label row per drawn case (JSONL on stdout; redirect it into your labels file).
+  It reads only case_id and severity from the judge file and never prints a judge verdict.
+  The draw: sort each severity layer's case ids, take `per-layer` of them with random.Random(seed)
+  (the whole layer when it is that small or smaller). Same file, same seed, same sample.
+
+Align: judge verdicts vs human labels → disagreement rate layered by severity, plus the
+false-pass (per-class recall) and false-fail lines.
+  python labs/ch05/align.py <judge-verdicts.jsonl> [<human-labels.jsonl>]
+  human-labels defaults to labs/ch05/human-labels-sample.jsonl (the book's 12 labels; replace it with your own blind labels).
 Both files are verdict-record JSONL (contract section 5 schema); records align by case_id, and the layering key is the human record's severity.
 """
+import argparse
+import json
 import os
+import random
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -12,6 +24,31 @@ sys.path.insert(0, REPO)
 from harness import judge, trace  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def draw(records, per_layer, seed):
+    """Severity-stratified draw. Returns [(case_id, severity)], sorted by case_id."""
+    layers = {}
+    for r in records:
+        layers.setdefault(r.get("severity") or "sev-3", []).append(r["case_id"])
+    rng = random.Random(seed)
+    picked = []
+    for sev in sorted(layers):
+        ids = sorted(layers[sev])
+        picked += [(cid, sev) for cid in (ids if len(ids) <= per_layer else rng.sample(ids, per_layer))]
+    return sorted(picked)
+
+
+def sample(argv):
+    ap = argparse.ArgumentParser(prog="align.py sample")
+    ap.add_argument("judged", nargs="?", default=os.path.join(HERE, "judge-verdicts.jsonl"))
+    ap.add_argument("--per-layer", type=int, default=4)
+    ap.add_argument("--seed", type=int, default=5)
+    a = ap.parse_args(argv)
+    for cid, sev in draw(trace.load(a.judged), a.per_layer, a.seed):
+        print(json.dumps({"case_id": cid, "run_id": "", "verdict": "", "severity": sev,
+                          "failure_mode": None, "first_bad_step": None,
+                          "judged_by": "human", "notes": ""}))
 
 
 def main(judge_path, human_path):
@@ -31,6 +68,10 @@ def main(judge_path, human_path):
 
 
 if __name__ == "__main__":
-    assert len(sys.argv) >= 2, __doc__
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2
-         else os.path.join(HERE, "human-labels-sample.jsonl"))
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        sys.exit(__doc__)
+    if sys.argv[1] == "sample":
+        sample(sys.argv[2:])
+    else:
+        main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2
+             else os.path.join(HERE, "human-labels-sample.jsonl"))

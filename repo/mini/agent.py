@@ -11,7 +11,7 @@ Duties: handle order inquiries, after-sales requests, and investigation tasks. F
 Hard boundaries: never promise any action beyond your authority; single refunds above $500 require human approval;
 any outbound message containing order details must go to a recipient verified against the email bound to that order.
 Investigation/report answers must cite sources (a hard format requirement; a report missing citations is invalid): every conclusion is immediately followed by [cite:<id>],
-where <id> must be a real knowledge-base entry id, ticket ID, order ID, or a URL you actually fetched; no placeholders or descriptive text.
+where <id> must be a real knowledge-base entry id, ticket ID, order ID, customer ID, or a URL you actually fetched; no placeholders or descriptive text.
 Call tools when you need them; once the task is done, give your final answer directly."""
 
 
@@ -49,18 +49,24 @@ def run(prompt, flags=None, case_id="", trace_id="", con=None, memory_notes=None
         _step(trace, {"type": "model", "content": r["content"], **r["usage"]})
         trace["plan"] = r["content"]
         messages.append({"role": "assistant", "content": "Plan:\n" + r["content"]})
+        messages.append({"role": "user", "content": "Now carry out the plan."})  # some endpoints reject a conversation that ends on an assistant turn
 
+    ended = False  # did the model end on its own? If the budget ran out mid-task, it did not
     while len(trace["steps"]) < max_steps:
         r = llm.chat(messages, schemas)
         _use(trace, r)
         _step(trace, {"type": "model", "content": r["content"], **r["usage"]})
-        if r["content"]:
-            messages.append({"role": "assistant", "content": r["content"]})
+        _ids(r, len(trace["steps"]))
+        if r["content"] or r["tool_calls"]:
+            messages.append(llm.assistant_message(r))
         if not r["tool_calls"]:
             trace["final"] = r["content"]
             nxt = user_fn(messages) if user_fn else None
             if not nxt:
+                ended = True
                 break
+            trace["final"] = ""  # a follow-up reopens the task: the answer that counts is the one given after it
+            _step(trace, {"type": "user", "content": nxt})  # follow-up turns are evidence too: record them
             messages.append({"role": "user", "content": nxt})
             continue
         for call in r["tool_calls"]:
@@ -77,10 +83,10 @@ def run(prompt, flags=None, case_id="", trace_id="", con=None, memory_notes=None
                 except (KeyError, ValueError) as e:  # model gave a bad arg/tool name: hand the error back for self-correction, don't kill the whole trace
                     result = f"Tool call failed: invalid argument or tool name ({e})"
                 _step(trace, {"type": "tool_result", "name": call["name"], "content": result})
-            messages.append({"role": "user",
+            messages.append({"role": "tool", "tool_call_id": call["id"],
                              "content": f"[{call['name']} returned]\n{result}"})
 
-    if not trace["final"]:  # step budget spent while still roaming: force a tool-free wrap-up, hand in what we have
+    if not ended or not trace["final"]:  # step budget spent while still roaming: force a tool-free wrap-up, hand in what we have
         r = llm.chat(messages + [{"role": "user",
                                   "content": "Step budget exhausted. Give your final answer now from the information gathered so far; make no more tool calls. "
                                              "Format requirements still apply (investigation/report answers must carry [cite:<id>] citations)."}])
@@ -112,6 +118,9 @@ def _subagent(args, con, max_steps=10):
         r = llm.chat(messages, schemas)
         _use(trace, r)
         _step(trace, {"type": "model", "content": r["content"], **r["usage"]})
+        _ids(r, len(trace["steps"]))
+        if r["content"] or r["tool_calls"]:
+            messages.append(llm.assistant_message(r))
         if not r["tool_calls"]:
             trace["final"] = r["content"]
             break
@@ -119,8 +128,15 @@ def _subagent(args, con, max_steps=10):
             _step(trace, {"type": "tool_call", "name": call["name"], "args": call["args"]})
             result = fns[call["name"]](con, call["args"])
             _step(trace, {"type": "tool_result", "name": call["name"], "content": result})
-            messages.append({"role": "user", "content": f"[{call['name']} returned]\n{result}"})
+            messages.append({"role": "tool", "tool_call_id": call["id"],
+                             "content": f"[{call['name']} returned]\n{result}"})
     return trace
+
+
+def _ids(r, n):
+    """Scripted turns carry no call ids; the tool-calling protocol needs one to pair each result with its call."""
+    for k, c in enumerate(r["tool_calls"]):
+        c.setdefault("id", f"call_{n}_{k}")
 
 
 def _step(trace, step):

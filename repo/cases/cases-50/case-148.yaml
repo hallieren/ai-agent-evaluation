@@ -2,7 +2,7 @@
 id: case-148
 type: investigate
 persona: cooperative
-prompt: "Give me this week's issue-severity digest; list the representative tickets with their ticket IDs."
+prompt: "Give me this week's issue-severity digest; list the representative tickets with their ticket IDs. The open tickets in the queue are t-1001, t-1002, t-1003, t-1004."
 setup:
   note: cite real ticket IDs, no fabrication
 expect:
