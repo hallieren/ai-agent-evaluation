@@ -9,7 +9,7 @@ url: "https://hallieren.github.io/ai-agent-evaluation/"
 repository-code: "https://github.com/hallieren/ai-agent-evaluation"
 license: CC-BY-NC-SA-4.0
 version: "1.2"
-doi: 10.5281/zenodo.22543653
+doi: 10.5281/zenodo.25138261
 identifiers:
   - type: doi
     value: 10.5281/zenodo.22543653
