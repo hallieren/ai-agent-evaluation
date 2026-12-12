@@ -1,7 +1,7 @@
 """Failure mining clustering script (ch15 Lab steps 1-2). Offline: reads verdict JSONL + trace JSONL, never touches a model.
 
 Circle the pool: failing verdicts (verdict != pass) plus behavior patterns mined out of the traces
-(such as "fuzzy search by name even with the order ID given", which the offline atlas does not have).
+(such as "fuzzy search by name even with the order ID given", which the offline atlas holds only as a three-trace near-miss).
 Pre-sort into piles by failure_mode / notes keyword affinity; then check the piles against the offline
 mode list in traces/pregen-60-key.json and flag the ones missing from the atlas = new mode candidates.
 After stratified sampling, read and code every trace by hand, the Chapter 3 muscle, this time on dirty data.

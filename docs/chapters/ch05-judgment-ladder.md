@@ -108,6 +108,10 @@ Four steps.
 
 Where does the bar sit? No universal number, but one anchor, **human-human agreement is the judge's ceiling**. Have two humans blind-label the same batch first and get the human-human disagreement rate. A judge-human disagreement clearly above it means the judge has not learned your rubric; near it, pushing further is chasing noise. Anthropic's evaluation guidance draws the same line, a grader should agree with experts about as often as experts agree with each other[^safety-evals]. Chapter 2's high-stakes dossier cited a finding from clinical practice, physicians agreeing on the same diagnosis with a kappa of only about 0.6, where kappa is agreement with the part that blind guessing would get right anyway subtracted out. That lesson becomes a general-purpose tool here, measure the humans first, then talk about the judge.
 
+Some field numbers for scale, all from teams that measured their own judge against people. A lending company's compliance judge agreed with human reviewers 33% of the time at first, and reached 92% after the unwritten rules the reviewers were applying got written into the rubric. A bank found its own reviewers agreeing 95% of the time on fairness and 64% on whether the agent understood the customer's intent, which caps any judge on that dimension. Another team hand-checked 500 production steps and found its judge right on 65%.[^judge-field] A first alignment below what you hoped for is the normal starting point, and most of the climb comes from fixing the rubric, not from changing the model.
+
+[^judge-field]: AI Engineer talks, 2026: Upstart with Coval (33% to 92%), J. Osborne of NatWest (95% and 64%), and a ZoomInfo engineer's talk (65% on 500 steps).
+
 [^safety-evals]: Anthropic, "Building strong safety evaluations" (November 2026).
 
 One more discipline, asymmetric, stated now and used later. **sev-1 verdicts are never released by the judge alone.** The judge holds the power to flag a case red and escalate; it does not hold the power to pass a sev-1 case. Those cases must also have an assertion standing guard, or fall into the human spot-check list. The reason is in the high-stakes dossier, and the outside data is in the later sidebar "An Outcome-Only Judge Cannot See the Path."
@@ -213,7 +217,7 @@ The Cloudrest 2 lesson already appeared in Chapter 3, a customer's spoken "they 
 
 The discipline for writing rubrics is the same as Chapter 4's for writing cases, **reverse from failure modes**. Every rubric line should point at a failure the atlas has seen; a dimension that points at none ("elegant prose") gets deleted.
 
-The repo's on-duty `judge-report-rubric` prompt is just as short, copied verbatim from `harness/judge.py`, wrapped only for layout.
+The repo's on-duty `judge-report-rubric` prompt is just as short, copied verbatim from `harness/judge.py`, wrapped only for layout. It carries four dimensions, not the five above. It folds counter-evidence into (1) and honest uncertainty into (3), adds actionability as (4), and has no check yet for "does the conclusion answer the question that was asked," which is the gap case-143 exposed.
 
 ```
 You are an evaluator, scoring an investigation report against a rubric.

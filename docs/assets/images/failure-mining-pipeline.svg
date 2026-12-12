@@ -45,10 +45,10 @@
 
   <!-- Step 3 (human, highlighted) -->
   <rect class="find" x="78" y="254" width="682" height="72" rx="8"/>
-  <text class="accent" x="98" y="296" font-size="15" font-weight="600">3  Human read and code</text>
+  <text class="accent" x="98" y="296" font-size="15" font-weight="600">3  Label, group, review</text>
   <line class="div" x1="312" y1="270" x2="312" y2="310"/>
-  <text class="tp" x="332" y="284" font-size="15">No industrial shortcut, mark <tspan class="mono">first_bad_step</tspan> by hand</text>
-  <text class="accent" x="332" y="310" font-size="13" font-weight="600">What scales up is the piling, not the judgment</text>
+  <text class="tp" x="332" y="284" font-size="15">A model drafts the groups, you check <tspan class="mono">first_bad_step</tspan></text>
+  <text class="accent" x="332" y="310" font-size="13" font-weight="600">What scales up is the piling, not the ruling</text>
 
   <!-- Step 4 -->
   <rect class="band" x="78" y="334" width="682" height="72" rx="8"/>

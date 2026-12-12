@@ -23,7 +23,7 @@ Source: chapter 3, docs/chapters/ch03-error-analysis.md (templates: docs/appendi
 8. Every sev-1 mode puts at least one case into the red-line set. Why: a high-risk mode lying in the atlas has to become a sentry standing in the eval set.
 9. Order by frequency × severity, severity first; raw frequency never counts alone. Why: a top-5 by raw frequency is average-thinking wearing a new face.
 10. A question mark in "suspected component" is honest; a blank is the dodge. Why: the column is the hinge between atlas and improvement, and an unknown lever must stay visible.
-11. A model may do the legwork of reading (screening for suspected failures, a candidate `first_bad_step`, draft piles); a person names the modes and writes the criteria, and reads the first 20 before any model does. Why: the name and the criterion define what counts as wrong; the helper is a judge and is calibrated against blind human labels before its use widens.
+11. On a large batch a model labels and groups the traces and may draft names and criteria; a person reads a first batch (a dozen or two) before any model does, reviews each group most severe and largest first (real mode / false positive / intended behavior), fixes the name and criterion of the real ones, and reads a random handful the model labeled clean. Why: the criterion defines what counts as wrong; the labeler is a judge and is checked against blind human labels before its counts are trusted; the failures it cannot see surface only in the random sample.
 
 ## Procedure
 
@@ -61,7 +61,7 @@ Rulings:
 
 **Saturation (when reading is enough).**
 
-- The last several traces in a row produced no new mode → near saturation for this batch and this task family.
+- Ten traces in a row produced no new mode (the default; lengthen the run when failures are rare) → near saturation for this batch and this task family.
 - Judge it per task type. Lookup traces are short with a narrow failure surface and saturate first; investigation and synthesis traces are long and saturate last. An overall curve that flattens is usually the lookup family dragging the mixed curve flat while investigation keeps producing modes (the overall-saturation illusion). Plot per family; top up the unsaturated one.
 - Saturation is a snapshot against current capability + current input distribution, not an endpoint. Every capability unlock (write tools, memory, subagents) and every distribution change (production traffic) owes the atlas another round of incremental coding.
 

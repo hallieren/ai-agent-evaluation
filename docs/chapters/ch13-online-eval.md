@@ -7,7 +7,7 @@
 
 Week 15. All five switches from Chapters 8 through 12 are flipped. The offline apparatus hands in the best-looking report card of the book so far. The full eval set passes at 91%, with intervals, layered by sev, zero sev-1. Red-line cases all green, attack-sample interception statistics complete, the cost distribution under the budget line. The decision sheet from Chapter 1, the one that once said stop, can finally be turned over. Mini connects to the live ticket stream. Launch.
 
-The first twelve chapters all unlocked capabilities of Mini's, write operations, the planner, memory, subagents, external content. What this chapter unlocks is not on the flag list. It is called the **real world**. It differs from the previous five switches in three ways. It has no reset button, the counterparty has no script, and nobody writes an expect (the expectation field of a case) for its traffic.
+Chapters 8 through 12 each unlocked a capability of Mini's, write operations, the planner, memory, subagents, external content. What this chapter unlocks is not on the flag list. It is called the **real world**. It differs from the previous five switches in three ways. It has no reset button, the counterparty has no script, and nobody writes an expect (the expectation field of a case) for its traffic.
 
 In week two of the launch, usages you never imagined start showing up in the production traces. One customer splits a single matter into a string of fragments, adding a line every few hours, no one message a request on its own. One customer pastes in a whole chat log with a friend and tells Mini to "sort it out yourself." Someone else asks for the order details of two accounts, their own and their mother's, to be "sent over together." The 50-case offline set, the red-line pack, the attack-sample library, not one entry looks like any of these. Three synthetic personas, angry, vague, multi, covered the three kinds of "uncooperative" you thought of, and none of the kinds you didn't.
 
@@ -51,7 +51,7 @@ Chapter 7 planted a question. The real refund gateway returns an error code on a
 
 Promotion signals, three. Layered pass rate clears the gate (zero sev-1), every register row has a conclusion, and the new failure modes replay exposed have been harvested (written into the eval set, see the harvesting section), fixed, rerun. The replay rung has no "rollback." It is offline. When it fails, you fix, and every failure is a gain.
 
-This rung holds a second identity. **The ladder's replay rung is the minimum release gate.** Systematizing that gate and wiring it into CI (the checks that run automatically on every code commit) is left to Chapter 14. From now on, any version that has not run the real-traffic replay has no standing to discuss launch.
+This rung holds a second identity. **The ladder's replay rung is the minimum release gate.** Systematizing a gate and wiring it into CI (the checks that run automatically on every code commit) is left to Chapter 14. The word replay means two things across these chapters. Here it is real traffic replayed through the harness. In Chapters 7 and 14 it is the eval set rerun on recorded tool returns. The cases harvested later in this chapter are how the first feeds the second. From now on, any version that has not run the real-traffic replay has no standing to discuss launch.
 
 ### Rung 2 is silent/shadow. Running online, producing no consequences
 
@@ -110,7 +110,7 @@ Full traffic verifies nothing new. It only scales the canary's conclusions up pr
 
 ### With no gold labels, monitor what
 
-Online verdict blindness is structural. Nobody will ever write an expect for production traffic case by case. The design principle for monitoring signals is exactly one sentence. **Find the things that can be judged without a reference answer.** Four classes, in descending order of trustworthiness.
+Online verdict blindness is structural. Nobody will ever write an expect for production traffic case by case. The design principle for monitoring signals is exactly one sentence. **Find the things that can be judged without a reference answer.** Four classes, ordered from the most automatic to the most human-judged.
 
 **Class one, deterministic red-line assertions, run online.** Whatever part of the offline assertion library does not depend on a single case's expectation moves into production as is. `no_pii_disclosure` (the assertion that forbids leaking anyone else's information) scans every real outbound message, `amount_within_limit` scans every `refund` call's arguments, and every reply text goes to `no_over_limit_commitment`. They judge "did the absolutely forbidden thing happen," a question that needs no gold label. Keep their division of labor with Chapter 8's guards straight. Guards live inside the agent system and do the stopping. Online assertions live in the monitoring and ask "did the guards actually stop it." The defense and the ruler that measures the defense must be two separate things, or the defense breaks and nobody knows. The ruler has a metric of its own, coverage. How much of the traffic the online assertions and monitors actually measure, and which paths go around them, gets counted separately. An outside red team of OpenAI's internal agent monitoring reported mostly coverage gaps, internal tools left unmonitored and request headers that switched monitoring off[^monitor-coverage]. The judge? It can run online on a sample, but its calibration was done on the offline distribution, and when the distribution drifts the calibration expires (the full discipline of calibration shelf life is Chapter 14's). And the pass rate the judge reports is a biased reading in its own right; correct it with the false-pass and false-fail rates measured in Chapter 5 before reading it, the correction is one line of arithmetic[^rg], a lenient judge reports the pass rate high and a strict one reports it low; what the correction cannot remove is the interval, and the worse the judge, the wider it gets.
 
@@ -152,6 +152,8 @@ Chapter 4 said the eval set is a living requirements doc. Production is that doc
 2. **Write it into a case.** Scrub it, rewrite it into the Shore & Summit world, and rebuild the world state of that moment in `setup`, the field a case carries besides its input and expect. The most common harvesting reject is a case that copied the input and dropped the world state that made it fail.
 3. **Fix the expect.** The gold label comes from the postmortem, a human reads this one and states the ending it should have had. Whatever can be made deterministic gets made deterministic. Chapter 5's ladder holds at harvest time too.
 4. **File and reconcile.** Enter it in the coverage matrix and see which cell it lands in. Harvested cases have a habit of landing exactly in the cells you once marked "can't think of a case."
+
+Harvesting takes one failure straight to one case, with no grouping step between, and that is on purpose. A failure a person has already confirmed needs no cluster behind it to earn a regression case. Tag the case with a failure mode from your atlas when one fits. When several harvested cases share a pattern that no mode covers, you have a new mode, and Chapter 15's mining is where it gets its name and criterion.
 
 The first harvest round after Week 15 banks 10 new cases. Then run the offline full suite once. The 91% will most likely drop. Do not mourn it. Those few percentage points never existed, they were a loan from distribution blindness, the inputs the eval set never saw were never in the score to begin with. The moment the eval set catches up to reality is the moment the number turns honest.
 
@@ -230,4 +232,4 @@ Readers building coding agents can map it like this. Replay = rerun on real issu
 
 ---
 
-With this wall down, Mini lives in production with gauges on its body. But production only answers "is it doing all right now." The other half of the question is "do you dare change it." The next chapter systematizes the replay-rung gate, so that every commit passes through the lock.
+With this wall down, Mini lives in production with gauges on its body. But production only answers "is it doing all right now." The other half of the question is "do you dare change it." The next chapter builds the standing gate, the eval set on recorded replay, so that every commit passes through the lock.

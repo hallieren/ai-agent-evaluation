@@ -43,7 +43,7 @@ Use when: coding a batch of traces by hand before building any metric, eval set,
 
 ### Saturation judgment
 
-- Last few traces still producing new modes? → keep coding, watching the curve separately by task type.
-- No more new modes in any task type? → the atlas v1 is final (the direct raw material for the eval set, references/building-eval-sets.md).
+- Any new mode in the last ten traces? → keep coding, watching the curve separately by task type.
+- Ten in a row with no new mode in any task type (lengthen the run when failures are rare)? → the atlas v1 is final (the direct raw material for the eval set, references/building-eval-sets.md).
 
 Filled in → goes to: each row into the verdict record store; the rows cluster into templates/failure-mode-atlas.md.

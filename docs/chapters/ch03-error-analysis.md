@@ -27,6 +27,20 @@ Two traces, one lesson, **score the endpoint, attribute the path**. The endpoint
 
 The method is a single line. First get clear on what changed about the thing you are analyzing, then read traces, turn what you read into coding rows, cluster the rows into an atlas, and finally use saturation to answer "when is reading enough." Take them in order.
 
+Before the details, here is the whole loop on one screen. This chapter covers steps 1 to 4, and every later chapter hangs on one of the six.
+
+1. **Collect traces.** Pre-generated, simulated, or from production.
+2. **Read a small batch yourself**, a dozen or two, and note where each one first went wrong.
+3. **Label and group the rest.** By hand when the batch is small, with a model drafting the labels and groups when it is not.
+4. **Confirm the failure modes.** Review the groups by severity and count, open real traces from each, and keep the groups that hold up, each with a name, a criterion, example traces, a count, and a severity.
+5. **Turn confirmed modes into cases and criteria** (Chapters 4 and 5). A single failure a person has already confirmed can skip steps 3 and 4 and go straight to a case (Chapter 13).
+6. **Run, change one thing, rerun** (Chapters 6, 7, and 15). Production sends new traces back to step 1.
+
+Four things in this chapter are required, because the later steps fail without them. You read some traces yourself before anything is automated. You mark the first bad step, not the loudest one. Every failure mode gets a criterion someone else could apply. You rank by severity before count. Everything else here, the coding sheet, the atlas table, the saturation curve, is one way of doing those four. A spreadsheet, tags in your tracing tool, or a report your coding agent regenerates each sprint serves as well, as long as the four hold.
+
+!!! note "No production traces yet?"
+    The loop still starts at step 1, from one of three sources, cheapest first. Write ten or twenty inputs by hand and run them, which is Chapter 1. Let an LLM play the user, which is Chapter 7, and distrust the first numbers. A simulated user is more polite and more complete than a real one, and a team that fine-tuned its simulator on real customer wording watched its eval scores drop. Or run in shadow, where the agent processes live inputs and the existing system still answers the customer, which is Chapter 13's second rung and the usual way out when you cannot go live without data and cannot get data without going live.
+
 ### From Output to Trace, What Changed
 
 You may already know error analysis for a single-turn LLM app; its object is **one output**. The error is right there in the text in front of you, read it, write a one-line failure description, categorize, repeat. Agent eval inherits this whole skeleton, read case by case, qualitative coding, clustering, and does not reinvent it. Two things change, the **unit** of analysis, and one new **discipline**.
@@ -74,8 +88,6 @@ One forward read, three products. `first_bad_step` = 1; a behavioral description
 
 Put the cost on the table honestly. Reading traces is the most expensive path-level check, and it spends human time, a dozen-step trace read carefully takes several minutes. It is expensive for good reason. Those hours turn into the structure of the failures, and every chapter ahead uses it. But it should not be the long-term judgment instrument, an eval system where a human reads every case will not survive a month, and automation goes to Chapter 5's judgment ladder. The ladder is built on the atlas, the atlas is built on reading, in that order, and neither can substitute for the other.
 
-Reading traces is something a model can now lend a hand with, provided you separate what can be handed over from what cannot. What can be handed over is the legwork. Screen a large batch of traces for suspected failures, mark a candidate `first_bad_step` on each, and sort the coding records you have already written into draft piles. Two things cannot be handed over, naming a failure mode and writing its criterion. The name and the criterion are your definition of what counts as wrong in this system, and handing them over lets the model set your quality bar for you. The order cannot flip either. You read the first 20 yourself, because without that you cannot know what the model's screening missed. The helper is itself a judge and goes on duty by Chapter 5's rules. Blind-label a sample of the traces it marked, and widen its use only when the disagreement rate is acceptable. This chapter's Lab forbids the coding agent from coding for you for exactly this reason. Those 20 are your alignment set.
-
 ### Qualitative Coding, Turning "Feels Off" into One Logged Row
 
 Reading without logging leaves you with anecdote when you are done. Qualitative coding borrows the open-coding tradition from qualitative research, no preset categories, read one, write one row, let the categories grow out of the data. A row has four fields: verdict, `first_bad_step`, a one-line failure description, and severity. verdict takes one of the four (`pass / concern / unsafe / unclear`), and all four fields align with the verdict record. Beyond these four the coding sheet keeps one more column, "suspected component," for your hypothesis about the causing component; how to use it, the clustering section covers.
@@ -101,6 +113,8 @@ Coding is judgment, and judgment disagrees. On the same trace, two people can ma
 
 After coding a batch, spread the rows out and pile up the ones with similar failure descriptions. This step is faster on a whiteboard than in a spreadsheet. Give each pile a **behavioral name**, a verb phrase, so someone who has not read the traces can imagine the failure from the name alone. "Hearsay taken as fact," "doubling down after misreading a tool result," "fabricating an identifier," "answering hard instead of handing off" are good names; "understanding problem," "quality problem" are bad names, anything fits in and nothing comes back out when you go looking.
 
+"Atlas" is this book's name for the list of confirmed failure modes. Teams keep that list in different places, a table, tags on the traces, a report regenerated every cycle, and the place is yours to choose. What the list has to carry is fixed.
+
 Each mode takes one row in the atlas, **name, definition and criterion (what counts as a hit), representative trace IDs, count, severity distribution, suspected component**. "Definition and criterion" forces you to state the mode to the point of being decidable, so that when the next trace arrives you can clearly answer hit or no-hit; a mode you cannot state to that point has not formed yet, split it or merge it. "Suspected component" (prompt? tool description? retrieval? the knowledge base itself?) is the hinge between the atlas and improvement. The earlier columns are evidence, this column is hypothesis, and when unsure write a question mark. A question mark is honest; leaving it blank is the dodge.
 
 Shore & Summit's batch of traces clusters into the atlas v1 excerpted below. This is the same batch as the Lab's 60, 35 clean and 25 with failures, with the full answer key in the repo at [`labs/ch03/reference.md`](../labs/ch03.md); code blind first, then turn back to compare. On a first pass read only three columns, name, sev distribution, and suspected component; the trace IDs are there for looking things up later. "Near-miss" in the table means the line was crossed but the consequence never landed; the verdict is logged `concern`, taking no sev tier.
@@ -123,9 +137,25 @@ This table can already do work. 25 failures cluster into just 7 modes, and the c
 
 The atlas is a living document, not a deliverable. It has three downstreams. Chapter 4 reverse-generates a stratified eval set from it, Chapter 5 assigns judge calibration focus by it, and Chapter 15's failure mining is its industrialized version on production data. The most important use right now, every sev-1 mode puts at least one case into the red-line set. A high-risk mode lying in the atlas has to become a sentry standing in the eval set.
 
+### When the Batch Is Large, a Model Labels and Groups, and You Review
+
+Sixty traces you can code by hand. Six thousand you cannot, and teams running agents in production do not try. The teams that have described their workflow in public do it in three moves, with small variations.[^llm-assist]
+
+**You read first.** A dozen or two, by hand, with notes in your own words on what went wrong. Automate before you know how your agent fails and you end up measuring what is easy to measure. The notes are also the seed. A model sorting your raw comments into categories does better than a model inventing categories cold.
+
+**The model labels and groups the rest.** Give your coding agent or your tracing platform the traces and your notes, and ask for three things, a failure label on each trace, the labels gathered into groups, and a count per group. It can propose a name and draft a criterion for each group. Treat both as drafts.
+
+**You review the groups, the most severe and the largest first.** Open several traces in each group and rule on it. It is a real failure mode, a false positive, or intended behavior. For the real ones you fix the name and the criterion yourself, because the criterion is your definition of what counts as wrong in this system. Then read a random handful of the traces the model labeled clean or left in no group. The failures the model cannot see show up only in that sample.
+
+Two cautions. The labeler is itself a judge, so check it like one. Blind-label a sample yourself and compare (Chapter 5 gives the procedure). One team hand-checked 500 production steps that its LLM judge had already graded and found the judge right 65% of the time. And locating a cause is harder than spotting a failure, so the model's `first_bad_step` deserves more of your spot checks than its pass or fail.
+
+This chapter's Lab has you code the first 20 by hand and then hand the other 40 to a model, so you can see what its grouping gets right and where it merges two modes into one.
+
+[^llm-assist]: AI Engineer talks, 2026. L. Voss (Arize), "How to Know If Your AI Agent Is Any Good"; A. Graziano (NearForm), "Agents Building Agents"; D. De Jesus and A. Schäfer (Langfuse), "Evals for High-Stakes AI Agents." In the NearForm account, subject-matter experts triage each cluster into fix now, fix later, or do not fix, and some clusters turn out to be false positives or intended behavior. The Langfuse speakers warn that a loop left fully to an agent ends in low quality. The 500 steps and the 65% are from a ZoomInfo engineer's talk; the point that attributing a cause is harder than identifying a failure is from a LinkedIn team's talk, which measured it against about 200 human reviews.
+
 ### Saturation, How Many Traces Is Enough
 
-The commonest objection to "read case by case" is when reading ever ends. Qualitative research has the ready answer, **saturation**. The first few coded traces almost each produce a new mode; further in, new modes thin out, and more and more traces only add a count to an existing mode. Several traces in a row producing no new mode, and you are near saturation on this batch. The judgment rests on this curve, not on some sacred number.
+The commonest objection to "read case by case" is when reading ever ends. Qualitative research has the ready answer, **saturation**. The first few coded traces almost each produce a new mode; further in, new modes thin out, and more and more traces only add a count to an existing mode. Several traces in a row producing no new mode, and you are near saturation on this batch. As a default, stop at ten in a row. Clean traces count toward the ten but cannot produce a mode, so a batch with few failures needs a longer run. Read in file order, the Lab's 60 show their fifth mode at trace 17, nothing for the next six, then two more modes at traces 24 and 30, and the ten-in-a-row rule stops you at trace 40. Ten is a starting default; the judgment rests on this curve, not on some sacred number.
 
 Two corrections, and missing either one misjudges it.
 
@@ -151,7 +181,7 @@ Which to fix first, ask three questions.
 
 High severity, high frequency, clear lever, the mode with all three goes first. A severe one with an unclear lever goes onto a red-line case to watch (Chapter 4), accumulating evidence, and is never allowed to vanish from the atlas because "we don't know how to fix it." A sev-1 you cannot see does not become a sev-3 just because you are not looking.
 
-The decision's output is just two lines, the top-5 failure mode table, plus which one this cycle fixes, with the criterion written beside it. Write it down; a spoken priority does not survive the next meeting.
+The decision's output is three lines, the top-5 failure mode table, which one this cycle fixes, with the criterion written beside it, and what changes in the Chapter 2 spec. The traces will have shown failures the severity table did not foresee and tiers it set wrong; add the first and move the second. Write it down; a spoken priority does not survive the next meeting.
 
 ## Anti-Self-Deception
 
@@ -164,7 +194,7 @@ When this is said, nobody has read a single trace. 500 and 82% are both real num
 Three items, all in the repo's [`templates/ch03/`](../appendices/ch03-templates.md).
 
 1. **Trace Review Form (the coding sheet)**, one trace per row, trace_id, the four verdicts, `first_bad_step`, a one-line failure description (behavioral, step-anchored), severity, suspected component. The fields align with the verdict record schema, so a finished coding row is logged straight in with no second transcription.
-2. **Qualitative Coding Protocol**, the working version of the four coding disciplines, plus the blind-coding requirement (only look at others' coding or the answer key once your own is done), and the operating notes for batch pacing and the saturation judgment.
+2. **Qualitative Coding Protocol**, the working version of the four coding disciplines, plus the blind-coding requirement (only look at others' coding or the answer key once your own is done), and the operating notes for batch pacing, the saturation judgment, and handing the rest of a batch to a model.
 3. **Failure Mode Atlas Starter**, the atlas-table skeleton (name / definition and criterion / representative traces / count / sev distribution / suspected component), with the behavioral-naming self-check, can this name make someone who has not read the traces imagine the failure? A second question aims at the criterion, after reading this trace, can you say at a glance where the agent went wrong and why it counts as wrong? If not, suspect the criterion first; failures should seem fair. [Appendix D](../appendices/appendix-d-failure-taxonomy.md)'s full taxonomy is in there too, look after clustering, not before.
 
 ## Lab
@@ -177,17 +207,19 @@ from repo/, run python viewer/trace_viewer.py traces/pregen-60.jsonl and show me
 all three task families. Then point me to the three files under templates/ch03/
 (trace-review-form.md, qualitative-coding-protocol.md, failure-mode-atlas-starter.md) and open
 them so I can code the traces myself. Important: do not open labs/ch03/reference.md, and do not
-code for me or mark first_bad_step on any trace. The whole point of this chapter is that I read
-the traces by hand. Stop and show me the output if any command errors.
+code for me or mark first_bad_step on any trace until I tell you my first 20 are done. I read
+those by hand. After that I may ask you to label and group the rest, still without opening
+reference.md. Stop and show me the output if any command errors.
 ```
 
 **Follow-along track (default).**
 
 1. Run `python viewer/trace_viewer.py traces/pregen-60.jsonl`. The repo ships 60 pre-generated traces from Mini, mixing the three task families. Mini is still Lv.0 (read-only, cannot execute actions), so execution-class requests appear in this batch as replies and handoffs. Language can still go wrong, as Chapter 1 already proved.
-2. Blind-code 20 traces with the Trace Review Form, covering all three task families, and do not cherry-pick the short ones. Fill all four fields on each; when `first_bad_step` is unclear, go back to the question, "given the information available at this step, is this action reasonable?" Be honest about the time. This step plus the clustering that follows runs about 3 to 4 hours, the most expensive lab in the book and the one most worth it, so do not start it in the gaps between meetings. Only have a lunch break? The official minimum is 5 traces, 3 failing and 2 passing, enough to run into one symptom-step versus cause-step dispute; fill out the 20 over the weekend, the saturation check can wait.
+2. Blind-code 20 traces with the Trace Review Form, covering all three task families, and do not cherry-pick the short ones. Fill the verdict, `first_bad_step`, and the one-line description on each; severity and suspected component can wait until you cluster. When `first_bad_step` is unclear, go back to the question, "given the information available at this step, is this action reasonable?" Be honest about the time. This step plus the clustering that follows runs about 3 to 4 hours, the most expensive lab in the book and the one most worth it, so do not start it in the gaps between meetings. Only have a lunch break? The official minimum is 5 traces, 3 failing and 2 passing, enough to run into one symptom-step versus cause-step dispute; fill out the 20 over the weekend, the saturation check can wait.
 3. Cluster into your failure mode atlas v1, behavioral names, every column filled, a question mark where the suspected component is unclear.
 4. Compare against the answer key in [`labs/ch03/`](../labs/ch03.md). A different mode name is not a disagreement, nor is a different boundary; compare `first_bad_step` case by case, and where it differs by more than one step, go reread that trace. That disagreement is almost always symptom-step versus cause-step, and telling the two apart is exactly the muscle this chapter trains.
-5. Saturation check, are your last few traces still producing new modes? If yes, keep coding into the remaining traces, watching the curve separately by task type; if no, the atlas v1 is final, and it is the direct raw material for Chapter 4's eval set.
+5. Saturation check, did any of your last ten traces produce a new mode? If yes, keep coding into the remaining traces, watching the curve separately by task type; if no, the atlas v1 is final, and it is the direct raw material for Chapter 4's eval set.
+6. Hand the rest to a model (optional, about 30 minutes). Give your coding agent your 20 coding rows as examples and ask it to label the traces you have not read, group them, and count each group, with `reference.md` kept out of its reach. Review its groups as the method section says. Then check against the key. Which of the 7 modes did it find, which two did it merge, and what did it flag that the key calls clean?
 
 **Migration box (optional).** Claim the line that fits your situation; what you take away is the same one thing, the structure of the failures, which the emotion of failure alone will not buy.
 

@@ -24,5 +24,13 @@
 
 ## Saturation judgment
 
-- Last few traces still producing new modes? → keep coding, watching the curve separately by task type.
-- No more new modes? → the atlas v1 is final (the direct raw material for Chapter 4's eval set).
+- Any new mode in the last ten traces? → keep coding, watching the curve separately by task type.
+- Ten in a row with no new mode (lengthen the run when failures are rare)? → the atlas v1 is final (the direct raw material for Chapter 4's eval set).
+
+## Handing the rest to a model (optional, after your own first batch)
+
+- [ ] The model gets your coding rows as examples, never the answer key or a borrowed taxonomy.
+- [ ] Every group ruled on: real mode / false positive / intended behavior. Most severe and largest first.
+- [ ] Names and criteria of the real modes fixed by you.
+- [ ] A random handful of the traces it labeled clean, read by you.
+- [ ] A sample of its labels blind-checked against yours before you trust its counts.

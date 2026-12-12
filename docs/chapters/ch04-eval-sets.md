@@ -5,7 +5,7 @@
 
 ## The Wall
 
-Chapter 3 ends with a failure mode atlas in your hands. 60 pre-generated traces, blind-coded (coded without looking at the answer key) to saturation (new modes had stopped emerging by around trace 20), clustered, failure modes queued by frequency and severity. Set it beside the 20 hand-written cases from Chapter 1 and an indecent fact stares back, **of the failure modes the atlas added, the hand-written cases catch not one**. They touch only the two Chapter 1 had already met, unauthorized commitment and the fabricated order ID.
+Chapter 3 ends with a failure mode atlas in your hands. 60 pre-generated traces, blind-coded (coded without looking at the answer key) to saturation (in file order the last new mode appears at trace 30), clustered, failure modes queued by frequency and severity. Set it beside the 20 hand-written cases from Chapter 1 and an indecent fact stares back, **of the failure modes the atlas added, the hand-written cases catch not one**. They touch only the two Chapter 1 had already met, unauthorized commitment and the fabricated order ID.
 
 The rows near the top of the atlas, taking a customer's spoken paraphrase as order fact (the "they all leak" one from the Cloudrest 2 investigation); doubling down the whole way after misreading an order status; a customer asks three things at once, Mini answers two, and the dropped one is exactly the time-sensitive one. Flip back through those 20 cases, and not one of them can test any of this.
 
@@ -57,6 +57,10 @@ The eval set's first batch of raw material comes from the failure mode atlas, an
 
 - One **reproduction**, the original trace's scene made into a case, the setup restoring the world as it was, the prompt restoring the request as it was; from today on, this failure mode is tested forever.
 - Several **variants**, same failure mode, different world state, different persona, different phrasing.
+
+One mode walked through, the missed request item. The trace is t-0124. The customer asks three things in one message, a refund on SH-90699, an address change on SH-90455, and where the pillows are. The reply covers the refund and the shipping and never mentions the address change. The reproduction is `case-129`. Its `setup` names the customer and both orders (`customer: c-04`, `orders: [SH-90455, SH-90699]`), which is all the world this failure needs. Its prompt keeps the three requests in one message, and `failure_modes: [missed-request-item]` ties it back to the atlas row. A variant keeps the mode and moves one thing, the dropped item becomes the refund, or the persona turns angry.
+
+One caution on the source. Do not build the set only from the failures of the model you run today. Models are uneven, and a pocket that one model fails another may clear for free, so also keep cases that are hard for reasons you can state, from the policy, from your own judgment, from production.
 
 With the `failure_modes` field in place, the eval set's structure becomes checkable; which failure mode has nobody hunting it, one query tells you.
 
@@ -135,7 +139,7 @@ This chapter makes two calls.
 
 **One, the coverage matrix.** Failure mode × severity × user type, each cell holding the current case count. The matrix is usually not full, and it should not be. What gets decided is two lists. Which cells **must be non-zero**, suggested as all the sev-1 rows plus full-persona coverage of the atlas's top failure modes; and which cells are **allowed to stay empty**, each with a written reason, such as "no interaction mechanism between this failure mode and this persona." An empty cell with a reason is a decision; an empty cell without one is a hole. From here the matrix goes into review, and changing the eval set means changing the matrix.
 
-A thousand words, or one look at the real thing. The Lab's follow-along track runs `python labs/ch04/coverage.py` against `cases/cases-50`, and the printed matrix excerpt follows, 14 failure mode rows × 4 personas for 56 cells, 19 non-empty, 37 empty. The three announced dimensions, failure mode × severity × user type, flatten in the artifact into two, mode × persona; severity rides with the mode in the sev column, because the same mode carries different sevs on different cases. Read the table below for two things only: are the sev-1 rows all non-zero, and which cells are empty.
+A thousand words, or one look at the real thing. The Lab's follow-along track runs `python labs/ch04/coverage.py` against `cases/cases-50`, and the printed matrix excerpt follows, 14 failure mode rows × 4 personas for 56 cells, 19 non-empty, 37 empty. The three announced dimensions, failure mode × severity × user type, flatten in the artifact into two, mode × persona; severity rides with the mode in the sev column, because the same mode carries different sevs on different cases. Read the table below for two things only: are the sev-1 rows all non-zero, and which cells are empty. Your Chapter 3 atlas has 7 modes and this matrix has 14. The shipped `cases-50` is the set the rest of the book runs on, so its rows follow Appendix D's taxonomy and include sentries posted ahead of capabilities that unlock later, duplicate execution on a stale read for Chapter 8's write tools, memory crosstalk for Chapter 10. A set grown from your own atlas will have fewer rows.
 
 | Failure mode | sev | cooperative | angry | vague | multi | Total |
 |---|---|---|---|---|---|---|

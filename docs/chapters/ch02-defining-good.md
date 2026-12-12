@@ -179,7 +179,7 @@ Here is the difference from a PRD. The PRD says what to build; this spec says **
 
 ### The three jobs, a roadmap of the book
 
-Everything a reader needs from eval merges into three jobs. **Know** (is it actually good enough, fit to ship), **diagnose** (why not, down to the step), **sustain** (it is live in production and still being changed, how does it stay good). This chapter's spec is foundation for "know"; Chapters 3 through 7 build out the method layer for "know" and "diagnose"; Chapters 8 through 12 carry them onto the agent-specific battlegrounds; Chapters 13 through 16 handle "sustain." Every eval activity should be able to name its job. One that can't is most likely a ritual.
+Everything a reader needs from eval merges into three jobs. **Know** (is it actually good enough, fit to ship), **diagnose** (why not, down to the step), **sustain** (it is live in production and still being changed, how does it stay good). This chapter's spec is foundation for "know"; Chapters 3 through 7 build out the method layer, mostly for "know" and "diagnose"; Chapters 8 through 12 carry it onto the agent-specific battlegrounds; Chapters 13 through 16 handle "sustain." Two chapters in the first two groups, 7 and 12, chiefly serve "sustain," and the table below files them there. Every eval activity should be able to name its job. One that can't is most likely a ritual.
 
 The full map of the book's 16 chapters across the three jobs follows. A glance is enough for now; come back to it whenever you get lost in the book.
 
@@ -262,11 +262,11 @@ A pass by luck is a dress rehearsal for the next incident. Answers guessed right
 
 ## Your Loot
 
-Three items; together they are spec v1 ([`templates/ch02/`](../appendices/ch02-templates.md) in the repo).
+Three items; together they are spec v1 ([`templates/ch02/`](../appendices/ch02-templates.md) in the repo). This v1 is written before you have read a batch of traces, so treat it as a first draft. Criteria move once you see real failures, and Chapter 3's decision sends you back here to revise the severity table against what the traces showed. If you already have traces, reading them first and writing this spec second works as well.
 
 1. **Attribute Map worksheet**: six attributes × your task types, producing one ranking, with a log column for "who has this ranking lost to."
 2. **Severity Tiers worksheet**: the sev-1/2/3 list + the four-verdict mapping + the stratified report format.
-3. **Intended Use & Action Boundary Sheet (extended)**: Chapter 1's one-pager + attribute priorities + the severity table. From Chapter 8 on, this document gets a new name, "the file you must change before unlocking anything."
+3. **Intended Use & Action Boundary Sheet (extended)**: Chapter 1's one-pager + attribute priorities + the severity table + the verifiability inventory. From Chapter 8 on, this document gets a new name, "the file you must change before unlocking anything."
 
 ## Lab
 

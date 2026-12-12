@@ -84,7 +84,7 @@ Beyond the rules there are three more platform-side matters, for readers who are
 The minimum viable form of an eval culture is three habits scheduled on the calendar. Committees and quarterly reviews you can do without, these three you cannot.
 
 1. **Read traces every week.** On rotation, everyone's turn comes, PMs and new hires included, and the batch read always holds a random slice, not only what the signals circled. Chapter 3's move becomes a standing meeting. Reading traces is the one way of touching ground in a team that cannot be faked. The cure for the decay curve back in the Wall (fewer people each time) is not a pep talk, it is trading attendance for output. Every meeting has to produce at least one atlas addition or one new case, committed into the repo, and no output counts as absent.
-2. **Every incident enters the eval set.** A postmortem that produced no case is the same as no postmortem.
+2. **Every incident enters the eval set.** A postmortem that produced no case is the same as no postmortem. This is step 5 of Chapter 3's loop taken directly, one confirmed failure, one case.
 3. **Every new feature has a case before it has code.** Chapter 1's two hours were your own discipline, alone. Now it is the team's threshold, and a feature without a case does not enter review. Eval-first walks from personal habit into organizational process, and the line that runs through the whole book, the case before the code, closes here.
 
 ## The Decision
@@ -99,7 +99,7 @@ Readers outside a heavily regulated industry can read only the last sentence of 
 
 The comfort this chapter guards against is **"we have eval infrastructure, therefore we have an eval culture."**
 
-Infrastructure is an asset, culture is a habit. Assets stay in the repo, habits quietly break when headcount multiplies by five. The executable check has two questions. Go through the eval set's commit history and count the people who added a case in the last month, fewer than half the team and your "culture" is a few people's overtime. Then count how many of them are not engineers; a PM or a support lead with a coding agent can submit a case as a PR, the eval set is the highest-bandwidth interface between the product and model teams, and with no non-engineer among the committers that interface is not yet connected. Then ask a random colleague which case in the eval set corresponds to the most recent incident, no case ID for an answer and what you own is infrastructure.
+Infrastructure is an asset, culture is a habit. Assets stay in the repo, habits quietly break when headcount multiplies by five. The executable check has three questions. Go through the eval set's commit history and count the people who added a case in the last month, fewer than half the team and your "culture" is a few people's overtime. Then count how many of them are not engineers; a PM or a support lead with a coding agent can submit a case as a PR, the eval set is the highest-bandwidth interface between the product and model teams, and with no non-engineer among the committers that interface is not yet connected. Then ask a random colleague which case in the eval set corresponds to the most recent incident, no case ID for an answer and what you own is infrastructure.
 
 ## Your Loot
 

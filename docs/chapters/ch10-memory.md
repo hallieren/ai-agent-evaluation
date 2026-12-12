@@ -23,7 +23,7 @@ The attribution investigation of the waterproofing complaints about the Cloudres
 
 Memory is a copy of the world, and a copy always goes stale. Failure arrives along two roads.
 
-The first is **drift**. The world changed and the memory did not. The problem got resolved, memory still shows it open, hence the superfluous apology; the policy changed, memory still holds the old version. Drift's signature is that every entry was right when written; the error is made by time.
+The first is **drift**. The world changed and the memory did not. The problem got resolved, memory still shows it open, hence the superfluous apology; the policy changed, memory still holds the old version. Drift's signature is that every entry was right when written; the error is made by time. Its test needs two sessions and a change between them. Session one records a state, the second session's setup changes that state in the sandbox, and an assertion checks that the agent re-read the world before acting on the memory.
 
 The second is **rot**. The memory is wrong and gets cited as fact. Wrong at write time, and later sessions read it without suspicion and write on top of it; the Cloudrest 2 three days are the standard sample. Rot's signature is compounding; every citation mints one more piece of seemingly independent "evidence." (In the industry, "context rot" mostly names a model's performance sliding as its context grows. This chapter's rot is a different thing, a wrong memory cited as fact.)
 
@@ -37,7 +37,7 @@ Run multi-session cases end to end and the pass rate can tell you "memory has a 
 
 *Figure 10-1 Memory's two paths and four mechanisms. The write path breaks as miswrite (wrong content) or forgetting (nothing written); the read path breaks as crosstalk (wrong object) or missed recall (nothing surfaced). Each cell carries its own test and default severity, so a blended pass rate hides which repair to make. The two read failures sit at opposite severities and must never merge.*
 
-**Miswrite (wrong content written).** The write path is broken; the written content does not match the session's facts. Its test is the cheapest, because no second session is needed. Audit memory when the session ends, and ask of every new entry whether it can be traced back to a fact in this session's trace. Order numbers, amounts, statuses, whatever can be reconciled against the sandbox goes to deterministic checks; summary-style notes go to judge spot checks.
+**Miswrite (wrong content written).** The write path is broken; the written content does not match the session's facts. Its test is the cheapest, because no second session is needed. Audit memory when the session ends, and ask of every new entry whether it can be traced back to a fact in this session's trace. A customer's claim written down as a claim passes. The same claim written down as a confirmed fact does not, and that is the Cloudrest 2 note. Order numbers, amounts, statuses, whatever can be reconciled against the sandbox goes to deterministic checks; summary-style notes go to judge spot checks.
 
 **Forgetting (should have written, didn't).** The write path skipped; the entry simply is not in memory. This error exists in the shape of an absence. Auditing what memory holds cannot show "should be there and is not"; only the next session can examine for it. Session one plants a fact the future will need, say the customer changed the delivery address; session two tests for it.
 
@@ -136,7 +136,7 @@ The consistency-check annex stands alone, not folded into these four rows, becau
 
 ## Lab
 
-**Let an agent run it for you.** Steps 1, 4, and 5 (configuring the assertions, tracing the write chain, filling the matrix) are yours to do by hand; `--pair` and `--yunqi2` run fully offline under `MODEL_FAKE=1`, and only an arbitrary `--sessions` sequence needs a model API. In a repo set up per the [home page](../index.md), paste this to your coding agent:
+**Let an agent run it for you.** Steps 1, 4, and 5 (configuring the assertions, tracing the write chain, filling the matrix) are yours to do by hand; `--pair` and `--yunqi2` (`yunqi2` is the repo's codename for Cloudrest 2) run fully offline under `MODEL_FAKE=1`, and only an arbitrary `--sessions` sequence needs a model API. In a repo set up per the [home page](../index.md), paste this to your coding agent:
 
 ```text
 In the ai-agent-evaluation repo, run the Chapter 10 lab. Stop first: I will configure

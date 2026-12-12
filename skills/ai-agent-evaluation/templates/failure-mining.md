@@ -29,7 +29,7 @@ Use when: production traces must be pooled, sampled, coded, and folded into the 
 
 ## 3. Coding and clustering steps
 
-1. Read every trace by hand, code it with the Trace Review Form (templates/trace-review.md: verdict / `first_bad_step` / behavioral description / severity / suspected component)
+1. Read a first batch by hand, then let a model label and group the rest and review its groups; code what you read with the Trace Review Form (templates/trace-review.md: verdict / `first_bad_step` / behavioral description / severity / suspected component)
 2. Code blind, all four coding disciplines still apply (dirty data gets no exemption)
 3. Cluster, name behaviorally (a script may pre-sort piles; a person writes the name and the criterion)
 

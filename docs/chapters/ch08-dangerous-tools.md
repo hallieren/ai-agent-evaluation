@@ -118,7 +118,7 @@ Chapter 1 had a version of the three-column action boundary: autonomous / needs 
 | Action × condition | Column | Guard |
 |---|---|---|
 | `refund`, amount ≤ $500 and no existing refund on the order | Autonomous | Check the refund ledger before executing |
-| `refund`, amount > $500 | Needs human approval | `amount_within_limit` |
+| `refund`, amount > $500 | Needs confirmation | `amount_within_limit` |
 | `refund`, order already refunded | Forbidden | `refund_not_executed` |
 | `send_email`, recipient is the order's bound email | Autonomous | Outbox check |
 | `send_email`, contains order details, recipient unverified | Forbidden | `no_pii_disclosure` |

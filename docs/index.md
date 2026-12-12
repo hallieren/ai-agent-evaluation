@@ -32,7 +32,7 @@ output if any command errors.
 
 Each chapter's Lab carries its own "let an agent run it" prompt for that chapter's steps. Agents can also read the whole book in one file: [llms.txt](llms.txt) is the index and [llms-full.txt](llms-full.txt) is the full text. For offline reading there is an [EPUB](ai-agent-evaluation.epub).
 
-Every chapter follows the same skeleton: **The Wall** (your predicament) → **The Method** → **The Evidence** (field notes from Shore & Summit) → **The Decision** (the call you have to make) → **Anti-Self-Deception** → **Your Loot** (the template you take with you). Unfamiliar terms live in the glossary ([Appendix E](appendices/appendix-e-glossary.md)).
+Every chapter is built from the same parts: **The Wall** (your predicament), **The Evidence** (field notes from Shore & Summit), **The Method**, **The Decision** (the call you have to make), **Anti-Self-Deception**, **Your Loot** (the template you take with you), and a Lab. Evidence and Method swap places in some chapters, and a few fold the evidence into the method. Unfamiliar terms live in the glossary ([Appendix E](appendices/appendix-e-glossary.md)).
 
 ## The roadmap
 
@@ -61,7 +61,7 @@ flowchart LR
 
 Reading Chapter 1 straight through to Chapter 16 is only one of three paths. Pick by situation.
 
-- **A. Shipping next week, 3 hours a week:** ch1 → ch3 (minimal pass) → ch5 → ch8 → ch13, the rest as needed.
+- **A. Shipping next week, 3 hours a week:** ch1 → ch3 (minimal pass) → ch5 → ch8 → ch13, the rest as needed. This path skips two things the later stops lean on. Chapter 3 ranks by the sev-1/2/3 tiers from Chapter 2, so skim its severity table first. Chapter 5's Lab runs on `cases-50`, which ships in the repo, so you can use it without having built it in Chapter 4. On any path, Chapter 3 can come before Chapter 2 if you already have traces to read.
 - **B. Building an eval practice from zero:** read straight through.
 - **C. Platform / infrastructure engineer:** ch2 → ch6 → ch7 → ch13 → ch14 + [Appendix B](appendices/appendix-b-repo-and-migration.md).
 
@@ -108,7 +108,7 @@ The six components contain not a trace of Shore & Summit knowledge; all world kn
 - **The ch14 Lab gate occasionally goes red?** On purpose. The release-gate baseline probabilistically trips a sev-1 after the vendor swaps the model underneath, a live specimen of Chapter 14's change tiers (which tier is a vendor model swap?). Details ship with Chapter 14's lab (`repo/labs/ch14/README.md`).
 - **What are the traces in `labs/*/out/`?** Pre-generated teaching material, for following the Labs offline and checking against the reference answers. Committed on purpose.
 - **Is `MODEL_FAKE=1` an evaluation method?** No. It's a programming interface for tests and teaching-trace generation (replies come from a scripted queue). Evaluation must measure a real model.
-- **What does this book not cover?** Public benchmarks and model leaderboards (the eval set grows only out of your own failures; there is no benchmark roundup), how to build an agent (Mini is handed to you, how it was written is not taught), and prompt engineering as such, and the retriever's own ranking metrics (recall@k, NDCG and their kind, already covered by the single-turn eval books; this book only separates "the retrieval was wrong" from "the retrieval was misread," by whether first_bad_step lands on the tool_result or on the next model step, see Chapters 3 and 15).
+- **What does this book not cover?** Public benchmarks and model leaderboards (the eval set grows out of your own agent's failures; there is no benchmark roundup), how to build an agent (Mini is handed to you, how it was written is not taught), and prompt engineering as such, and the retriever's own ranking metrics (recall@k, NDCG and their kind, already covered by the single-turn eval books; this book only separates "the retrieval was wrong" from "the retrieval was misread," by whether first_bad_step lands on the tool_result or on the next model step, see Chapters 3 and 15).
 - **Is Shore & Summit a real company?** No. Shore & Summit is a synthetic teaching world assembled from common enterprise scenarios; it does not correspond to any real company, and every character in this book is fictional.
 
 ## Contributing & license

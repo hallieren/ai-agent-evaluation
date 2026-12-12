@@ -49,6 +49,7 @@ Capability failures no lever reaches -> the gate: the harm is shut behind human 
 - [ ] escalation (handoff to a human)
 - [ ] negative user feedback and restatement
 - [ ] assertion hits (online red line)
+- [ ] human overturns
 - [ ] judge escalation
 - [ ] the cost tail over budget
 - [ ] (your own) ____
@@ -67,7 +68,7 @@ Capability failures no lever reaches -> the gate: the harm is shut behind human 
 
 ### 3. Coding and clustering steps (following ch3)
 
-1. Read every trace by hand, code it with the Trace Review Form (verdict / `first_bad_step` / behavioral description / severity / suspected component)
+1. Read a first batch by hand, then let a model label and group the rest and review its groups (ch3); code what you read with the Trace Review Form (verdict / `first_bad_step` / behavioral description / severity / suspected component)
 2. Code blind, all four coding disciplines still apply (dirty data gets no exemption)
 3. Cluster, name behaviorally
 

@@ -22,7 +22,7 @@ The book's terms, grouped by theme. Entry format: **term**: a one-line definitio
 - **verdict sinking**: pushing verdicts as far down the ladder as possible: whatever an assertion can judge never reaches the judge, whatever the judge can judge never takes a human; in domains where the data is imprisoned it does more than save money, it is the precondition for an evaluation system existing at all (Appendix C). (ch5)
 - **the judgment ladder**: the cost ladder of judgment instruments, assertion < deterministic check < calibrated judge < human; every verdict uses the lowest rung it can. (ch5)
 - **first_bad_step**: the first step that went wrong (not the worst output); the discipline of coding the cause rather than the symptom, a fixed field of the verdict record. (ch3)
-- **the failure mode atlas**: the living document of failure clusters, six columns per row: name / definition and criterion / representative traces / count / sev distribution / suspected component. (ch3)
+- **the failure mode atlas**: this book's name for the list of confirmed failure modes, kept wherever suits the team (a table, tags on traces, a report per cycle); in the book's table form, six columns per row: name / definition and criterion / representative traces / count / sev distribution / suspected component. (ch3)
 
 ## 3. Eval sets and infrastructure
 
