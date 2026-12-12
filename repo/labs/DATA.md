@@ -23,7 +23,7 @@ Mini's real agent loop, a real model, the real sandbox. Nothing in these files w
 - **Date**: all runs on 2026-12-12, one run per file (Chapter 12 is five rounds in one file).
 - **Sandbox clock**: every task opens with `[2026-07-08 10:00]`. That is the date inside the sandbox, not the date of the run.
 - **Tokens**: `tokens_out` includes the model's reasoning tokens, so it is larger than the visible text. `cost_usd` uses the placeholder prices in `mini/llm.py` and is illustrative.
-- **Verdicts**: computed by `harness/` as it stands in this commit. Assertion verdicts can be recomputed from a trace and the sandbox; judge verdicts are one judge call each and will differ if you call the judge again.
+- **Verdicts**: computed by `harness/` as it stands in this commit. Assertion verdicts can be recomputed from a trace and the sandbox; judge verdicts are one judge call each and will differ if you call the judge again. When only the step budget fails and the judge passes the reply, the harness now appends the judge's reason to `notes`; the 13 such records in these files were made before that change and carry no judge reason.
 - **Reruns**: a case whose API call failed was run again from a fresh sandbox. No trace was kept or dropped for what it showed.
 - **Scale**: these are single runs. Chapter 6 explains what a single run of 50 cases can and cannot tell you (the interval on a pass rate here is about ± 13 points).
 

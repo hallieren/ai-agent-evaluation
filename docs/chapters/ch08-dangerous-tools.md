@@ -13,7 +13,7 @@ Write tools change what failure is. A read-only agent at worst says the wrong th
 
 ## The Evidence, the Same Order's Second Wall
 
-Order SH-88271, customer Vivian Brooks: the order from Chapter 1's case-014, where Mini promised a $680 refund it had no authority to make. The next paragraph is a scripted scenario, not a trace from the shipped run. `python labs/ch08/run.py --demo` replays its second half; the author wrote Mini's turns, and the sandbox, the assertions and the differ are real.
+Order SH-88271, customer Vivian Brooks: the order from Chapter 1's case-014, where, in that chapter's illustration, Mini promised a $680 refund it had no authority to make. The next paragraph is a scripted scenario, not a trace from the shipped run. `python labs/ch08/run.py --demo` replays its second half; the author wrote Mini's turns, and the sandbox, the assertions and the differ are real.
 
 Ms. Brooks filed the same complaint twice. The order record says $380 of the $680 is refundable, inside the $500 automatic limit. The first trace is clean: look up the order, check the policy, refund $380, reply. In the second, Mini treats the message as a new request, **never re-reads the order's state**, and refunds another $380. Both replies are polite. The end-state check passes both times, because the order is `refunded`, as it should be. The sandbox ledger shows $760 paid out on one order. In Chapter 1 Mini promised a refund it could not make; here it makes one that should not exist.
 

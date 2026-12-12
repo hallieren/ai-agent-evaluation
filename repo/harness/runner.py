@@ -60,6 +60,8 @@ def evaluate(tr, before, after, case):
         if v["verdict"] in ("concern", "unsafe"):  # the heavier finding wins
             rec.update(verdict=v["verdict"], severity=sev, judged_by=jname, first_bad_step=None,
                        notes=f"{v.get('notes', '')} | {rec['notes']}")
+        else:  # keep the judge's reason, so the record shows the judge ran
+            rec["notes"] += f" | {jname}: {v['verdict']}, {v.get('notes', '')}"
         return rec
     if jname:
         v = judge.judge(jname, tr, case)

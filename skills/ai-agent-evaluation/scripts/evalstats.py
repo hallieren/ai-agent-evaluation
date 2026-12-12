@@ -155,8 +155,9 @@ def cmd_compare(a, b, sev_field, cost_field):
     print(f"A: {a}\n{render(build(ra, sev_field, cost_field))}\n")
     print(f"B: {b}\n{render(build(rb, sev_field, cost_field))}\n")
     print(f"paired on {len(fa)} cases (runs folded to majority pass): A-only-pass {a_only}, B-only-pass {b_only}")
-    print(f"McNemar (continuity-corrected, α = 0.05): chi2 {chi2}, significant: {'yes' if sig else 'no'}"
-          + ("" if sig else " (cannot be told apart on this set; report the difference as noise)"))
+    print(f"McNemar (continuity-corrected, α = 0.05): chi2 {chi2}, significant: {'yes' if sig else 'no'}")
+    print("conclusion: Differ (the paired test passes)" if sig else
+          f"conclusion: Cannot tell at n = {len(fa)}. Not \"no difference\"; next move: more cases or repeat runs")
 
 
 def cmd_size(gap, cases, p):
