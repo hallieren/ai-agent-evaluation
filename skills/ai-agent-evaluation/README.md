@@ -1,15 +1,15 @@
 # ai-agent-evaluation (Skill)
 
-A Claude Code Skill that distills the book *AI Agent Evaluation* into an evaluator's operating procedures: decision ladders, output contracts, a review grammar, 40 fill-in templates, and four stdlib Python scripts. The book stays the source of truth; where the two disagree, the book wins.
+A Claude Code Skill that distills the book *AI Agent Evaluation* into an evaluator's working method: a loop from a real failure to a verified change, output contracts, a review grammar, 40 fill-in templates, and four stdlib Python scripts. The book stays the source of truth; where the two disagree, the book wins.
 
 ## What it does
 
-When a task involves evaluating an AI agent or LLM system (can we ship, what counts as good, error analysis, eval sets, LLM judges, pass rates and version comparisons, sandboxes, tool calls, planners, memory, subagents, prompt injection, launches, release gates, improvement loops, postmortems), the agent loads `SKILL.md`, routes to one reference file, applies the invariants and decision procedures, and produces artifacts in the book's shapes (the report line with intervals clustered by case, the case schema, the spec, the gate table, the failure mode atlas). Asked to review an eval report, plan, judge, or gate, it answers with tagged one-line findings and a fixed closing line.
+When a task involves evaluating an AI agent or LLM system (can we ship, what counts as good, error analysis, eval sets, LLM judges, pass rates and version comparisons, sandboxes, tool calls, planners, memory, subagents, prompt injection, launches, release gates, improvement loops, postmortems), the agent loads `SKILL.md`, routes to one reference file, applies the invariants, and produces artifacts in the book's shapes (the report line with intervals clustered by case, the case schema, the spec, the gate table, the failure mode atlas). Asked to review an eval report, plan, judge, or gate, it answers with tagged one-line findings and a fixed closing line.
 
 ## Layout
 
 ```
-SKILL.md        router, invariants, decision procedures, output contracts, review mode, self-deception table
+SKILL.md        path choice, the failure-to-verified-change loop, router, invariants, output contracts, review mode
 references/     one file per situation (defining good, reading traces, eval sets, judging, numbers, harness,
                 tool calls, plans and cost, memory, multi-agent, adversarial, going live, gates, improving,
                 sustaining, failure taxonomy, high stakes, glossary)
