@@ -14,7 +14,7 @@ All 16 chapters and the five appendices are live. Current release: [v1.2](https:
 
 ## Start here
 
-1. **Read Chapter 1, [The Two-Hour Pocket Eval](docs/chapters/ch01-pocket-eval.md).** It takes you from "no evidence" to a first, defensible answer to "can we ship?" in one sitting.
+1. **Read Chapter 1, [The Two-Hour Pocket Eval](https://hallieren.github.io/ai-agent-evaluation/visual/ch01/)** (visual edition, with a lab in the page; the [text edition](docs/chapters/ch01-pocket-eval.md) has the full method). It takes you from "no evidence" to a first, defensible answer to "can we ship?" in one sitting.
 2. **Run the companion code.** No API key needed for the first look:
 
    ```bash

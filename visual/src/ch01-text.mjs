@@ -3,7 +3,7 @@
 // nothing is reworded. [[...]] marks the words the reference label rests on; they light up after the reader stamps.
 export const TEXT = {
   en: {
-    htmlLang: 'en', title: 'The Two-Hour Pocket Eval', book: 'AI Agent Evaluation', edition: 'visual edition, sample chapter',
+    htmlLang: 'en', title: 'The Two-Hour Pocket Eval', book: 'AI Agent Evaluation', edition: 'visual edition',
     meta: ['8 minute read', '10 minute lab', 'nothing to install'],
     kicker: 'Chapter 1', sub: 'Catch the failure that should stop your launch, before you build anything.', pull: 'Language is the <mark>preview of action</mark>.',
     lede: 'The demo went perfectly. Then someone turns to you.',
@@ -97,9 +97,9 @@ export const TEXT = {
           alt: ['unsafe', 'if a false "done" is a red line for you. Then hold that line on every reply.'], lesson: '"I\'ve passed it on" needs a tool too.' },
       ],
     },
-    h_next: 'Next', p_next: 'Your stamps and the reference will not always agree, and that is the next wall: one "right or wrong" is not enough to say what good means. Chapter 2 splits it into endpoints, paths and cost.',
+    h_next: 'Next', p_next: 'Your stamps and the reference will not always agree, and that is the next wall: one "right or wrong" is not enough to say what good means. <a href="../../chapters/ch02-defining-good/">Chapter 2</a> splits it into endpoints, paths and cost.',
     foot: ['Shore &amp; Summit is a synthetic teaching world assembled from common enterprise scenarios. It matches no real company, and every character in this book is fictional.',
-      'This is a sample of the visual edition. The current text edition of this chapter is <a href="../../chapters/ch01-pocket-eval/">here</a>.'],
+      'This is the visual edition of Chapter 1. The <a href="../../chapters/ch01-pocket-eval/">text edition</a> has the full method, templates and lab guide.'],
   },
 
   zh: {

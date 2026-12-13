@@ -1,5 +1,8 @@
 # 1 · The Two-Hour Pocket Eval: Catch Your First High-Risk Failure Before Any Infrastructure
 
+!!! tip "Visual edition"
+    This chapter also comes as a [visual edition](https://hallieren.github.io/ai-agent-evaluation/visual/ch01/): the same method in drawings, with a 10-minute lab in the page. This page is the text edition.
+
 !!! info "Chapter companion"
     📋 [Chapter templates](../appendices/ch01-templates.md) · 🧪 [Lab guide](../labs/ch01.md) · 💻 [Code & data (GitHub)](https://github.com/hallieren/ai-agent-evaluation/tree/main/repo/labs/ch01/)
 

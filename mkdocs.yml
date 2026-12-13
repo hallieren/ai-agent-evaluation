@@ -66,7 +66,8 @@ nav:
   - Home: index.md
   - Chapters:
       - "Part I · Quick Wins":
-          - "Ch 1 · The Two-Hour Pocket Eval": chapters/ch01-pocket-eval.md
+          - "Ch 1 · The Two-Hour Pocket Eval": visual/ch01/index.html
+          - "Ch 1 · Text edition": chapters/ch01-pocket-eval.md
           - "Ch 2 · Endpoints, Paths, and Cost ★": chapters/ch02-defining-good.md
       - "Part II · From Reading Traces to Trustworthy Numbers":
           - "Ch 3 · Error Analysis ★": chapters/ch03-error-analysis.md

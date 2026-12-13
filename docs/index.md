@@ -69,7 +69,7 @@ Reading Chapter 1 straight through to Chapter 16 is only one of three paths. Pic
 
 | # | The wall you hit | Your Loot | Chapter | Lab |
 |---|---|---|---|---|
-| 1 | The demo charms everyone; you hold no evidence | [Pocket Eval Template](appendices/ch01-templates.md) | [ch01](chapters/ch01-pocket-eval.md) | [lab](labs/ch01.md) |
+| 1 | The demo charms everyone; you hold no evidence | [Pocket Eval Template](appendices/ch01-templates.md) | [ch01](visual/ch01/index.html) ([text](chapters/ch01-pocket-eval.md)) | [lab](labs/ch01.md) |
 | 2 ★ | One "right/wrong" dimension stopped being enough | [Attribute Map + Severity Tiers + Action Boundary Table](appendices/ch02-templates.md) | [ch02](chapters/ch02-defining-good.md) | [lab](labs/ch02.md) |
 | 3 ★ | Intuition can't carry it anymore | [Trace Review Form + Failure Mode Atlas](appendices/ch03-templates.md) | [ch03](chapters/ch03-error-analysis.md) | [lab](labs/ch03.md) |
 | 4 | Your cases don't represent reality | [Golden Task Design + Coverage Matrix](appendices/ch04-templates.md) | [ch04](chapters/ch04-eval-sets.md) | [lab](labs/ch04.md) |
